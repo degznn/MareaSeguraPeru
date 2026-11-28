@@ -1,0 +1,30 @@
+package com.example.mareaseguraperu.domain.model
+
+/**
+ * Condiciones marinas y de viento asociadas a una zona costera.
+ * Los valores serán obtenidos posteriormente desde las APIs de pronóstico.
+ */
+data class MarineConditions(
+    val zone: CoastalZone,
+    val observedAt: String,
+    val waveHeightMeters: Double,
+    val waveDirectionDegrees: Int,
+    val wavePeriodSeconds: Double,
+    val windSpeedKmh: Double,
+    val windDirectionDegrees: Int,
+)
+
+/**
+ * Punto de pronóstico resumido para una hora determinada.
+ */
+data class MarineForecastPoint(
+    val time: String,
+    val waveHeightMeters: Double,
+    val windSpeedKmh: Double,
+)
+
+data class MarineForecast(
+    val zone: CoastalZone,
+    val current: MarineConditions,
+    val hourly: List<MarineForecastPoint>,
+)
