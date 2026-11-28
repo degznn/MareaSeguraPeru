@@ -1,5 +1,6 @@
 package com.example.mareaseguraperu.ui.marine
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mareaseguraperu.data.repository.OpenMeteoMarineRepository
@@ -22,7 +23,7 @@ class MarineViewModel(
     }
 
     fun selectZone(zone: CoastalZone) {
-        _uiState.update { it.copy(selectedZone = zone) }
+        _uiState.update { it.copy(selectedZone = zone, forecast = null) }
         loadForecast()
     }
 
@@ -45,6 +46,7 @@ class MarineViewModel(
                     }
                 }
                 .onFailure {
+                    Log.e("MarineViewModel", "No se pudo cargar el pronóstico de ${zone.name}", it)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
