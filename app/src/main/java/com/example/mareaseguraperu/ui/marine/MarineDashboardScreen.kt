@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -29,8 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mareaseguraperu.domain.model.CoastalZones
-import com.example.mareaseguraperu.domain.model.MarineConditions
 import com.example.mareaseguraperu.domain.model.MarineForecast
+import com.example.mareaseguraperu.domain.model.MarineForecastPoint
 import java.util.Locale
 
 @Composable
@@ -122,7 +123,30 @@ private fun ForecastContent(forecast: MarineForecast) {
         DataCard("Velocidad del viento", "${conditions.windSpeedKmh.oneDecimal()} km/h")
         DataCard("Dirección del viento", "${conditions.windDirectionDegrees}°")
         Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
-        Text("Pronóstico de las próximas ${forecast.hourly.size} horas disponible.", style = MaterialTheme.typography.bodySmall)
+        Spacer(modifier = Modifier.height(4.dp))
+        Text("Próximas horas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(forecast.hourly.take(8)) { point ->
+                ForecastHourCard(point)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ForecastHourCard(point: MarineForecastPoint) {
+    Card(
+        modifier = Modifier.width(132.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(point.time.substringAfter("T").take(5), fontWeight = FontWeight.Bold)
+            Text("Ola ${point.waveHeightMeters.oneDecimal()} m", style = MaterialTheme.typography.bodySmall)
+            Text("Viento ${point.windSpeedKmh.oneDecimal()} km/h", style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 
