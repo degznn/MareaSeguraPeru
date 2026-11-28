@@ -12,6 +12,46 @@ data class CoastalZone(
 )
 
 object CoastalZones {
+    val paita = CoastalZone(
+        id = "paita",
+        name = "Paita",
+        region = "Piura",
+        latitude = -5.0892,
+        longitude = -81.1140,
+    )
+
+    val salaverry = CoastalZone(
+        id = "salaverry",
+        name = "Salaverry",
+        region = "La Libertad",
+        latitude = -8.2236,
+        longitude = -78.9760,
+    )
+
+    val chimbote = CoastalZone(
+        id = "chimbote",
+        name = "Chimbote",
+        region = "Áncash",
+        latitude = -9.0853,
+        longitude = -78.5939,
+    )
+
+    val callao = CoastalZone(
+        id = "callao",
+        name = "Callao",
+        region = "Callao",
+        latitude = -12.0520,
+        longitude = -77.1510,
+    )
+
+    val pisco = CoastalZone(
+        id = "pisco",
+        name = "Pisco",
+        region = "Ica",
+        latitude = -13.7130,
+        longitude = -76.2030,
+    )
+
     val mollendo = CoastalZone(
         id = "mollendo",
         name = "Mollendo",
@@ -28,5 +68,22 @@ object CoastalZones {
         longitude = -72.1091,
     )
 
-    val available: List<CoastalZone> = listOf(mollendo, matarani)
+    val ilo = CoastalZone(
+        id = "ilo",
+        name = "Ilo",
+        region = "Moquegua",
+        latitude = -17.6390,
+        longitude = -71.3430,
+    )
+
+    val available: List<CoastalZone> = listOf(
+        paita,
+        salaverry,
+        chimbote,
+        callao,
+        pisco,
+        mollendo,
+        matarani,
+        ilo,
+    )
 }
