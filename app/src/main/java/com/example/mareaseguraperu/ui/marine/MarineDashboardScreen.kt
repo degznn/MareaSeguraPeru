@@ -2,6 +2,7 @@ package com.example.mareaseguraperu.ui.marine
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -41,6 +43,7 @@ fun MarineDashboardScreen(viewModel: MarineViewModel = viewModel()) {
     MarineDashboardContent(
         state = state,
         onZoneSelected = viewModel::selectZone,
+        onToggleFavorite = viewModel::toggleSelectedFavorite,
         onRetry = viewModel::retry,
     )
 }
@@ -50,6 +53,7 @@ fun MarineDashboardScreen(viewModel: MarineViewModel = viewModel()) {
 private fun MarineDashboardContent(
     state: MarineUiState,
     onZoneSelected: (com.example.mareaseguraperu.domain.model.CoastalZone) -> Unit,
+    onToggleFavorite: () -> Unit,
     onRetry: () -> Unit,
 ) {
     Scaffold(
@@ -76,6 +80,17 @@ private fun MarineDashboardContent(
                             onClick = { onZoneSelected(zone) },
                             label = { Text(zone.name) },
                         )
+                    }
+                }
+            }
+            item {
+                val isFavorite = state.selectedZone.id in state.favoriteZoneIds
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    OutlinedButton(onClick = onToggleFavorite) {
+                        Text(if (isFavorite) "Quitar de favoritos" else "Guardar como favorito")
                     }
                 }
             }

@@ -1,10 +1,14 @@
 package com.example.mareaseguraperu.ui.marine
 
+import android.app.Application
 import android.util.Log
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.mareaseguraperu.data.local.MareaSeguraDatabaseProvider
 import com.example.mareaseguraperu.data.repository.OpenMeteoMarineRepository
+import com.example.mareaseguraperu.data.repository.RoomFavoriteZoneRepository
 import com.example.mareaseguraperu.domain.model.CoastalZone
+import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,12 +17,17 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class MarineViewModel(
+    application: Application,
     private val repository: MarineRepository = OpenMeteoMarineRepository(),
-) : ViewModel() {
+    private val favoriteRepository: FavoriteZoneRepository = RoomFavoriteZoneRepository(
+        MareaSeguraDatabaseProvider.get(application).favoriteZoneDao(),
+    ),
+) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(MarineUiState())
     val uiState: StateFlow<MarineUiState> = _uiState.asStateFlow()
 
     init {
+        observeFavorites()
         loadForecast()
     }
 
@@ -29,6 +38,21 @@ class MarineViewModel(
 
     fun retry() {
         loadForecast()
+    }
+
+    fun toggleSelectedFavorite() {
+        val zone = _uiState.value.selectedZone
+        viewModelScope.launch {
+            favoriteRepository.toggle(zone)
+        }
+    }
+
+    private fun observeFavorites() {
+        viewModelScope.launch {
+            favoriteRepository.observeFavoriteIds().collect { favoriteIds ->
+                _uiState.update { it.copy(favoriteZoneIds = favoriteIds) }
+            }
+        }
     }
 
     private fun loadForecast() {
