@@ -36,6 +36,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mareaseguraperu.domain.model.CoastalZones
+import com.example.mareaseguraperu.domain.model.MarineConditionAssessment
+import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
+import com.example.mareaseguraperu.domain.model.MarineConditionLevel
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.MarineForecastPoint
 import java.util.Locale
@@ -214,6 +217,7 @@ private fun ForecastContent(forecast: MarineForecast) {
     val conditions = forecast.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("${forecast.zone.name}, ${forecast.zone.region}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        MarineConditionSummaryCard(MarineConditionEvaluator.evaluate(conditions))
         DataCard("Altura de ola", "${conditions.waveHeightMeters.oneDecimal()} m")
         DataCard("Período de ola", "${conditions.wavePeriodSeconds.oneDecimal()} s")
         DataCard("Dirección del oleaje", "${conditions.waveDirectionDegrees}°")
@@ -226,6 +230,36 @@ private fun ForecastContent(forecast: MarineForecast) {
             items(forecast.hourly.take(8)) { point ->
                 ForecastHourCard(point)
             }
+        }
+    }
+}
+
+@Composable
+private fun MarineConditionSummaryCard(assessment: MarineConditionAssessment) {
+    val containerColor = when (assessment.level) {
+        MarineConditionLevel.LOW -> MaterialTheme.colorScheme.tertiaryContainer
+        MarineConditionLevel.MODERATE -> MaterialTheme.colorScheme.secondaryContainer
+        MarineConditionLevel.HIGH -> MaterialTheme.colorScheme.errorContainer
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(assessment.level.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(assessment.level.summary, style = MaterialTheme.typography.bodyMedium)
+            if (assessment.reasons.isNotEmpty()) {
+                Text(
+                    assessment.reasons.joinToString(separator = " · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+            Text(assessment.disclaimer, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
