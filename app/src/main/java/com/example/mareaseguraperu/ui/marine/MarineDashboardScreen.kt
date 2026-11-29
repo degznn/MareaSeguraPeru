@@ -22,10 +22,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -56,48 +60,126 @@ private fun MarineDashboardContent(
     onToggleFavorite: () -> Unit,
     onRetry: () -> Unit,
 ) {
+    var showFavorites by rememberSaveable { mutableStateOf(false) }
+
     Scaffold(
-        topBar = { TopAppBar(title = { Text("MareaSegura Perú", fontWeight = FontWeight.Bold) }) },
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        if (showFavorites) "Puertos favoritos" else "MareaSegura Perú",
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+                actions = {
+                    TextButton(onClick = { showFavorites = !showFavorites }) {
+                        Text(if (showFavorites) "Volver" else "Favoritos (${state.favoriteZoneIds.size})")
+                    }
+                },
+            )
+        },
     ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            item {
-                Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text("Condiciones marítimas", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("Consulta referencial para puertos del litoral peruano.")
-                }
-            }
-            item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(CoastalZones.available, key = { it.id }) { zone ->
-                        FilterChip(
-                            selected = state.selectedZone.id == zone.id,
-                            onClick = { onZoneSelected(zone) },
-                            label = { Text(zone.name) },
-                        )
+        if (showFavorites) {
+            FavoritePortsContent(
+                modifier = Modifier.padding(innerPadding),
+                favoriteZoneIds = state.favoriteZoneIds,
+                onZoneSelected = {
+                    onZoneSelected(it)
+                    showFavorites = false
+                },
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                item {
+                    Column(modifier = Modifier.padding(top = 8.dp)) {
+                        Text("Condiciones marítimas", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text("Consulta referencial para puertos del litoral peruano.")
                     }
                 }
-            }
-            item {
-                val isFavorite = state.selectedZone.id in state.favoriteZoneIds
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    OutlinedButton(onClick = onToggleFavorite) {
-                        Text(if (isFavorite) "Quitar de favoritos" else "Guardar como favorito")
+                item {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(CoastalZones.available, key = { it.id }) { zone ->
+                            FilterChip(
+                                selected = state.selectedZone.id == zone.id,
+                                onClick = { onZoneSelected(zone) },
+                                label = { Text(zone.name) },
+                            )
+                        }
                     }
                 }
+                item {
+                    val isFavorite = state.selectedZone.id in state.favoriteZoneIds
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        OutlinedButton(onClick = onToggleFavorite) {
+                            Text(if (isFavorite) "Quitar de favoritos" else "Guardar como favorito")
+                        }
+                    }
+                }
+                when {
+                    state.isLoading -> item { LoadingContent() }
+                    state.errorMessage != null -> item { ErrorContent(state.errorMessage, onRetry) }
+                    state.forecast != null -> item { ForecastContent(state.forecast) }
+                }
             }
-            when {
-                state.isLoading -> item { LoadingContent() }
-                state.errorMessage != null -> item { ErrorContent(state.errorMessage, onRetry) }
-                state.forecast != null -> item { ForecastContent(state.forecast) }
+        }
+    }
+}
+
+@Composable
+private fun FavoritePortsContent(
+    modifier: Modifier = Modifier,
+    favoriteZoneIds: Set<String>,
+    onZoneSelected: (com.example.mareaseguraperu.domain.model.CoastalZone) -> Unit,
+) {
+    val favorites = CoastalZones.available.filter { it.id in favoriteZoneIds }
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Text(
+                "Accesos rápidos a tus puertos guardados.",
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
+        if (favorites.isEmpty()) {
+            item {
+                Text(
+                    "Aún no guardaste puertos favoritos. Selecciona un puerto y pulsa “Guardar como favorito”.",
+                    modifier = Modifier.padding(top = 36.dp),
+                )
+            }
+        } else {
+            items(favorites, key = { it.id }) { zone ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column {
+                            Text(zone.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(zone.region, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Button(onClick = { onZoneSelected(zone) }) {
+                            Text("Ver")
+                        }
+                    }
+                }
             }
         }
     }
