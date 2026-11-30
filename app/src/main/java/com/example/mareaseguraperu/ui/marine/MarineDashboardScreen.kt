@@ -51,6 +51,7 @@ fun MarineDashboardScreen(viewModel: MarineViewModel = viewModel()) {
         onToggleFavorite = viewModel::toggleSelectedFavorite,
         onRetry = viewModel::retry,
         onExplainWithAi = viewModel::explainConditions,
+        onRetryCloudSync = viewModel::syncFavorites,
     )
 }
 
@@ -63,6 +64,7 @@ private fun MarineDashboardContent(
     onToggleFavorite: () -> Unit,
     onRetry: () -> Unit,
     onExplainWithAi: () -> Unit,
+    onRetryCloudSync: () -> Unit,
 ) {
     var showFavorites by rememberSaveable { mutableStateOf(false) }
 
@@ -91,6 +93,8 @@ private fun MarineDashboardContent(
                     onZoneSelected(it)
                     showFavorites = false
                 },
+                cloudSync = state.cloudSync,
+                onRetryCloudSync = onRetryCloudSync,
             )
         } else {
             LazyColumn(
@@ -134,12 +138,28 @@ private fun MarineDashboardContent(
                 }
                 item {
                     val isFavorite = state.selectedZone.id in state.favoriteZoneIds
-                    Row(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
+                        horizontalAlignment = Alignment.End,
                     ) {
-                        OutlinedButton(onClick = onToggleFavorite) {
-                            Text(if (isFavorite) "Quitar de favoritos" else "Guardar como favorito")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            OutlinedButton(onClick = onToggleFavorite) {
+                                Text(if (isFavorite) "Quitar de favoritos" else "Guardar como favorito")
+                            }
+                        }
+                        if (state.cloudSync != CloudSyncStatus.IDLE) {
+                            Text(
+                                state.cloudSync.message,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (state.cloudSync == CloudSyncStatus.ERROR) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
+                            )
                         }
                     }
                 }
@@ -161,6 +181,8 @@ private fun FavoritePortsContent(
     modifier: Modifier = Modifier,
     favoriteZoneIds: Set<String>,
     onZoneSelected: (com.example.mareaseguraperu.domain.model.CoastalZone) -> Unit,
+    cloudSync: CloudSyncStatus,
+    onRetryCloudSync: () -> Unit,
 ) {
     val favorites = CoastalZones.available.filter { it.id in favoriteZoneIds }
 
@@ -175,6 +197,20 @@ private fun FavoritePortsContent(
                 "Accesos rápidos a tus puertos guardados.",
                 modifier = Modifier.padding(top = 12.dp),
             )
+        }
+        if (cloudSync != CloudSyncStatus.IDLE) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        cloudSync.message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (cloudSync == CloudSyncStatus.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    )
+                    if (cloudSync == CloudSyncStatus.ERROR) {
+                        TextButton(onClick = onRetryCloudSync) { Text("Reintentar sincronización") }
+                    }
+                }
+            }
         }
         if (favorites.isEmpty()) {
             item {
