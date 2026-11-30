@@ -3,8 +3,10 @@ package com.example.mareaseguraperu.ui.marine
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.MarineForecast
+import com.example.mareaseguraperu.domain.model.UserAudience
 
 data class MarineUiState(
+    val audience: UserAudience = UserAudience.FISHER,
     val selectedZone: CoastalZone = CoastalZones.mollendo,
     val favoriteZoneIds: Set<String> = emptySet(),
     val forecast: MarineForecast? = null,

@@ -41,6 +41,7 @@ import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineConditionLevel
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.MarineForecastPoint
+import com.example.mareaseguraperu.domain.model.UserAudience
 import java.util.Locale
 
 @Composable
@@ -50,6 +51,7 @@ fun MarineDashboardScreen(viewModel: MarineViewModel = viewModel()) {
     MarineDashboardContent(
         state = state,
         onZoneSelected = viewModel::selectZone,
+        onAudienceSelected = viewModel::selectAudience,
         onToggleFavorite = viewModel::toggleSelectedFavorite,
         onRetry = viewModel::retry,
     )
@@ -60,6 +62,7 @@ fun MarineDashboardScreen(viewModel: MarineViewModel = viewModel()) {
 private fun MarineDashboardContent(
     state: MarineUiState,
     onZoneSelected: (com.example.mareaseguraperu.domain.model.CoastalZone) -> Unit,
+    onAudienceSelected: (UserAudience) -> Unit,
     onToggleFavorite: () -> Unit,
     onRetry: () -> Unit,
 ) {
@@ -101,8 +104,23 @@ private fun MarineDashboardContent(
             ) {
                 item {
                     Column(modifier = Modifier.padding(top = 8.dp)) {
-                        Text("Condiciones marítimas", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text("Consulta referencial para puertos del litoral peruano.")
+                        Text(
+                            if (state.audience == UserAudience.FISHER) "Planifica tu faena" else "Planifica tu visita a la playa",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(state.audience.description)
+                    }
+                }
+                item {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(UserAudience.entries) { audience ->
+                            FilterChip(
+                                selected = state.audience == audience,
+                                onClick = { onAudienceSelected(audience) },
+                                label = { Text(audience.label) },
+                            )
+                        }
                     }
                 }
                 item {

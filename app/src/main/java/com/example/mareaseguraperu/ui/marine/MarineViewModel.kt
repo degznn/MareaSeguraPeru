@@ -8,6 +8,7 @@ import com.example.mareaseguraperu.data.local.MareaSeguraDatabaseProvider
 import com.example.mareaseguraperu.data.repository.OpenMeteoMarineRepository
 import com.example.mareaseguraperu.data.repository.RoomFavoriteZoneRepository
 import com.example.mareaseguraperu.domain.model.CoastalZone
+import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +35,10 @@ class MarineViewModel(
     fun selectZone(zone: CoastalZone) {
         _uiState.update { it.copy(selectedZone = zone, forecast = null) }
         loadForecast()
+    }
+
+    fun selectAudience(audience: UserAudience) {
+        _uiState.update { it.copy(audience = audience) }
     }
 
     fun retry() {
