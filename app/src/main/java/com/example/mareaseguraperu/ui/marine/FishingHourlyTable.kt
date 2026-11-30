@@ -31,25 +31,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.CompassDirection
+import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecastPoint
 import com.example.mareaseguraperu.ui.theme.SeaIntensityHigh
 import com.example.mareaseguraperu.ui.theme.SeaIntensityLow
 import com.example.mareaseguraperu.ui.theme.SeaIntensityModerate
 import java.util.Locale
+import kotlin.math.roundToInt
 
-private val LabelColumnWidth = 92.dp
-private val HourColumnWidth = 60.dp
-private val HourRowHeight = 32.dp
-private val BarRowHeight = 64.dp
-private val DirectionRowHeight = 52.dp
-private val ValueRowHeight = 32.dp
+private const val HOUR_STEP = 3
+
+private val LabelColumnWidth = 84.dp
+private val HourColumnWidth = 48.dp
+private val DayRowHeight = 28.dp
+private val HourRowHeight = 26.dp
+private val WindBarRowHeight = 64.dp
+private val WaveBarRowHeight = 60.dp
+private val ValueRowHeight = 26.dp
+private val DirectionRowHeight = 46.dp
+private val DividerHeight = 1.dp
+private val TableHeight = DayRowHeight + HourRowHeight + DividerHeight + WindBarRowHeight + ValueRowHeight +
+    DirectionRowHeight + DividerHeight + WaveBarRowHeight + ValueRowHeight + DirectionRowHeight
 
 /**
- * Tabla horaria deslizable para el apartado Pesca: viento, oleaje, período y direcciones por hora.
+ * Parte para pescadores: varios días, una columna cada 3 horas, con viento (promedio y ráfaga), oleaje,
+ * período y direcciones. Diseño propio inspirado en partes marítimos profesionales.
  */
 @Composable
 fun FishingHourlyTable(points: List<MarineForecastPoint>, modifier: Modifier = Modifier) {
+    val columns = points.filter { ForecastTime.hour(it.time) % HOUR_STEP == 0 }
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -59,32 +70,42 @@ fun FishingHourlyTable(points: List<MarineForecastPoint>, modifier: Modifier = M
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(modifier = Modifier.padding(horizontal = 12.dp)) {
-                Text("Pronóstico por horas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("Desliza la tabla para ver las próximas horas.", style = MaterialTheme.typography.bodySmall)
+                Text("Viento y oleaje por días", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Cada 3 horas. Desliza la tabla para ver los próximos días.", style = MaterialTheme.typography.bodySmall)
             }
 
-            if (points.isEmpty()) {
+            if (columns.isEmpty()) {
                 Text(
                     "No hay datos horarios disponibles para este puerto.",
                     modifier = Modifier.padding(12.dp),
                 )
             } else {
-                val maxWind = maxOf(points.maxOf { it.windSpeedKmh }, MarineConditionEvaluator.HIGH_WIND_SPEED)
-                val maxWave = maxOf(points.maxOf { it.waveHeightMeters }, MarineConditionEvaluator.HIGH_WAVE_HEIGHT)
+                val maxWind = maxOf(columns.maxOf { it.windGustKmh }, MarineConditionEvaluator.HIGH_WIND_SPEED)
+                val maxWave = maxOf(columns.maxOf { it.waveHeightMeters }, MarineConditionEvaluator.HIGH_WAVE_HEIGHT)
+                val days = columns.groupBy { ForecastTime.date(it.time) }.values
 
                 Row {
                     LabelColumn()
                     Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                        points.forEach { point ->
-                            HourColumn(point = point, maxWind = maxWind, maxWave = maxWave)
+                        days.forEachIndexed { index, dayPoints ->
+                            if (index > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(1.dp)
+                                        .height(TableHeight)
+                                        .background(MaterialTheme.colorScheme.outline),
+                                )
+                            }
+                            DayBlock(dayPoints = dayPoints, maxWind = maxWind, maxWave = maxWave)
                         }
                     }
                 }
             }
 
             Text(
-                "Las flechas indican hacia dónde avanza el viento o el oleaje; la letra indica de dónde viene. " +
-                    "Datos referenciales de Open-Meteo: verifica los avisos oficiales de la Capitanía antes de zarpar.",
+                "Barra clara: ráfaga; barra intensa: viento promedio. Las flechas indican hacia dónde avanza el viento " +
+                    "o el oleaje y la letra de dónde viene. Datos referenciales de Open-Meteo: verifica los avisos " +
+                    "oficiales de la Capitanía antes de zarpar.",
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(horizontal = 12.dp),
             )
@@ -93,15 +114,43 @@ fun FishingHourlyTable(points: List<MarineForecastPoint>, modifier: Modifier = M
 }
 
 @Composable
+private fun DayBlock(dayPoints: List<MarineForecastPoint>, maxWind: Double, maxWave: Double) {
+    Column {
+        Box(
+            modifier = Modifier
+                .width(HourColumnWidth * dayPoints.size)
+                .height(DayRowHeight)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Text(
+                ForecastTime.dayLabel(dayPoints.first().time),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(start = 6.dp),
+            )
+        }
+        Row {
+            dayPoints.forEach { point ->
+                HourColumn(point = point, maxWind = maxWind, maxWave = maxWave)
+            }
+        }
+    }
+}
+
+@Composable
 private fun LabelColumn() {
     Column(modifier = Modifier.width(LabelColumnWidth).padding(start = 12.dp)) {
+        LabelCell("Día", DayRowHeight)
         LabelCell("Hora", HourRowHeight)
         HorizontalDivider()
-        LabelCell("Viento\nkm/h", BarRowHeight)
+        LabelCell("Viento\nkm/h", WindBarRowHeight)
+        LabelCell("Ráfaga", ValueRowHeight)
         LabelCell("Dir. viento", DirectionRowHeight)
         HorizontalDivider()
-        LabelCell("Ola\nm", BarRowHeight)
-        LabelCell("Período\ns", ValueRowHeight)
+        LabelCell("Ola\nm", WaveBarRowHeight)
+        LabelCell("Período s", ValueRowHeight)
         LabelCell("Dir. ola", DirectionRowHeight)
     }
 }
@@ -120,31 +169,40 @@ private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Dou
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Cell(HourRowHeight) {
-            Text(point.time.substringAfter("T").take(5), fontWeight = FontWeight.Bold)
+            Text(
+                "${ForecastTime.hour(point.time)}h",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+            )
         }
         HorizontalDivider()
-        Cell(BarRowHeight) {
+        Cell(WindBarRowHeight) {
             IntensityBar(
                 value = point.windSpeedKmh,
+                peakValue = point.windGustKmh,
                 maxValue = maxWind,
                 color = windColor(point.windSpeedKmh),
-                label = point.windSpeedKmh.oneDecimal(),
+                label = point.windSpeedKmh.roundToInt().toString(),
             )
+        }
+        Cell(ValueRowHeight) {
+            Text(point.windGustKmh.roundToInt().toString(), style = MaterialTheme.typography.bodySmall)
         }
         Cell(DirectionRowHeight) {
             DirectionIndicator(point.windDirectionDegrees)
         }
         HorizontalDivider()
-        Cell(BarRowHeight) {
+        Cell(WaveBarRowHeight) {
             IntensityBar(
                 value = point.waveHeightMeters,
+                peakValue = null,
                 maxValue = maxWave,
                 color = waveColor(point.waveHeightMeters),
                 label = point.waveHeightMeters.oneDecimal(),
             )
         }
         Cell(ValueRowHeight) {
-            Text(point.wavePeriodSeconds.oneDecimal(), style = MaterialTheme.typography.bodyMedium)
+            Text(point.wavePeriodSeconds.roundToInt().toString(), style = MaterialTheme.typography.bodySmall)
         }
         Cell(DirectionRowHeight) {
             DirectionIndicator(point.waveDirectionDegrees)
@@ -163,17 +221,26 @@ private fun Cell(height: Dp, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun IntensityBar(value: Double, maxValue: Double, color: Color, label: String) {
+private fun IntensityBar(value: Double, peakValue: Double?, maxValue: Double, color: Color, label: String) {
     val fraction = (value / maxValue).toFloat().coerceIn(0.05f, 1f)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
-                .width(14.dp)
-                .height(36.dp)
+                .width(16.dp)
+                .height(38.dp)
                 .clip(RoundedCornerShape(4.dp))
                 .background(MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.BottomCenter,
         ) {
+            if (peakValue != null) {
+                val peakFraction = (peakValue / maxValue).toFloat().coerceIn(fraction, 1f)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight(peakFraction)
+                        .background(color.copy(alpha = 0.35f)),
+                )
+            }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -190,7 +257,7 @@ private fun DirectionIndicator(degrees: Int) {
     val arrowColor = MaterialTheme.colorScheme.primary
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         // Los grados indican de dónde viene; la flecha apunta hacia dónde avanza.
-        Canvas(modifier = Modifier.size(22.dp).rotate(degrees + 180f)) {
+        Canvas(modifier = Modifier.size(20.dp).rotate(degrees + 180f)) {
             val path = Path().apply {
                 moveTo(size.width / 2f, 0f)
                 lineTo(size.width, size.height)
