@@ -20,7 +20,10 @@ data class MarineConditions(
 data class MarineForecastPoint(
     val time: String,
     val waveHeightMeters: Double,
+    val waveDirectionDegrees: Int,
+    val wavePeriodSeconds: Double,
     val windSpeedKmh: Double,
+    val windDirectionDegrees: Int,
 )
 
 data class MarineForecast(

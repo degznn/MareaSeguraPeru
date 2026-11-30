@@ -27,7 +27,10 @@ class OpenMeteoMarineRepository(
         val limit = minOf(
             marineHourly.time.size,
             marineHourly.wave_height.size,
+            marineHourly.wave_direction.size,
+            marineHourly.wave_period.size,
             weatherHourly.wind_speed_10m.size,
+            weatherHourly.wind_direction_10m.size,
             24,
         )
 
@@ -35,7 +38,10 @@ class OpenMeteoMarineRepository(
             MarineForecastPoint(
                 time = marineHourly.time[index],
                 waveHeightMeters = marineHourly.wave_height[index],
+                waveDirectionDegrees = marineHourly.wave_direction[index].roundToInt(),
+                wavePeriodSeconds = marineHourly.wave_period[index],
                 windSpeedKmh = weatherHourly.wind_speed_10m[index],
+                windDirectionDegrees = weatherHourly.wind_direction_10m[index].roundToInt(),
             )
         }
 
