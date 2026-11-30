@@ -8,4 +8,7 @@ interface FavoriteZoneRepository {
     suspend fun add(zone: CoastalZone)
     suspend fun remove(zoneId: String)
     suspend fun toggle(zone: CoastalZone)
+
+    /** Sincroniza con la nube cuando la implementación la usa; por defecto no hace nada. */
+    suspend fun syncWithCloud() = Unit
 }
