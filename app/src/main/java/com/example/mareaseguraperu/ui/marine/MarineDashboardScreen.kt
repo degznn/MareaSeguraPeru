@@ -148,7 +148,7 @@ private fun MarineDashboardContent(
                 when {
                     state.isLoading -> item { LoadingContent() }
                     state.errorMessage != null -> item { ErrorContent(state.errorMessage, onRetry) }
-                    state.forecast != null -> item { ForecastContent(state.forecast) }
+                    state.forecast != null -> item { ForecastContent(state.forecast, state.audience) }
                 }
             }
         }
@@ -231,7 +231,7 @@ private fun ErrorContent(message: String, onRetry: () -> Unit) {
 }
 
 @Composable
-private fun ForecastContent(forecast: MarineForecast) {
+private fun ForecastContent(forecast: MarineForecast, audience: UserAudience) {
     val conditions = forecast.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("${forecast.zone.name}, ${forecast.zone.region}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -243,10 +243,14 @@ private fun ForecastContent(forecast: MarineForecast) {
         DataCard("Dirección del viento", "${conditions.windDirectionDegrees}°")
         Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
         Spacer(modifier = Modifier.height(4.dp))
-        Text("Próximas horas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(forecast.hourly.take(8)) { point ->
-                ForecastHourCard(point)
+        if (audience == UserAudience.FISHER) {
+            FishingHourlyTable(forecast.hourly)
+        } else {
+            Text("Próximas horas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(forecast.hourly.take(8)) { point ->
+                    ForecastHourCard(point)
+                }
             }
         }
     }

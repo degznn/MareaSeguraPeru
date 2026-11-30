@@ -50,8 +50,8 @@ object MarineConditionEvaluator {
         return MarineConditionAssessment(level = level, reasons = reasons)
     }
 
-    private const val MODERATE_WAVE_HEIGHT = 1.0
-    private const val HIGH_WAVE_HEIGHT = 2.0
-    private const val MODERATE_WIND_SPEED = 15.0
-    private const val HIGH_WIND_SPEED = 25.0
+    const val MODERATE_WAVE_HEIGHT = 1.0
+    const val HIGH_WAVE_HEIGHT = 2.0
+    const val MODERATE_WIND_SPEED = 15.0
+    const val HIGH_WIND_SPEED = 25.0
 }
