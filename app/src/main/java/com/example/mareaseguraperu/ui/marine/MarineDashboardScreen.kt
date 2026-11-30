@@ -36,11 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.MarineConditionAssessment
-import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineConditionLevel
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UserAudience
-import java.util.Locale
 
 @Composable
 fun MarineDashboardScreen(viewModel: MarineViewModel = viewModel()) {
@@ -241,15 +239,8 @@ private fun FishingForecastContent(forecast: MarineForecast) {
     val conditions = forecast.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("${forecast.zone.name}, ${forecast.zone.region}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        MarineConditionSummaryCard(MarineConditionEvaluator.evaluate(conditions))
-        DataCard("Altura de ola", "${conditions.waveHeightMeters.oneDecimal()} m")
-        DataCard("Período de ola", "${conditions.wavePeriodSeconds.oneDecimal()} s")
-        DataCard("Dirección del oleaje", "${conditions.waveDirectionDegrees}°")
-        DataCard("Velocidad del viento", "${conditions.windSpeedKmh.oneDecimal()} km/h")
-        DataCard("Dirección del viento", "${conditions.windDirectionDegrees}°")
-        Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
-        Spacer(modifier = Modifier.height(4.dp))
         FishingHourlyTable(forecast.hourly)
+        Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -295,5 +286,3 @@ internal fun DataCard(label: String, value: String, modifier: Modifier = Modifie
         }
     }
 }
-
-private fun Double.oneDecimal(): String = String.format(Locale.US, "%.1f", this)
