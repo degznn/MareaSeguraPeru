@@ -12,4 +12,5 @@ data class MarineUiState(
     val forecast: MarineForecast? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
+    val aiExplanation: AiExplanationState = AiExplanationState.Idle,
 )

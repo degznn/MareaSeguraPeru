@@ -5,11 +5,13 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mareaseguraperu.data.local.MareaSeguraDatabaseProvider
+import com.example.mareaseguraperu.data.repository.GeminiExplanationRepository
 import com.example.mareaseguraperu.data.repository.OpenMeteoMarineRepository
 import com.example.mareaseguraperu.data.repository.RoomFavoriteZoneRepository
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
+import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +25,7 @@ class MarineViewModel @JvmOverloads constructor(
     private val favoriteRepository: FavoriteZoneRepository = RoomFavoriteZoneRepository(
         MareaSeguraDatabaseProvider.get(application).favoriteZoneDao(),
     ),
+    private val explanationRepository: MarineExplanationRepository = GeminiExplanationRepository(),
 ) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(MarineUiState())
     val uiState: StateFlow<MarineUiState> = _uiState.asStateFlow()
@@ -33,16 +36,43 @@ class MarineViewModel @JvmOverloads constructor(
     }
 
     fun selectZone(zone: CoastalZone) {
-        _uiState.update { it.copy(selectedZone = zone, forecast = null) }
+        _uiState.update { it.copy(selectedZone = zone, forecast = null, aiExplanation = AiExplanationState.Idle) }
         loadForecast()
     }
 
     fun selectAudience(audience: UserAudience) {
-        _uiState.update { it.copy(audience = audience) }
+        _uiState.update { it.copy(audience = audience, aiExplanation = AiExplanationState.Idle) }
     }
 
     fun retry() {
         loadForecast()
+    }
+
+    fun explainConditions() {
+        val state = _uiState.value
+        val forecast = state.forecast ?: return
+        val audience = state.audience
+        viewModelScope.launch {
+            _uiState.update { it.copy(aiExplanation = AiExplanationState.Loading) }
+            val result = runCatching { explanationRepository.explain(forecast, audience) }
+            result.exceptionOrNull()?.let { Log.e("MarineViewModel", "No se pudo generar la explicación con IA", it) }
+            _uiState.update { current ->
+                if (current.forecast?.zone?.id != forecast.zone.id || current.audience != audience) {
+                    current
+                } else {
+                    current.copy(
+                        aiExplanation = result.fold(
+                            onSuccess = { AiExplanationState.Success(it) },
+                            onFailure = {
+                                AiExplanationState.Error(
+                                    "No se pudo generar la explicación con IA. Revisa tu conexión e inténtalo nuevamente.",
+                                )
+                            },
+                        ),
+                    )
+                }
+            }
+        }
     }
 
     fun toggleSelectedFavorite() {
