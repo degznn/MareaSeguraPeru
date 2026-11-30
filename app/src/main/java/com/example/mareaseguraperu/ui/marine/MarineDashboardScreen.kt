@@ -249,8 +249,8 @@ private fun FishingForecastContent(forecast: MarineForecast) {
 @Composable
 internal fun MarineConditionSummaryCard(assessment: MarineConditionAssessment) {
     val containerColor = when (assessment.level) {
-        MarineConditionLevel.LOW -> MaterialTheme.colorScheme.tertiaryContainer
-        MarineConditionLevel.MODERATE -> MaterialTheme.colorScheme.secondaryContainer
+        MarineConditionLevel.LOW -> MaterialTheme.colorScheme.secondaryContainer
+        MarineConditionLevel.MODERATE -> MaterialTheme.colorScheme.tertiaryContainer
         MarineConditionLevel.HIGH -> MaterialTheme.colorScheme.errorContainer
     }
 
