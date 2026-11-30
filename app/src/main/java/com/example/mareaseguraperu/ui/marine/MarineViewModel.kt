@@ -4,10 +4,13 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.mareaseguraperu.data.cloud.FirestoreFavoritesDataSource
+import com.example.mareaseguraperu.data.local.InstallationId
 import com.example.mareaseguraperu.data.local.MareaSeguraDatabaseProvider
 import com.example.mareaseguraperu.data.repository.GeminiExplanationRepository
 import com.example.mareaseguraperu.data.repository.OpenMeteoMarineRepository
 import com.example.mareaseguraperu.data.repository.RoomFavoriteZoneRepository
+import com.example.mareaseguraperu.data.repository.SyncedFavoriteZoneRepository
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
@@ -18,12 +21,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 
 class MarineViewModel @JvmOverloads constructor(
     application: Application,
     private val repository: MarineRepository = OpenMeteoMarineRepository(),
-    private val favoriteRepository: FavoriteZoneRepository = RoomFavoriteZoneRepository(
-        MareaSeguraDatabaseProvider.get(application).favoriteZoneDao(),
+    private val favoriteRepository: FavoriteZoneRepository = SyncedFavoriteZoneRepository(
+        local = RoomFavoriteZoneRepository(MareaSeguraDatabaseProvider.get(application).favoriteZoneDao()),
+        cloud = FirestoreFavoritesDataSource(InstallationId.get(application)),
     ),
     private val explanationRepository: MarineExplanationRepository = GeminiExplanationRepository(),
 ) : AndroidViewModel(application) {
@@ -32,6 +37,7 @@ class MarineViewModel @JvmOverloads constructor(
 
     init {
         observeFavorites()
+        syncFavorites()
         loadForecast()
     }
 
@@ -77,8 +83,21 @@ class MarineViewModel @JvmOverloads constructor(
 
     fun toggleSelectedFavorite() {
         val zone = _uiState.value.selectedZone
+        runCloudOperation { favoriteRepository.toggle(zone) }
+    }
+
+    fun syncFavorites() {
+        runCloudOperation { favoriteRepository.syncWithCloud() }
+    }
+
+    private fun runCloudOperation(operation: suspend () -> Unit) {
         viewModelScope.launch {
-            favoriteRepository.toggle(zone)
+            _uiState.update { it.copy(cloudSync = CloudSyncStatus.SYNCING) }
+            val result = runCatching { withTimeout(CLOUD_TIMEOUT_MS) { operation() } }
+            result.exceptionOrNull()?.let { Log.e("MarineViewModel", "Error al sincronizar favoritos con Firestore", it) }
+            _uiState.update {
+                it.copy(cloudSync = if (result.isSuccess) CloudSyncStatus.SYNCED else CloudSyncStatus.ERROR)
+            }
         }
     }
 
@@ -114,5 +133,9 @@ class MarineViewModel @JvmOverloads constructor(
                     }
                 }
         }
+    }
+
+    private companion object {
+        const val CLOUD_TIMEOUT_MS = 10_000L
     }
 }
