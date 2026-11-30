@@ -46,6 +46,8 @@ class OpenMeteoMarineRepository(
                 waveDirectionDegrees = marineHourly.wave_direction[index].roundToInt(),
                 wavePeriodSeconds = marineHourly.wave_period[index],
                 windSpeedKmh = weatherHourly.wind_speed_10m[index],
+                windGustKmh = weatherHourly.wind_gusts_10m?.getOrNull(index)
+                    ?: weatherHourly.wind_speed_10m[index],
                 windDirectionDegrees = weatherHourly.wind_direction_10m[index].roundToInt(),
             )
         }

@@ -43,6 +43,19 @@ class OpenMeteoMarineRepositoryTest {
         assertEquals(181, point.windDirectionDegrees)
     }
 
+    @Test
+    fun `rafaga usa el viento promedio cuando falta el dato`() = runBlocking {
+        val repository = OpenMeteoMarineRepository(
+            marineService = FakeMarineService(currentTime = "2026-11-30T00:00"),
+            weatherService = FakeWeatherService(),
+        )
+
+        val hourly = repository.getForecast(CoastalZones.callao).hourly
+
+        assertEquals(20.0, hourly[1].windGustKmh, 0.001)
+        assertEquals(hourly[2].windSpeedKmh, hourly[2].windGustKmh, 0.001)
+    }
+
     private inner class FakeMarineService(private val currentTime: String) : MarineWeatherService {
         override suspend fun getMarineForecast(
             latitude: Double,
@@ -81,6 +94,7 @@ class OpenMeteoMarineRepositoryTest {
                 time = hours,
                 wind_speed_10m = hours.indices.map { 12.0 + it },
                 wind_direction_10m = hours.indices.map { 180.0 + it },
+                wind_gusts_10m = hours.indices.map { if (it == 1) 20.0 else null },
             ),
         )
     }

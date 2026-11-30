@@ -23,6 +23,7 @@ data class MarineForecastPoint(
     val waveDirectionDegrees: Int,
     val wavePeriodSeconds: Double,
     val windSpeedKmh: Double,
+    val windGustKmh: Double,
     val windDirectionDegrees: Int,
 )
 

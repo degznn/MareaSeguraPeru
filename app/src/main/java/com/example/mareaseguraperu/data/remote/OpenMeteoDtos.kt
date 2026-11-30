@@ -33,4 +33,5 @@ data class WeatherHourlyDto(
     val time: List<String>,
     val wind_speed_10m: List<Double>,
     val wind_direction_10m: List<Double>,
+    val wind_gusts_10m: List<Double?>? = null,
 )
