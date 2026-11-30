@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class MarineViewModel(
+class MarineViewModel @JvmOverloads constructor(
     application: Application,
     private val repository: MarineRepository = OpenMeteoMarineRepository(),
     private val favoriteRepository: FavoriteZoneRepository = RoomFavoriteZoneRepository(
