@@ -42,7 +42,7 @@ class GeminiExplanationRepository(
     }
 
     private companion object {
-        const val DEFAULT_MODEL = "gemini-2.5-flash"
+        const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
         const val TEMPERATURE = 0.4
     }
 }
