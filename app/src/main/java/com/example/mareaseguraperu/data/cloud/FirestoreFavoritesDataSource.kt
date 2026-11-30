@@ -4,6 +4,7 @@ import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.repository.CloudFavoritesDataSource
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Source
 
 /**
  * Guarda los favoritos en Firestore: instalaciones/{id}/favoritos/{puerto}.
@@ -31,7 +32,7 @@ class FirestoreFavoritesDataSource(
     }
 
     override suspend fun fetchIds(): Set<String> =
-        favorites.get().awaitResult().documents.map { it.id }.toSet()
+        favorites.get(Source.SERVER).awaitResult().documents.map { it.id }.toSet()
 
     private companion object {
         const val INSTALLATIONS = "instalaciones"
