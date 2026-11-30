@@ -50,6 +50,7 @@ fun MarineDashboardScreen(viewModel: MarineViewModel = viewModel()) {
         onAudienceSelected = viewModel::selectAudience,
         onToggleFavorite = viewModel::toggleSelectedFavorite,
         onRetry = viewModel::retry,
+        onExplainWithAi = viewModel::explainConditions,
     )
 }
 
@@ -61,6 +62,7 @@ private fun MarineDashboardContent(
     onAudienceSelected: (UserAudience) -> Unit,
     onToggleFavorite: () -> Unit,
     onRetry: () -> Unit,
+    onExplainWithAi: () -> Unit,
 ) {
     var showFavorites by rememberSaveable { mutableStateOf(false) }
 
@@ -140,6 +142,9 @@ private fun MarineDashboardContent(
                             Text(if (isFavorite) "Quitar de favoritos" else "Guardar como favorito")
                         }
                     }
+                }
+                if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
+                    item { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
                 }
                 when {
                     state.isLoading -> item { LoadingContent() }
