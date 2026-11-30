@@ -24,17 +24,22 @@ class OpenMeteoMarineRepository(
         val marineHourly = requireNotNull(marineResponse.hourly) { "No se recibió el pronóstico marino." }
         val weatherHourly = requireNotNull(weatherResponse.hourly) { "No se recibió el pronóstico de viento." }
 
-        val limit = minOf(
+        val available = minOf(
             marineHourly.time.size,
             marineHourly.wave_height.size,
             marineHourly.wave_direction.size,
             marineHourly.wave_period.size,
             weatherHourly.wind_speed_10m.size,
             weatherHourly.wind_direction_10m.size,
-            24,
         )
+        val currentHour = marineCurrent.time.take(HOUR_PREFIX_LENGTH)
+        val startIndex = marineHourly.time
+            .take(available)
+            .indexOfFirst { it.take(HOUR_PREFIX_LENGTH) >= currentHour }
+            .coerceAtLeast(0)
+        val endIndex = minOf(available, startIndex + HOURS_AHEAD)
 
-        val hourly = (0 until limit).map { index ->
+        val hourly = (startIndex until endIndex).map { index ->
             MarineForecastPoint(
                 time = marineHourly.time[index],
                 waveHeightMeters = marineHourly.wave_height[index],
@@ -58,5 +63,11 @@ class OpenMeteoMarineRepository(
             ),
             hourly = hourly,
         )
+    }
+
+    private companion object {
+        /** Longitud de "yyyy-MM-ddTHH", usada para comparar horas en formato ISO. */
+        const val HOUR_PREFIX_LENGTH = 13
+        const val HOURS_AHEAD = 24
     }
 }
