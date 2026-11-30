@@ -1,0 +1,70 @@
+package com.example.mareaseguraperu.data.repository
+
+import com.example.mareaseguraperu.data.remote.GeminiCandidate
+import com.example.mareaseguraperu.data.remote.GeminiContent
+import com.example.mareaseguraperu.data.remote.GeminiPart
+import com.example.mareaseguraperu.data.remote.GeminiRequest
+import com.example.mareaseguraperu.data.remote.GeminiResponse
+import com.example.mareaseguraperu.data.remote.GeminiService
+import com.example.mareaseguraperu.domain.model.CoastalZones
+import com.example.mareaseguraperu.domain.model.MarineConditions
+import com.example.mareaseguraperu.domain.model.MarineForecast
+import com.example.mareaseguraperu.domain.model.UserAudience
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+
+class GeminiExplanationRepositoryTest {
+    @Test
+    fun `une el texto devuelto por Gemini`() = runBlocking {
+        val service = FakeGeminiService(listOf("Oleaje moderado. ", "Revisa los avisos oficiales."))
+        val repository = GeminiExplanationRepository(service = service, apiKey = "clave-de-prueba", model = "modelo")
+
+        val text = repository.explain(forecast(), UserAudience.FISHER)
+
+        assertEquals("Oleaje moderado. Revisa los avisos oficiales.", text)
+        assertEquals("modelo", service.lastModel)
+        assertTrue(service.lastPrompt.contains("Mollendo"))
+    }
+
+    @Test
+    fun `falla con mensaje claro si no hay clave`() = runBlocking {
+        val repository = GeminiExplanationRepository(service = FakeGeminiService(listOf("x")), apiKey = "")
+
+        try {
+            repository.explain(forecast(), UserAudience.BEACH_VISITOR)
+            fail("Se esperaba un error por falta de clave")
+        } catch (error: IllegalStateException) {
+            assertTrue(error.message.orEmpty().contains("GEMINI_API_KEY"))
+        }
+    }
+
+    private class FakeGeminiService(private val parts: List<String>) : GeminiService {
+        var lastModel = ""
+        var lastPrompt = ""
+
+        override suspend fun generateContent(model: String, apiKey: String, request: GeminiRequest): GeminiResponse {
+            lastModel = model
+            lastPrompt = request.contents.first().parts.first().text.orEmpty()
+            return GeminiResponse(
+                candidates = listOf(GeminiCandidate(GeminiContent(parts = parts.map { GeminiPart(it) }))),
+            )
+        }
+    }
+
+    private fun forecast() = MarineForecast(
+        zone = CoastalZones.mollendo,
+        current = MarineConditions(
+            zone = CoastalZones.mollendo,
+            observedAt = "2026-11-30T10:00",
+            waveHeightMeters = 1.5,
+            waveDirectionDegrees = 200,
+            wavePeriodSeconds = 10.0,
+            windSpeedKmh = 12.0,
+            windDirectionDegrees = 180,
+        ),
+        hourly = emptyList(),
+    )
+}
