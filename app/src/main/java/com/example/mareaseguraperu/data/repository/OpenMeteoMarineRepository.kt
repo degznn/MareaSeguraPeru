@@ -71,6 +71,6 @@ class OpenMeteoMarineRepository(
     private companion object {
         /** Longitud de "yyyy-MM-ddTHH", usada para comparar horas en formato ISO. */
         const val HOUR_PREFIX_LENGTH = 13
-        const val HOURS_AHEAD = 24
+        const val HOURS_AHEAD = 96
     }
 }
