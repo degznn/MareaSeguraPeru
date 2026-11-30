@@ -17,6 +17,7 @@ data class MarineHourlyDto(
     val wave_height: List<Double>,
     val wave_direction: List<Double>,
     val wave_period: List<Double>,
+    val sea_level_height_msl: List<Double?>? = null,
 )
 
 data class WeatherApiResponse(

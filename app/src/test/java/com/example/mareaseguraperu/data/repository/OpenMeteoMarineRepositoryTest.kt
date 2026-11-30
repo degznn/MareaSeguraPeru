@@ -56,6 +56,19 @@ class OpenMeteoMarineRepositoryTest {
         assertEquals(hourly[2].windSpeedKmh, hourly[2].windGustKmh, 0.001)
     }
 
+    @Test
+    fun `nivel del mar se conserva y queda vacio si falta el dato`() = runBlocking {
+        val repository = OpenMeteoMarineRepository(
+            marineService = FakeMarineService(currentTime = "2026-11-30T00:00"),
+            weatherService = FakeWeatherService(),
+        )
+
+        val hourly = repository.getForecast(CoastalZones.callao).hourly
+
+        assertEquals(0.2, hourly[2].seaLevelMeters!!, 0.001)
+        assertEquals(null, hourly[3].seaLevelMeters)
+    }
+
     private inner class FakeMarineService(private val currentTime: String) : MarineWeatherService {
         override suspend fun getMarineForecast(
             latitude: Double,
@@ -76,6 +89,7 @@ class OpenMeteoMarineRepositoryTest {
                 wave_height = hours.indices.map { 1.0 + it * 0.1 },
                 wave_direction = hours.indices.map { 200.0 + it },
                 wave_period = hours.indices.map { 10.0 + it },
+                sea_level_height_msl = hours.indices.map { if (it == 3) null else it * 0.1 },
             ),
         )
     }

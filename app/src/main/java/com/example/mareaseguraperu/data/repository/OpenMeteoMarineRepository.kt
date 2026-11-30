@@ -49,6 +49,7 @@ class OpenMeteoMarineRepository(
                 windGustKmh = weatherHourly.wind_gusts_10m?.getOrNull(index)
                     ?: weatherHourly.wind_speed_10m[index],
                 windDirectionDegrees = weatherHourly.wind_direction_10m[index].roundToInt(),
+                seaLevelMeters = marineHourly.sea_level_height_msl?.getOrNull(index),
             )
         }
 

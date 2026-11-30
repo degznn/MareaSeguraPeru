@@ -25,6 +25,8 @@ data class MarineForecastPoint(
     val windSpeedKmh: Double,
     val windGustKmh: Double,
     val windDirectionDegrees: Int,
+    /** Nivel del mar del modelo respecto al nivel medio (incluye marea); null si no hay dato. */
+    val seaLevelMeters: Double?,
 )
 
 data class MarineForecast(
