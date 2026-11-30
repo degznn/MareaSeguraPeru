@@ -1,0 +1,97 @@
+package com.example.mareaseguraperu.ui.marine
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.domain.model.BeachAdvice
+import com.example.mareaseguraperu.domain.model.CompassDirection
+import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
+import com.example.mareaseguraperu.domain.model.MarineForecast
+import com.example.mareaseguraperu.domain.model.MarineForecastPoint
+import java.util.Locale
+
+/**
+ * Apartado Playa: resumen sencillo del mar con mensajes preventivos para visitantes.
+ */
+@Composable
+fun BeachForecastContent(forecast: MarineForecast) {
+    val conditions = forecast.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            "Playas de ${forecast.zone.name}, ${forecast.zone.region}",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+        )
+        MarineConditionSummaryCard(MarineConditionEvaluator.evaluate(conditions))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            DataCard(
+                label = "Oleaje",
+                value = "${conditions.waveHeightMeters.oneDecimal()} m",
+                modifier = Modifier.weight(1f),
+            )
+            DataCard(
+                label = "Viento ${CompassDirection.fromDegrees(conditions.windDirectionDegrees)}",
+                value = "${conditions.windSpeedKmh.oneDecimal()} km/h",
+                modifier = Modifier.weight(1f),
+            )
+        }
+        BeachAdviceCard(BeachAdvice.forConditions(conditions))
+        Text("Próximas horas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(forecast.hourly.take(8)) { point ->
+                BeachHourCard(point)
+            }
+        }
+        Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun BeachAdviceCard(advice: List<String>) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("Antes de entrar al mar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            advice.forEach { message ->
+                Text("• $message", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun BeachHourCard(point: MarineForecastPoint) {
+    Card(
+        modifier = Modifier.width(120.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(point.time.substringAfter("T").take(5), fontWeight = FontWeight.Bold)
+            Text("Ola ${point.waveHeightMeters.oneDecimal()} m", style = MaterialTheme.typography.bodySmall)
+            Text("Viento ${point.windSpeedKmh.oneDecimal()} km/h", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+private fun Double.oneDecimal(): String = String.format(Locale.US, "%.1f", this)

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -40,7 +39,6 @@ import com.example.mareaseguraperu.domain.model.MarineConditionAssessment
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineConditionLevel
 import com.example.mareaseguraperu.domain.model.MarineForecast
-import com.example.mareaseguraperu.domain.model.MarineForecastPoint
 import com.example.mareaseguraperu.domain.model.UserAudience
 import java.util.Locale
 
@@ -232,6 +230,14 @@ private fun ErrorContent(message: String, onRetry: () -> Unit) {
 
 @Composable
 private fun ForecastContent(forecast: MarineForecast, audience: UserAudience) {
+    when (audience) {
+        UserAudience.FISHER -> FishingForecastContent(forecast)
+        UserAudience.BEACH_VISITOR -> BeachForecastContent(forecast)
+    }
+}
+
+@Composable
+private fun FishingForecastContent(forecast: MarineForecast) {
     val conditions = forecast.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("${forecast.zone.name}, ${forecast.zone.region}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -243,21 +249,12 @@ private fun ForecastContent(forecast: MarineForecast, audience: UserAudience) {
         DataCard("Dirección del viento", "${conditions.windDirectionDegrees}°")
         Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
         Spacer(modifier = Modifier.height(4.dp))
-        if (audience == UserAudience.FISHER) {
-            FishingHourlyTable(forecast.hourly)
-        } else {
-            Text("Próximas horas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(forecast.hourly.take(8)) { point ->
-                    ForecastHourCard(point)
-                }
-            }
-        }
+        FishingHourlyTable(forecast.hourly)
     }
 }
 
 @Composable
-private fun MarineConditionSummaryCard(assessment: MarineConditionAssessment) {
+internal fun MarineConditionSummaryCard(assessment: MarineConditionAssessment) {
     val containerColor = when (assessment.level) {
         MarineConditionLevel.LOW -> MaterialTheme.colorScheme.tertiaryContainer
         MarineConditionLevel.MODERATE -> MaterialTheme.colorScheme.secondaryContainer
@@ -287,26 +284,9 @@ private fun MarineConditionSummaryCard(assessment: MarineConditionAssessment) {
 }
 
 @Composable
-private fun ForecastHourCard(point: MarineForecastPoint) {
+internal fun DataCard(label: String, value: String, modifier: Modifier = Modifier) {
     Card(
-        modifier = Modifier.width(132.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(point.time.substringAfter("T").take(5), fontWeight = FontWeight.Bold)
-            Text("Ola ${point.waveHeightMeters.oneDecimal()} m", style = MaterialTheme.typography.bodySmall)
-            Text("Viento ${point.windSpeedKmh.oneDecimal()} km/h", style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
-private fun DataCard(label: String, value: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
