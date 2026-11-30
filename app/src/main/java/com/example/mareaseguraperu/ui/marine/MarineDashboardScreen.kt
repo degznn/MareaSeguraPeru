@@ -240,6 +240,7 @@ private fun FishingForecastContent(forecast: MarineForecast) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("${forecast.zone.name}, ${forecast.zone.region}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         FishingHourlyTable(forecast.hourly)
+        OfficialTidesCard()
         Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
     }
 }
