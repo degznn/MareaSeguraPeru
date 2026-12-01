@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
@@ -25,6 +26,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -38,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CoastalZones
+import com.example.mareaseguraperu.domain.model.FavoriteOrder
 import com.example.mareaseguraperu.ui.common.asLiveStatus
 
 /**
@@ -53,7 +59,8 @@ internal fun FavoritesScreen(
     onRemoveFavorite: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val favorites = CoastalZones.available.filter { it.id in favoriteZoneIds }
+    var order by rememberSaveable { mutableStateOf(FavoriteOrder.NORTH_TO_SOUTH) }
+    val favorites = order.sort(CoastalZones.available.filter { it.id in favoriteZoneIds })
 
     LazyColumn(
         modifier = modifier
@@ -85,6 +92,19 @@ internal fun FavoritesScreen(
         if (favorites.isEmpty()) {
             item { EmptyFavorites() }
         } else {
+            if (favorites.size > 1) {
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FavoriteOrder.entries.forEach { option ->
+                            FilterChip(
+                                selected = order == option,
+                                onClick = { order = option },
+                                label = { Text(option.label) },
+                            )
+                        }
+                    }
+                }
+            }
             items(favorites, key = { it.id }) { zone ->
                 val openDescription = stringResource(R.string.favorites_open_description, zone.name)
                 val removeLabel = stringResource(R.string.favorites_remove)
@@ -107,41 +127,41 @@ internal fun FavoritesScreen(
                         )
                     },
                 ) {
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column {
-                            Text(zone.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text(zone.region, style = MaterialTheme.typography.bodyMedium)
-                            if (zone.id in alertZoneIds) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        Icons.Default.Notifications,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
-                                    Text(
-                                        stringResource(R.string.favorites_with_alert),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    )
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column {
+                                Text(zone.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text(zone.region, style = MaterialTheme.typography.bodyMedium)
+                                if (zone.id in alertZoneIds) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            Icons.Default.Notifications,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                            tint = MaterialTheme.colorScheme.primary,
+                                        )
+                                        Text(
+                                            stringResource(R.string.favorites_with_alert),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
                                 }
                             }
-                        }
-                        Button(
-                            onClick = { onZoneSelected(zone) },
-                            modifier = Modifier.semantics { contentDescription = openDescription },
-                        ) {
-                            Text(stringResource(R.string.favorites_open))
+                            Button(
+                                onClick = { onZoneSelected(zone) },
+                                modifier = Modifier.semantics { contentDescription = openDescription },
+                            ) {
+                                Text(stringResource(R.string.favorites_open))
+                            }
                         }
                     }
-                }
                 }
             }
         }
