@@ -20,4 +20,18 @@ class CompassDirectionTest {
         assertEquals("NO", CompassDirection.fromDegrees(-45))
         assertEquals("E", CompassDirection.fromDegrees(450))
     }
+
+    @Test
+    fun `los bordes de cada sector van al rumbo correcto`() {
+        assertEquals("N", CompassDirection.fromDegrees(22))
+        assertEquals("NE", CompassDirection.fromDegrees(23))
+        assertEquals("NO", CompassDirection.fromDegrees(337))
+        assertEquals("N", CompassDirection.fromDegrees(338))
+    }
+
+    @Test
+    fun `valores de varias vueltas se normalizan`() {
+        assertEquals("N", CompassDirection.fromDegrees(720))
+        assertEquals("S", CompassDirection.fromDegrees(-540))
+    }
 }
