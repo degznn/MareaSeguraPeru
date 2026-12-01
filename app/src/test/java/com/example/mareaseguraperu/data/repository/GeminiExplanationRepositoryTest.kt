@@ -93,4 +93,15 @@ class GeminiExplanationRepositoryTest {
 
         assertTrue(service.lastPrompt.contains("playa"))
     }
+
+    @Test
+    fun `las ventanas de salida usan su propio prompt`() = runBlocking {
+        val service = FakeGeminiService(listOf("Franja sugerida"))
+        val repository = GeminiExplanationRepository(service = service, apiKey = "clave-de-prueba", model = "modelo")
+
+        val text = repository.suggestFishingWindows(forecast())
+
+        assertEquals("Franja sugerida", text)
+        assertTrue(service.lastPrompt.contains("franjas horarias"))
+    }
 }

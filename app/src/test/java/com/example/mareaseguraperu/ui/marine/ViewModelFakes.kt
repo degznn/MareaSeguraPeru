@@ -72,4 +72,10 @@ class FakeExplanationRepository : MarineExplanationRepository {
         if (failing) throw IOException("Sin red")
         return "Explicación de ${forecast.zone.name} para ${audience.label}"
     }
+
+    override suspend fun suggestFishingWindows(forecast: MarineForecast): String {
+        requests += forecast.zone.id to UserAudience.FISHER
+        if (failing) throw IOException("Sin red")
+        return "Ventanas sugeridas para ${forecast.zone.name}"
+    }
 }

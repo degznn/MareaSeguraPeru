@@ -7,6 +7,7 @@ import com.example.mareaseguraperu.data.remote.GeminiGenerationConfig
 import com.example.mareaseguraperu.data.remote.GeminiPart
 import com.example.mareaseguraperu.data.remote.GeminiRequest
 import com.example.mareaseguraperu.data.remote.GeminiService
+import com.example.mareaseguraperu.domain.model.FishingWindowPrompt
 import com.example.mareaseguraperu.domain.model.MarineExplanationPrompt
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UserAudience
@@ -18,13 +19,17 @@ class GeminiExplanationRepository(
     private val model: String = DEFAULT_MODEL,
 ) : MarineExplanationRepository {
 
-    override suspend fun explain(forecast: MarineForecast, audience: UserAudience): String {
+    override suspend fun explain(forecast: MarineForecast, audience: UserAudience): String =
+        generate(MarineExplanationPrompt.build(forecast, audience))
+
+    override suspend fun suggestFishingWindows(forecast: MarineForecast): String =
+        generate(FishingWindowPrompt.build(forecast))
+
+    private suspend fun generate(prompt: String): String {
         check(apiKey.isNotBlank()) { "Falta GEMINI_API_KEY en local.properties." }
 
         val request = GeminiRequest(
-            contents = listOf(
-                GeminiContent(parts = listOf(GeminiPart(MarineExplanationPrompt.build(forecast, audience)))),
-            ),
+            contents = listOf(GeminiContent(parts = listOf(GeminiPart(prompt)))),
             generationConfig = GeminiGenerationConfig(temperature = TEMPERATURE),
         )
         val response = service.generateContent(model, apiKey, request)
