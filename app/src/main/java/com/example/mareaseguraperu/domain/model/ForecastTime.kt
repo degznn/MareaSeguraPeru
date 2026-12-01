@@ -15,6 +15,10 @@ object ForecastTime {
 
     fun hourMinute(isoTime: String): String = isoTime.substringAfter("T").take(5)
 
+    /** Fecha y hora legibles para "Actualizado", por ejemplo "Mar 1/12 a las 13:45". */
+    fun readable(isoTime: String): String =
+        if (isoTime.length < 16) isoTime else "${dayLabel(isoTime)} a las ${hourMinute(isoTime)}"
+
     fun dayLabel(isoTime: String): String {
         val year = isoTime.substring(0, 4).toInt()
         val month = isoTime.substring(5, 7).toInt()

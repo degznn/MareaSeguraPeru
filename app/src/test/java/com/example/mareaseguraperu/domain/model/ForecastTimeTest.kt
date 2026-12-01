@@ -29,4 +29,10 @@ class ForecastTimeTest {
         assertEquals(0, ForecastTime.hour("2026-12-01T00:00"))
         assertEquals("00:00", ForecastTime.hourMinute("2026-12-01T00:00"))
     }
+
+    @Test
+    fun `fecha legible para la hora de actualizacion`() {
+        assertEquals("Mar 1/12 a las 13:45", ForecastTime.readable("2026-12-01T13:45"))
+        assertEquals("sin dato", ForecastTime.readable("sin dato"))
+    }
 }

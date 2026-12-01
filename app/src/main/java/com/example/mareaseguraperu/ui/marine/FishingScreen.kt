@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
+import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.ui.common.asHeading
@@ -83,6 +84,6 @@ internal fun FishingForecastContent(forecast: MarineForecast, settings: AppSetti
         FishingHourlyTable(forecast.hourly, settings = settings)
         FishingTidesCard(forecast.hourly)
         OfficialTidesCard()
-        Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
+        Text("Actualizado: ${ForecastTime.readable(conditions.observedAt)}", style = MaterialTheme.typography.bodySmall)
     }
 }

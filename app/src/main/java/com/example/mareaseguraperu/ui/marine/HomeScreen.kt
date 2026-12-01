@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CompassDirection
+import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UnitFormatter
@@ -165,7 +166,7 @@ private fun HomeSummary(
             Button(onClick = onOpenFishing, modifier = Modifier.weight(1f)) { Text("Ver Pesca") }
             OutlinedButton(onClick = onOpenBeach, modifier = Modifier.weight(1f)) { Text("Ver Playa") }
         }
-        Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
+        Text("Actualizado: ${ForecastTime.readable(conditions.observedAt)}", style = MaterialTheme.typography.bodySmall)
     }
 }
 

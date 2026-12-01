@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.BeachAdvice
 import com.example.mareaseguraperu.domain.model.CompassDirection
+import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.MarineForecastPoint
@@ -60,7 +61,7 @@ fun BeachForecastContent(forecast: MarineForecast, settings: AppSettings = AppSe
                 BeachHourCard(point, settings)
             }
         }
-        Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
+        Text("Actualizado: ${ForecastTime.readable(conditions.observedAt)}", style = MaterialTheme.typography.bodySmall)
     }
 }
 
