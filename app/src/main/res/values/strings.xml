@@ -45,4 +45,21 @@
     <string name="home_open_fishing">Ver Pesca</string>
     <string name="home_open_beach">Ver Playa</string>
     <string name="forecast_updated">Actualizado: %1$s</string>
+
+    <!-- Pesca -->
+    <string name="fishing_title">Planifica tu faena</string>
+    <string name="fishing_windows_title">Mejores ventanas para salir</string>
+    <string name="fishing_windows_description">Gemini compara los próximos días cada 3 horas y señala franjas con menos viento y oleaje.</string>
+    <string name="fishing_windows_action">Buscar ventanas</string>
+    <string name="fishing_windows_loading">Gemini está comparando los próximos días…</string>
+
+    <!-- Mareas -->
+    <string name="tides_estimated_title">Mareas estimadas</string>
+    <string name="tides_no_data">No hay datos de nivel del mar del modelo para este puerto.</string>
+    <string name="tides_estimated_note">Estimación del modelo Open-Meteo: nivel del mar respecto al nivel medio y hora aproximada. Puede diferir de la tabla oficial de DIHIDRONAV.</string>
+
+    <!-- Mareas oficiales -->
+    <string name="tides_official_title">Mareas oficiales</string>
+    <string name="tides_official_body">Las horas y alturas de marea las publica la Dirección de Hidrografía y Navegación (DIHIDRONAV). Esta app no las calcula: consúltalas en su sitio oficial antes de zarpar.</string>
+    <string name="tides_official_action">Ver mareas en DIHIDRONAV</string>
 </resources>

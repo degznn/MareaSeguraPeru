@@ -9,8 +9,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.ForecastTime
@@ -41,7 +43,7 @@ internal fun FishingScreen(
         ) {
             item {
                 Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text("Planifica tu faena", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
+                    Text(stringResource(R.string.fishing_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
                     Text(UserAudience.FISHER.description)
                 }
             }
@@ -54,10 +56,10 @@ internal fun FishingScreen(
                     AiExplanationCard(
                         state = state.fishingWindows,
                         onExplain = onSuggestWindows,
-                        title = "Mejores ventanas para salir",
-                        description = "Gemini compara los próximos días cada 3 horas y señala franjas con menos viento y oleaje.",
-                        actionLabel = "Buscar ventanas",
-                        loadingText = "Gemini está comparando los próximos días...",
+                        title = stringResource(R.string.fishing_windows_title),
+                        description = stringResource(R.string.fishing_windows_description),
+                        actionLabel = stringResource(R.string.fishing_windows_action),
+                        loadingText = stringResource(R.string.fishing_windows_loading),
                     )
                 }
             }
@@ -84,6 +86,6 @@ internal fun FishingForecastContent(forecast: MarineForecast, settings: AppSetti
         FishingHourlyTable(forecast.hourly, settings = settings)
         FishingTidesCard(forecast.hourly)
         OfficialTidesCard()
-        Text("Actualizado: ${ForecastTime.readable(conditions.observedAt)}", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.forecast_updated, ForecastTime.readable(conditions.observedAt)), style = MaterialTheme.typography.bodySmall)
     }
 }

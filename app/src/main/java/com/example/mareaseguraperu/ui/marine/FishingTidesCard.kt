@@ -11,10 +11,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineForecastPoint
 import com.example.mareaseguraperu.domain.model.TideEvent
@@ -38,10 +40,10 @@ fun FishingTidesCard(points: List<MarineForecastPoint>, modifier: Modifier = Mod
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Mareas estimadas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
+            Text(stringResource(R.string.tides_estimated_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
 
             if (events.isEmpty()) {
-                Text("No hay datos de nivel del mar del modelo para este puerto.", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.tides_no_data), style = MaterialTheme.typography.bodyMedium)
             } else {
                 events.groupBy { ForecastTime.date(it.time) }.values.forEach { dayEvents ->
                     Text(
@@ -55,8 +57,7 @@ fun FishingTidesCard(points: List<MarineForecastPoint>, modifier: Modifier = Mod
             }
 
             Text(
-                "Estimación del modelo Open-Meteo: nivel del mar respecto al nivel medio y hora aproximada. " +
-                    "Puede diferir de la tabla oficial de DIHIDRONAV.",
+                stringResource(R.string.tides_estimated_note),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
