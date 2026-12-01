@@ -129,7 +129,12 @@ private fun TableCard(columns: List<MarineForecastPoint>, modifier: Modifier) {
                                         .background(MaterialTheme.colorScheme.outline),
                                 )
                             }
-                            DayBlock(dayPoints = dayPoints, maxWind = maxWind, maxWave = maxWave)
+                            DayBlock(
+                                dayPoints = dayPoints,
+                                maxWind = maxWind,
+                                maxWave = maxWave,
+                                nowTime = columns.first().time,
+                            )
                         }
                     }
                 }
@@ -147,7 +152,7 @@ private fun TableCard(columns: List<MarineForecastPoint>, modifier: Modifier) {
 }
 
 @Composable
-private fun DayBlock(dayPoints: List<MarineForecastPoint>, maxWind: Double, maxWave: Double) {
+private fun DayBlock(dayPoints: List<MarineForecastPoint>, maxWind: Double, maxWave: Double, nowTime: String) {
     val sizes = LocalTableSizes.current
     Column {
         Box(
@@ -167,7 +172,7 @@ private fun DayBlock(dayPoints: List<MarineForecastPoint>, maxWind: Double, maxW
         }
         Row {
             dayPoints.forEach { point ->
-                HourColumn(point = point, maxWind = maxWind, maxWave = maxWave)
+                HourColumn(point = point, maxWind = maxWind, maxWave = maxWave, isNow = point.time == nowTime)
             }
         }
     }
@@ -199,18 +204,21 @@ private fun LabelCell(text: String, height: Dp) {
 }
 
 @Composable
-private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Double) {
+private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Double, isNow: Boolean) {
     val sizes = LocalTableSizes.current
-    val description = ForecastPointDescription.describe(point)
+    val description = (if (isNow) "Ahora. " else "") + ForecastPointDescription.describe(point)
+    // La columna más cercana a la hora actual se resalta para ubicarse rápido en la tabla.
+    val highlight = if (isNow) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent
     Column(
         modifier = Modifier
             .width(sizes.hourColumnWidth)
+            .background(highlight)
             .clearAndSetSemantics { contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Cell(sizes.hourRow) {
             Text(
-                "${ForecastTime.hour(point.time)}h",
+                if (isNow) "Ahora" else "${ForecastTime.hour(point.time)}h",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
             )
