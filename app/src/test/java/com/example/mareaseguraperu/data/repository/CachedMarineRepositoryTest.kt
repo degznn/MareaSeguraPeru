@@ -80,4 +80,17 @@ class CachedMarineRepositoryTest {
             rows[forecast.zoneId] = forecast
         }
     }
+
+    @Test
+    fun `una caché dañada no oculta el error de red`() = runBlocking {
+        dao.rows["callao"] = CachedForecastEntity("callao", "{dañado", 500L)
+        remote.failing = true
+
+        try {
+            repository.getForecast(CoastalZones.callao)
+            fail("Se esperaba el error de red")
+        } catch (error: IOException) {
+            assertEquals("Sin red", error.message)
+        }
+    }
 }
