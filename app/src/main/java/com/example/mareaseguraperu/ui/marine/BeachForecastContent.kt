@@ -19,19 +19,20 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.BeachAdvice
 import com.example.mareaseguraperu.domain.model.CompassDirection
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.MarineForecastPoint
+import com.example.mareaseguraperu.domain.model.UnitFormatter
 import com.example.mareaseguraperu.ui.common.asHeading
-import java.util.Locale
 
 /**
  * Apartado Playa: resumen sencillo del mar con mensajes preventivos para visitantes.
  */
 @Composable
-fun BeachForecastContent(forecast: MarineForecast) {
+fun BeachForecastContent(forecast: MarineForecast, settings: AppSettings = AppSettings()) {
     val conditions = forecast.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
@@ -43,12 +44,12 @@ fun BeachForecastContent(forecast: MarineForecast) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             DataCard(
                 label = "Oleaje",
-                value = "${conditions.waveHeightMeters.oneDecimal()} m",
+                value = UnitFormatter.waveText(conditions.waveHeightMeters, settings.waveUnit),
                 modifier = Modifier.weight(1f),
             )
             DataCard(
                 label = "Viento ${CompassDirection.fromDegrees(conditions.windDirectionDegrees)}",
-                value = "${conditions.windSpeedKmh.oneDecimal()} km/h",
+                value = UnitFormatter.windText(conditions.windSpeedKmh, settings.windUnit),
                 modifier = Modifier.weight(1f),
             )
         }
@@ -56,7 +57,7 @@ fun BeachForecastContent(forecast: MarineForecast) {
         Text("Próximas horas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(forecast.hourly.take(8)) { point ->
-                BeachHourCard(point)
+                BeachHourCard(point, settings)
             }
         }
         Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
@@ -82,9 +83,10 @@ private fun BeachAdviceCard(advice: List<String>) {
 }
 
 @Composable
-private fun BeachHourCard(point: MarineForecastPoint) {
-    val description = "${point.time.substringAfter("T").take(5)}: ola de ${point.waveHeightMeters.oneDecimal()} metros, " +
-        "viento de ${point.windSpeedKmh.oneDecimal()} kilómetros por hora"
+private fun BeachHourCard(point: MarineForecastPoint, settings: AppSettings) {
+    val wave = UnitFormatter.waveText(point.waveHeightMeters, settings.waveUnit)
+    val wind = UnitFormatter.windText(point.windSpeedKmh, settings.windUnit)
+    val description = "${point.time.substringAfter("T").take(5)}: ola de ${spokenUnits(wave)}, viento de ${spokenUnits(wind)}"
     Card(
         // Ancho mínimo en lugar de fijo para que el texto grande no se corte.
         modifier = Modifier
@@ -97,10 +99,15 @@ private fun BeachHourCard(point: MarineForecastPoint) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(point.time.substringAfter("T").take(5), fontWeight = FontWeight.Bold)
-            Text("Ola ${point.waveHeightMeters.oneDecimal()} m", style = MaterialTheme.typography.bodySmall)
-            Text("Viento ${point.windSpeedKmh.oneDecimal()} km/h", style = MaterialTheme.typography.bodySmall)
+            Text("Ola $wave", style = MaterialTheme.typography.bodySmall)
+            Text("Viento $wind", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
 
-private fun Double.oneDecimal(): String = String.format(Locale.US, "%.1f", this)
+/** Cambia los símbolos de unidad por palabras para TalkBack. */
+private fun spokenUnits(text: String): String = text
+    .replace(" km/h", " kilómetros por hora")
+    .replace(" kn", " nudos")
+    .replace(" ft", " pies")
+    .replace(" m", " metros")

@@ -49,7 +49,7 @@ internal fun BeachScreen(
             }
             item {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
-                    BeachForecastContent(forecast)
+                    BeachForecastContent(forecast, state.settings)
                 }
             }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {

@@ -25,10 +25,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CompassDirection
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
+import com.example.mareaseguraperu.domain.model.UnitFormatter
 import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.common.asLiveStatus
 import java.util.Locale
@@ -68,7 +70,12 @@ internal fun HomeScreen(
             }
             item {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
-                    HomeSummary(forecast = forecast, onOpenFishing = onOpenFishing, onOpenBeach = onOpenBeach)
+                    HomeSummary(
+                        forecast = forecast,
+                        settings = state.settings,
+                        onOpenFishing = onOpenFishing,
+                        onOpenBeach = onOpenBeach,
+                    )
                 }
             }
         }
@@ -112,7 +119,12 @@ private fun FavoriteToggle(state: MarineUiState, onToggleFavorite: () -> Unit) {
 }
 
 @Composable
-private fun HomeSummary(forecast: MarineForecast, onOpenFishing: () -> Unit, onOpenBeach: () -> Unit) {
+private fun HomeSummary(
+    forecast: MarineForecast,
+    settings: AppSettings,
+    onOpenFishing: () -> Unit,
+    onOpenBeach: () -> Unit,
+) {
     val conditions = forecast.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("${forecast.zone.name}, ${forecast.zone.region}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -120,7 +132,7 @@ private fun HomeSummary(forecast: MarineForecast, onOpenFishing: () -> Unit, onO
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             DataCard(
                 label = "Oleaje",
-                value = "${conditions.waveHeightMeters.oneDecimal()} m",
+                value = UnitFormatter.waveText(conditions.waveHeightMeters, settings.waveUnit),
                 modifier = Modifier.weight(1f),
             )
             DataCard(
@@ -131,7 +143,7 @@ private fun HomeSummary(forecast: MarineForecast, onOpenFishing: () -> Unit, onO
         }
         DataCard(
             label = "Viento del ${CompassDirection.fromDegrees(conditions.windDirectionDegrees)}",
-            value = "${conditions.windSpeedKmh.oneDecimal()} km/h",
+            value = UnitFormatter.windText(conditions.windSpeedKmh, settings.windUnit),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(onClick = onOpenFishing, modifier = Modifier.weight(1f)) { Text("Ver Pesca") }
