@@ -347,4 +347,27 @@ class MarineViewModelTest {
         assertEquals(1.0, viewModel.uiState.value.alerts["mollendo"]?.maxWaveMeters!!, 0.001)
         assertTrue(viewModel.uiState.value.alertError != null)
     }
+
+    @Test
+    fun `cambiar de puerto limpia el error del umbral`() {
+        val viewModel = createViewModel()
+        alertRepository.failing = true
+        viewModel.saveAlert(maxWaveMeters = 1.0, maxWindKmh = null)
+
+        viewModel.selectZone(CoastalZones.paita)
+
+        assertNull(viewModel.uiState.value.alertError)
+    }
+
+    @Test
+    fun `reintentar la nube vuelve a leer los umbrales`() {
+        alertRepository.failing = true
+        val viewModel = createViewModel()
+        alertRepository.failing = false
+        alertRepository.stored["paita"] = PortAlert("paita", maxWindKmh = 30.0)
+
+        viewModel.retryCloud()
+
+        assertEquals(30.0, viewModel.uiState.value.alerts["paita"]?.maxWindKmh!!, 0.001)
+    }
 }

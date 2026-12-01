@@ -134,6 +134,7 @@ class MarineViewModel @JvmOverloads constructor(
                 aiExplanation = AiExplanationState.Idle,
                 fishingWindows = AiExplanationState.Idle,
                 portChat = PortChatState(),
+                alertError = null,
             )
         }
         loadForecast()
@@ -258,6 +259,12 @@ class MarineViewModel @JvmOverloads constructor(
 
     fun syncFavorites() {
         runCloudOperation { favoriteRepository.syncWithCloud() }
+    }
+
+    /** Reintenta favoritos y umbrales juntos, por ejemplo después de recuperar la conexión. */
+    fun retryCloud() {
+        syncFavorites()
+        loadAlerts()
     }
 
     private fun runCloudOperation(operation: suspend () -> Unit) {

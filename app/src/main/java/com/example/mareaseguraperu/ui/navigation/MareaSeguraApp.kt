@@ -118,7 +118,7 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
                         viewModel.selectZone(zone)
                         navController.navigateTo(AppDestination.HOME)
                     },
-                    onRetryCloudSync = viewModel::syncFavorites,
+                    onRetryCloudSync = viewModel::retryCloud,
                     modifier = contentModifier,
                 )
             }
