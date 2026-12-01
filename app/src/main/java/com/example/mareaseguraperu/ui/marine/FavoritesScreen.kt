@@ -1,0 +1,92 @@
+package com.example.mareaseguraperu.ui.marine
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.domain.model.CoastalZone
+import com.example.mareaseguraperu.domain.model.CoastalZones
+
+/**
+ * Lista de puertos guardados como favoritos, con el estado de su copia en la nube.
+ */
+@Composable
+internal fun FavoritesScreen(
+    favoriteZoneIds: Set<String>,
+    cloudSync: CloudSyncStatus,
+    onZoneSelected: (CoastalZone) -> Unit,
+    onRetryCloudSync: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val favorites = CoastalZones.available.filter { it.id in favoriteZoneIds }
+
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Text(
+                "Accesos rápidos a tus puertos guardados.",
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
+        if (cloudSync != CloudSyncStatus.IDLE) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        cloudSync.message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (cloudSync == CloudSyncStatus.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    )
+                    if (cloudSync == CloudSyncStatus.ERROR) {
+                        TextButton(onClick = onRetryCloudSync) { Text("Reintentar sincronización") }
+                    }
+                }
+            }
+        }
+        if (favorites.isEmpty()) {
+            item {
+                Text(
+                    "Aún no guardaste puertos favoritos. Selecciona un puerto y pulsa “Guardar como favorito”.",
+                    modifier = Modifier.padding(top = 36.dp),
+                )
+            }
+        } else {
+            items(favorites, key = { it.id }) { zone ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column {
+                            Text(zone.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(zone.region, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Button(onClick = { onZoneSelected(zone) }) {
+                            Text("Ver")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

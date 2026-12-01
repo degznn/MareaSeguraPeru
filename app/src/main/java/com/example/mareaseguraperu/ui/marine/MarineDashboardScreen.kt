@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -80,15 +78,15 @@ private fun MarineDashboardContent(
         },
     ) { innerPadding ->
         if (showFavorites) {
-            FavoritePortsContent(
-                modifier = Modifier.padding(innerPadding),
+            FavoritesScreen(
                 favoriteZoneIds = state.favoriteZoneIds,
+                cloudSync = state.cloudSync,
                 onZoneSelected = {
                     onZoneSelected(it)
                     showFavorites = false
                 },
-                cloudSync = state.cloudSync,
                 onRetryCloudSync = onRetryCloudSync,
+                modifier = Modifier.padding(innerPadding),
             )
         } else {
             LazyColumn(
@@ -163,73 +161,6 @@ private fun MarineDashboardContent(
                 item {
                     ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
                         ForecastContent(forecast, state.audience)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun FavoritePortsContent(
-    modifier: Modifier = Modifier,
-    favoriteZoneIds: Set<String>,
-    onZoneSelected: (com.example.mareaseguraperu.domain.model.CoastalZone) -> Unit,
-    cloudSync: CloudSyncStatus,
-    onRetryCloudSync: () -> Unit,
-) {
-    val favorites = CoastalZones.available.filter { it.id in favoriteZoneIds }
-
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Text(
-                "Accesos rápidos a tus puertos guardados.",
-                modifier = Modifier.padding(top = 12.dp),
-            )
-        }
-        if (cloudSync != CloudSyncStatus.IDLE) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        cloudSync.message,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (cloudSync == CloudSyncStatus.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                    )
-                    if (cloudSync == CloudSyncStatus.ERROR) {
-                        TextButton(onClick = onRetryCloudSync) { Text("Reintentar sincronización") }
-                    }
-                }
-            }
-        }
-        if (favorites.isEmpty()) {
-            item {
-                Text(
-                    "Aún no guardaste puertos favoritos. Selecciona un puerto y pulsa “Guardar como favorito”.",
-                    modifier = Modifier.padding(top = 36.dp),
-                )
-            }
-        } else {
-            items(favorites, key = { it.id }) { zone ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column {
-                            Text(zone.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text(zone.region, style = MaterialTheme.typography.bodyMedium)
-                        }
-                        Button(onClick = { onZoneSelected(zone) }) {
-                            Text("Ver")
-                        }
                     }
                 }
             }
