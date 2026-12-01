@@ -1,5 +1,7 @@
 package com.example.mareaseguraperu.domain.model
 
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -50,5 +52,26 @@ class MarineExplanationPromptTest {
             ),
             hourly = hourly,
         )
+    }
+
+    @Test
+    fun `sin nivel del mar no incluye la seccion de mareas`() {
+        val base = forecast()
+        val withoutTides = base.copy(hourly = base.hourly.map { it.copy(seaLevelMeters = null) })
+
+        val prompt = MarineExplanationPrompt.build(withoutTides, UserAudience.FISHER)
+
+        assertFalse(prompt.contains("Mareas estimadas"))
+    }
+
+    @Test
+    fun `describe las proximas horas cada tres horas`() {
+        val base = forecast()
+        val hourly = (0..15).map { hour -> base.hourly.first().copy(time = "2026-11-30T%02d:00".format(hour)) }
+
+        val prompt = MarineExplanationPrompt.build(base.copy(hourly = hourly), UserAudience.FISHER)
+
+        val described = prompt.lines().filter { it.startsWith("- ") && it.contains(": viento") }
+        assertEquals(listOf("00:00", "03:00", "06:00", "09:00", "12:00"), described.map { it.substring(2, 7) })
     }
 }
