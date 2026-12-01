@@ -67,4 +67,30 @@ class GeminiExplanationRepositoryTest {
         ),
         hourly = emptyList(),
     )
+
+    @Test
+    fun `una respuesta vacia de Gemini se trata como error`() = runBlocking {
+        val repository = GeminiExplanationRepository(
+            service = FakeGeminiService(listOf("   ")),
+            apiKey = "clave-de-prueba",
+            model = "modelo",
+        )
+
+        try {
+            repository.explain(forecast(), UserAudience.FISHER)
+            fail("Se esperaba un error por respuesta vacía")
+        } catch (error: IllegalStateException) {
+            assertTrue(error.message.orEmpty().contains("no devolvió"))
+        }
+    }
+
+    @Test
+    fun `el prompt enviado depende del perfil`() = runBlocking {
+        val service = FakeGeminiService(listOf("ok"))
+        val repository = GeminiExplanationRepository(service = service, apiKey = "clave-de-prueba", model = "modelo")
+
+        repository.explain(forecast(), UserAudience.BEACH_VISITOR)
+
+        assertTrue(service.lastPrompt.contains("playa"))
+    }
 }
