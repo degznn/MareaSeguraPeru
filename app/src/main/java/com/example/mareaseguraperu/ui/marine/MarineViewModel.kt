@@ -47,6 +47,7 @@ class MarineViewModel @JvmOverloads constructor(
     }
 
     fun selectAudience(audience: UserAudience) {
+        if (_uiState.value.audience == audience) return
         _uiState.update { it.copy(audience = audience, aiExplanation = AiExplanationState.Idle) }
     }
 
