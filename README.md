@@ -1,2 +1,94 @@
-# MareaSeguraPeru
-Aplicación Android para consultar condiciones marítimas referenciales en puertos del litoral peruano.
+# MareaSegura Perú
+
+Aplicación Android (Kotlin + Jetpack Compose) para consultar **condiciones marítimas referenciales** en puertos del litoral peruano: oleaje, viento, ráfagas, período de ola y mareas estimadas, con explicaciones en lenguaje sencillo generadas por IA.
+
+> **Aviso:** toda la información es referencial. La app no determina si el mar es seguro ni reemplaza los avisos oficiales de la **Capitanía de Puerto (DICAPI)** ni las tablas de marea de **DIHIDRONAV**. Revísalos siempre antes de navegar o ingresar al mar.
+
+## Funciones
+
+| Pestaña | Qué muestra |
+|---|---|
+| **Inicio** | Selector de puerto, favorito, alerta personal, resumen del nivel (bajo / precaución / exigente), oleaje, período y viento actuales. |
+| **Pesca** | Tabla deslizable por días cada 3 horas (viento, ráfaga, dirección, ola, período), columna «Ahora», mareas estimadas por día, enlace a la tabla oficial de DIHIDRONAV, «Mejores ventanas para salir» con IA y chat «Pregúntale al puerto». |
+| **Playa** | Resumen sencillo, recomendaciones preventivas, próximas horas, explicación con IA y chat. |
+| **Favoritos** | Puertos guardados (Room + Firestore), estado de la sincronización y puertos con alerta personal. |
+| **Ajustes** | Unidades de viento (km/h, nudos) y ola (metros, pies), puerto y perfil al abrir la app (DataStore). |
+
+Además:
+
+- **Modo sin conexión:** el último pronóstico de cada puerto se guarda en Room y se muestra con el aviso «Datos guardados de las HH:mm (sin conexión)».
+- **Errores claros** según la causa (sin red, servidor, consulta) y **deslizar hacia abajo** para actualizar.
+- **Alertas personales:** umbral de ola y/o viento por puerto, guardado en Firestore; si las próximas 24 h lo superan, se muestra un aviso en Inicio y Pesca y una insignia en la pestaña.
+- **Accesibilidad:** descripciones para TalkBack en la tabla, mareas, chips y botones; encabezados de sección; mensajes de estado anunciados; textos escalables y contraste WCAG AA verificado por pruebas.
+
+## Arquitectura
+
+Arquitectura por capas con un único `MarineViewModel` compartido por las pestañas (estado en `StateFlow`, UI en Compose).
+
+```
+app/src/main/java/com/example/mareaseguraperu/
+├── domain/            Modelos y reglas puras (sin Android)
+│   ├── model/         MarineForecast, evaluador de condiciones, mareas (TideExtremes),
+│   │                  prompts de IA, unidades, alertas, textos de accesibilidad…
+│   └── repository/    Interfaces: MarineRepository, FavoriteZoneRepository,
+│                      MarineExplanationRepository, SettingsRepository, PortAlertRepository…
+├── data/
+│   ├── remote/        Retrofit: Open-Meteo (marine + forecast) y Gemini
+│   ├── local/         Room (favoritos + caché de pronósticos, migración 1→2), DataStore, InstallationId
+│   ├── cloud/         Firestore: favoritos y alertas por instalación
+│   └── repository/    Implementaciones (caché sin conexión, favoritos sincronizados, Gemini)
+├── di/AppContainer    Contenedor simple de dependencias (una instancia por app)
+└── ui/
+    ├── navigation/    NavHost, barra inferior, encabezado con degradado
+    ├── marine/        Pantallas Inicio, Pesca, Playa, Favoritos, tarjetas y ViewModel
+    ├── settings/      Pantalla de ajustes
+    ├── common/        Utilidades de semántica (encabezados, regiones vivas)
+    └── theme/         Paleta marítima, tipografía y formas (Material 3)
+```
+
+- **Offline-first en favoritos:** Room es la fuente que observa la UI; cada cambio se copia a Firestore y, si la nube falla, el cambio local se conserva.
+- **Sin cuenta:** cada instalación tiene un identificador anónimo (`InstallationId`) para sus datos en Firestore.
+
+## APIs y servicios
+
+| Servicio | Uso |
+|---|---|
+| [Open-Meteo Marine](https://open-meteo.com/en/docs/marine-weather-api) `v1/marine` | `wave_height`, `wave_direction`, `wave_period`, `sea_level_height_msl` (4 días, hora de Lima). |
+| [Open-Meteo Forecast](https://open-meteo.com/en/docs) `v1/forecast` | `wind_speed_10m`, `wind_direction_10m`, `wind_gusts_10m`. |
+| Gemini API (`generateContent`) | Explicación del pronóstico, ventanas de salida y chat. Modelo por defecto: `gemini-3.5-flash-lite`. |
+| Firebase Firestore | `instalaciones/{id}/favoritos/{puerto}` y `instalaciones/{id}/alertas/{puerto}`. |
+| DIHIDRONAV | Enlace a la tabla oficial de mareas (la app no la descarga). |
+
+## Configuración
+
+1. **Clave de Gemini.** En `local.properties` (no se sube a git):
+   ```properties
+   GEMINI_API_KEY=tu_clave
+   ```
+   Se expone como `BuildConfig.GEMINI_API_KEY`. Sin clave, la app funciona y solo las funciones de IA muestran error.
+2. **Firebase.** Descarga `google-services.json` de tu proyecto (paquete `com.example.mareaseguraperu`) y cópialo en `app/google-services.json` (está en `.gitignore`). En la consola, crea la base **Firestore (default)** en modo de prueba.
+3. **JDK.** Usa el JBR de Android Studio. Si Gradle elige otro JDK sin `jlink`, compila con:
+   ```powershell
+   .\gradlew.bat "-Porg.gradle.java.installations.auto-detect=false" "-Porg.gradle.java.installations.paths=C:\Program Files\Android\Android Studio\jbr" :app:assembleDebug
+   ```
+
+## Compilar y probar
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:installDebug
+```
+
+- **Pruebas unitarias (JVM):** dominio, repositorios con servicios falsos y `MarineViewModel` con `kotlinx-coroutines-test`.
+- **Pruebas instrumentadas:** DAOs de Room y migración 1→2 (`app/src/androidTest`).
+
+Requisitos: Android 7.0 (API 24) o superior; `compileSdk`/`targetSdk` 37.
+
+## Capturas
+
+Las capturas de la versión actual (barra inferior, tabla de Pesca, Playa, Favoritos y Ajustes) se agregarán en `docs/capturas/`.
+
+## Créditos
+
+Proyecto del curso de Programación en Móviles. Datos: Open-Meteo. IA: Google Gemini. Nube: Firebase.
