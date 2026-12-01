@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -30,12 +32,14 @@ import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CompassDirection
+import com.example.mareaseguraperu.domain.model.ForecastShareText
 import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UnitFormatter
 import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.common.asLiveStatus
+import com.example.mareaseguraperu.ui.common.shareText
 import java.util.Locale
 
 /**
@@ -165,6 +169,7 @@ private fun HomeSummary(
             label = stringResource(R.string.home_wind_from, CompassDirection.fromDegrees(conditions.windDirectionDegrees)),
             value = UnitFormatter.windText(conditions.windSpeedKmh, settings.windUnit),
         )
+        ShareForecastButton(forecast = forecast, settings = settings)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(onClick = onOpenFishing, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.home_open_fishing)) }
             OutlinedButton(onClick = onOpenBeach, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.home_open_beach)) }
@@ -174,3 +179,18 @@ private fun HomeSummary(
 }
 
 private fun Double.oneDecimal(): String = String.format(Locale.US, "%.1f", this)
+
+/** Comparte el resumen del pronóstico como texto con otras apps. */
+@Composable
+internal fun ShareForecastButton(forecast: MarineForecast, settings: AppSettings, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val title = stringResource(R.string.share_forecast_title, forecast.zone.name)
+    OutlinedButton(
+        onClick = { context.shareText(ForecastShareText.build(forecast, settings), title) },
+        modifier = modifier,
+    ) {
+        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(stringResource(R.string.share_forecast))
+    }
+}

@@ -124,4 +124,8 @@
 
     <!-- Encabezado -->
     <string name="header_port">Puerto: %1$s · datos referenciales</string>
+
+    <!-- Compartir -->
+    <string name="share_forecast">Compartir</string>
+    <string name="share_forecast_title">Compartir pronóstico de %1$s</string>
 </resources>
