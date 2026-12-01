@@ -36,6 +36,10 @@ android {
             }
         }
     }
+    testOptions {
+        // Permite crear el MarineViewModel en pruebas JVM: los métodos de Android devuelven valores por defecto.
+        unitTests.isReturnDefaultValues = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
