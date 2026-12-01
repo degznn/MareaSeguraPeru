@@ -4,17 +4,8 @@ import android.app.Application
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.mareaseguraperu.data.cloud.FirestoreFavoritesDataSource
-import com.example.mareaseguraperu.data.cloud.FirestorePortAlertRepository
-import com.example.mareaseguraperu.data.local.DataStoreSettingsRepository
-import com.example.mareaseguraperu.data.local.InstallationId
-import com.example.mareaseguraperu.data.local.MareaSeguraDatabaseProvider
+import com.example.mareaseguraperu.MareaSeguraApplication
 import com.example.mareaseguraperu.data.remote.ForecastErrorMessage
-import com.example.mareaseguraperu.data.repository.CachedMarineRepository
-import com.example.mareaseguraperu.data.repository.GeminiExplanationRepository
-import com.example.mareaseguraperu.data.repository.OpenMeteoMarineRepository
-import com.example.mareaseguraperu.data.repository.RoomFavoriteZoneRepository
-import com.example.mareaseguraperu.data.repository.SyncedFavoriteZoneRepository
 import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZone
@@ -36,17 +27,11 @@ import kotlinx.coroutines.withTimeout
 
 class MarineViewModel @JvmOverloads constructor(
     application: Application,
-    private val repository: MarineRepository = CachedMarineRepository(
-        remote = OpenMeteoMarineRepository(),
-        dao = MareaSeguraDatabaseProvider.get(application).cachedForecastDao(),
-    ),
-    private val favoriteRepository: FavoriteZoneRepository = SyncedFavoriteZoneRepository(
-        local = RoomFavoriteZoneRepository(MareaSeguraDatabaseProvider.get(application).favoriteZoneDao()),
-        cloud = FirestoreFavoritesDataSource(InstallationId.get(application)),
-    ),
-    private val explanationRepository: MarineExplanationRepository = GeminiExplanationRepository(),
-    private val settingsRepository: SettingsRepository = DataStoreSettingsRepository(application),
-    private val alertRepository: PortAlertRepository = FirestorePortAlertRepository(InstallationId.get(application)),
+    private val repository: MarineRepository = containerOf(application).marineRepository,
+    private val favoriteRepository: FavoriteZoneRepository = containerOf(application).favoriteRepository,
+    private val explanationRepository: MarineExplanationRepository = containerOf(application).explanationRepository,
+    private val settingsRepository: SettingsRepository = containerOf(application).settingsRepository,
+    private val alertRepository: PortAlertRepository = containerOf(application).alertRepository,
 ) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(MarineUiState())
     val uiState: StateFlow<MarineUiState> = _uiState.asStateFlow()
@@ -323,3 +308,6 @@ class MarineViewModel @JvmOverloads constructor(
         const val CLOUD_TIMEOUT_MS = 10_000L
     }
 }
+
+/** Repositorios reales compartidos por la app (ver AppContainer). */
+private fun containerOf(application: Application) = (application as MareaSeguraApplication).container
