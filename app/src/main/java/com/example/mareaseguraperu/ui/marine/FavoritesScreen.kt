@@ -1,6 +1,8 @@
 package com.example.mareaseguraperu.ui.marine
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,19 +12,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -42,6 +50,7 @@ internal fun FavoritesScreen(
     alertZoneIds: Set<String> = emptySet(),
     onZoneSelected: (CoastalZone) -> Unit,
     onRetryCloudSync: () -> Unit,
+    onRemoveFavorite: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val favorites = CoastalZones.available.filter { it.id in favoriteZoneIds }
@@ -78,6 +87,26 @@ internal fun FavoritesScreen(
         } else {
             items(favorites, key = { it.id }) { zone ->
                 val openDescription = stringResource(R.string.favorites_open_description, zone.name)
+                val removeLabel = stringResource(R.string.favorites_remove)
+                val dismissState = rememberSwipeToDismissBoxState(
+                    confirmValueChange = { value ->
+                        if (value != SwipeToDismissBoxValue.Settled) onRemoveFavorite(zone.id)
+                        value != SwipeToDismissBoxValue.Settled
+                    },
+                )
+                // Deslizar quita el favorito; TalkBack ofrece la misma acción en su menú de acciones.
+                SwipeToDismissBox(
+                    state = dismissState,
+                    backgroundContent = { RemoveBackground() },
+                    modifier = Modifier.semantics {
+                        customActions = listOf(
+                            CustomAccessibilityAction(removeLabel) {
+                                onRemoveFavorite(zone.id)
+                                true
+                            },
+                        )
+                    },
+                ) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier
@@ -113,6 +142,7 @@ internal fun FavoritesScreen(
                         }
                     }
                 }
+                }
             }
         }
     }
@@ -139,5 +169,18 @@ private fun EmptyFavorites() {
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+@Composable
+private fun RemoveBackground() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.medium)
+            .padding(horizontal = 20.dp),
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
     }
 }

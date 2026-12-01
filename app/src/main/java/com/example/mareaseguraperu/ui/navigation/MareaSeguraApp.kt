@@ -135,6 +135,7 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
                         navController.navigateTo(AppDestination.HOME)
                     },
                     onRetryCloudSync = viewModel::retryCloud,
+                    onRemoveFavorite = viewModel::removeFavorite,
                     modifier = contentModifier,
                 )
             }
