@@ -153,4 +153,27 @@ class MarineViewModelTest {
         viewModel.syncFavorites()
         assertEquals(CloudSyncStatus.SYNCED, viewModel.uiState.value.cloudSync)
     }
+
+    @Test
+    fun `actualizar sin red conserva el pronostico que ya se mostraba`() {
+        val viewModel = createViewModel()
+        marineRepository.failing = true
+
+        viewModel.refresh()
+
+        val state = viewModel.uiState.value
+        assertEquals(CoastalZones.mollendo.id, state.forecast?.zone?.id)
+        assertNull(state.errorMessage)
+        assertFalse(state.isRefreshing)
+    }
+
+    @Test
+    fun `actualizar con red vuelve a consultar el puerto`() {
+        val viewModel = createViewModel()
+
+        viewModel.refresh()
+
+        assertEquals(listOf("mollendo", "mollendo"), marineRepository.requestedZones)
+        assertFalse(viewModel.uiState.value.isRefreshing)
+    }
 }
