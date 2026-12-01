@@ -114,6 +114,7 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
                 FavoritesScreen(
                     favoriteZoneIds = state.favoriteZoneIds,
                     cloudSync = state.cloudSync,
+                    alertZoneIds = state.alerts.keys,
                     onZoneSelected = { zone ->
                         viewModel.selectZone(zone)
                         navController.navigateTo(AppDestination.HOME)

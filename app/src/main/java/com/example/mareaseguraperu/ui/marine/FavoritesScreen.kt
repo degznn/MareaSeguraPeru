@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -36,6 +37,7 @@ import com.example.mareaseguraperu.ui.common.asLiveStatus
 internal fun FavoritesScreen(
     favoriteZoneIds: Set<String>,
     cloudSync: CloudSyncStatus,
+    alertZoneIds: Set<String> = emptySet(),
     onZoneSelected: (CoastalZone) -> Unit,
     onRetryCloudSync: () -> Unit,
     modifier: Modifier = Modifier,
@@ -84,6 +86,21 @@ internal fun FavoritesScreen(
                         Column {
                             Text(zone.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(zone.region, style = MaterialTheme.typography.bodyMedium)
+                            if (zone.id in alertZoneIds) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        Icons.Default.Notifications,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                    Text(
+                                        " Con alerta personal",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
                         }
                         Button(
                             onClick = { onZoneSelected(zone) },
