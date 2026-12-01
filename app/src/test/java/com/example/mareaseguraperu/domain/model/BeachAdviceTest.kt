@@ -43,4 +43,26 @@ class BeachAdviceTest {
         windSpeedKmh = wind,
         windDirectionDegrees = 180,
     )
+
+    @Test
+    fun `cada umbral exacto agrega solo su advertencia`() {
+        val waveOnly = BeachAdvice.forConditions(conditions(waveHeight = 1.0, period = 8.0, wind = 8.0))
+        val periodOnly = BeachAdvice.forConditions(conditions(waveHeight = 0.5, period = 12.0, wind = 8.0))
+        val windOnly = BeachAdvice.forConditions(conditions(waveHeight = 0.5, period = 8.0, wind = 15.0))
+
+        assertEquals(3, waveOnly.size)
+        assertTrue(waveOnly.first().startsWith("Oleaje de 1.0 m"))
+        assertEquals(3, periodOnly.size)
+        assertTrue(periodOnly.first().startsWith("Período de ola de 12.0 s"))
+        assertEquals(3, windOnly.size)
+        assertTrue(windOnly.first().startsWith("Viento de 15.0 km/h"))
+    }
+
+    @Test
+    fun `los recordatorios oficiales van siempre al final`() {
+        val advice = BeachAdvice.forConditions(conditions(waveHeight = 2.5, period = 14.0, wind = 30.0))
+
+        assertTrue(advice[advice.size - 2].contains("salvavidas"))
+        assertTrue(advice.last().contains("DIHIDRONAV"))
+    }
 }
