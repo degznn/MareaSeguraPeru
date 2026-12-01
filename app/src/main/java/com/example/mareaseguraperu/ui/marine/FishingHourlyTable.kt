@@ -42,16 +42,17 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CompassDirection
 import com.example.mareaseguraperu.domain.model.ForecastPointDescription
 import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecastPoint
+import com.example.mareaseguraperu.domain.model.UnitFormatter
 import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.theme.SeaIntensityHigh
 import com.example.mareaseguraperu.ui.theme.SeaIntensityLow
 import com.example.mareaseguraperu.ui.theme.SeaIntensityModerate
-import java.util.Locale
 import kotlin.math.roundToInt
 
 private const val HOUR_STEP = 3
@@ -76,17 +77,22 @@ private class TableSizes(scale: Float) {
 private const val MAX_TABLE_SCALE = 2f
 private const val BAR_ANIMATION_MS = 600
 private val LocalTableSizes = staticCompositionLocalOf { TableSizes(1f) }
+private val LocalTableUnits = staticCompositionLocalOf { AppSettings() }
 
 /**
  * Parte para pescadores: varios días, una columna cada 3 horas, con viento (promedio y ráfaga), oleaje,
  * período y direcciones. Diseño propio inspirado en partes marítimos profesionales.
  */
 @Composable
-fun FishingHourlyTable(points: List<MarineForecastPoint>, modifier: Modifier = Modifier) {
+fun FishingHourlyTable(
+    points: List<MarineForecastPoint>,
+    modifier: Modifier = Modifier,
+    settings: AppSettings = AppSettings(),
+) {
     val columns = points.filter { ForecastTime.hour(it.time) % HOUR_STEP == 0 }
     val scale = LocalDensity.current.fontScale.coerceIn(1f, MAX_TABLE_SCALE)
     val tableSizes = remember(scale) { TableSizes(scale) }
-    CompositionLocalProvider(LocalTableSizes provides tableSizes) {
+    CompositionLocalProvider(LocalTableSizes provides tableSizes, LocalTableUnits provides settings) {
         TableCard(columns = columns, modifier = modifier)
     }
 }
@@ -180,17 +186,18 @@ private fun DayBlock(dayPoints: List<MarineForecastPoint>, maxWind: Double, maxW
 
 @Composable
 private fun LabelColumn() {
+    val units = LocalTableUnits.current
     val sizes = LocalTableSizes.current
     // Las etiquetas se leen dentro de la descripción de cada hora, así que no se repiten para TalkBack.
     Column(modifier = Modifier.width(sizes.labelColumnWidth).padding(start = 12.dp).clearAndSetSemantics { }) {
         LabelCell("Día", sizes.dayRow)
         LabelCell("Hora", sizes.hourRow)
         HorizontalDivider()
-        LabelCell("Viento\nkm/h", sizes.windBarRow)
+        LabelCell("Viento\n${units.windUnit.symbol}", sizes.windBarRow)
         LabelCell("Ráfaga", sizes.valueRow)
         LabelCell("Dir. viento", sizes.directionRow)
         HorizontalDivider()
-        LabelCell("Ola\nm", sizes.waveBarRow)
+        LabelCell("Ola\n${units.waveUnit.symbol}", sizes.waveBarRow)
         LabelCell("Período s", sizes.valueRow)
         LabelCell("Dir. ola", sizes.directionRow)
     }
@@ -205,6 +212,7 @@ private fun LabelCell(text: String, height: Dp) {
 
 @Composable
 private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Double, isNow: Boolean) {
+    val units = LocalTableUnits.current
     val sizes = LocalTableSizes.current
     val description = (if (isNow) "Ahora. " else "") + ForecastPointDescription.describe(point)
     // La columna más cercana a la hora actual se resalta para ubicarse rápido en la tabla.
@@ -230,11 +238,11 @@ private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Dou
                 peakValue = point.windGustKmh,
                 maxValue = maxWind,
                 color = windColor(point.windSpeedKmh),
-                label = point.windSpeedKmh.roundToInt().toString(),
+                label = UnitFormatter.windShort(point.windSpeedKmh, units.windUnit),
             )
         }
         Cell(sizes.valueRow) {
-            Text(point.windGustKmh.roundToInt().toString(), style = MaterialTheme.typography.bodySmall)
+            Text(UnitFormatter.windShort(point.windGustKmh, units.windUnit), style = MaterialTheme.typography.bodySmall)
         }
         Cell(sizes.directionRow) {
             DirectionIndicator(point.windDirectionDegrees)
@@ -246,7 +254,7 @@ private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Dou
                 peakValue = null,
                 maxValue = maxWave,
                 color = waveColor(point.waveHeightMeters),
-                label = point.waveHeightMeters.oneDecimal(),
+                label = UnitFormatter.waveShort(point.waveHeightMeters, units.waveUnit),
             )
         }
         Cell(sizes.valueRow) {
@@ -343,5 +351,3 @@ private fun waveColor(heightMeters: Double): Color = when {
     heightMeters >= MarineConditionEvaluator.MODERATE_WAVE_HEIGHT -> SeaIntensityModerate
     else -> SeaIntensityLow
 }
-
-private fun Double.oneDecimal(): String = String.format(Locale.US, "%.1f", this)

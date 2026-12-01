@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UserAudience
@@ -61,7 +62,7 @@ internal fun FishingScreen(
             }
             item {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
-                    FishingForecastContent(forecast)
+                    FishingForecastContent(forecast, state.settings)
                 }
             }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
@@ -72,11 +73,11 @@ internal fun FishingScreen(
 }
 
 @Composable
-internal fun FishingForecastContent(forecast: MarineForecast) {
+internal fun FishingForecastContent(forecast: MarineForecast, settings: AppSettings = AppSettings()) {
     val conditions = forecast.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("${forecast.zone.name}, ${forecast.zone.region}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        FishingHourlyTable(forecast.hourly)
+        FishingHourlyTable(forecast.hourly, settings = settings)
         FishingTidesCard(forecast.hourly)
         OfficialTidesCard()
         Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
