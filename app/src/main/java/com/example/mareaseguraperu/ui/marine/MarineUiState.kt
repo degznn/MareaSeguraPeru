@@ -11,6 +11,7 @@ data class MarineUiState(
     val favoriteZoneIds: Set<String> = emptySet(),
     val forecast: MarineForecast? = null,
     val isLoading: Boolean = false,
+    val isRefreshing: Boolean = false,
     val errorMessage: String? = null,
     val aiExplanation: AiExplanationState = AiExplanationState.Idle,
     val cloudSync: CloudSyncStatus = CloudSyncStatus.IDLE,

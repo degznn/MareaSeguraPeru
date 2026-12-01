@@ -60,6 +60,12 @@ class MarineViewModel @JvmOverloads constructor(
         loadForecast()
     }
 
+    /** Vuelve a consultar el pronóstico sin ocultar el que ya se muestra (deslizar hacia abajo). */
+    fun refresh() {
+        if (_uiState.value.isLoading || _uiState.value.isRefreshing) return
+        loadForecast(refreshing = true)
+    }
+
     fun explainConditions() {
         val state = _uiState.value
         val forecast = state.forecast ?: return
@@ -115,16 +121,19 @@ class MarineViewModel @JvmOverloads constructor(
         }
     }
 
-    private fun loadForecast() {
+    private fun loadForecast(refreshing: Boolean = false) {
         val zone = _uiState.value.selectedZone
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                if (refreshing) it.copy(isRefreshing = true) else it.copy(isLoading = true, errorMessage = null)
+            }
             runCatching { repository.getForecast(zone) }
                 .onSuccess { forecast ->
                     _uiState.update {
                         it.copy(
                             forecast = forecast,
                             isLoading = false,
+                            isRefreshing = false,
                             errorMessage = null,
                         )
                     }
@@ -134,7 +143,8 @@ class MarineViewModel @JvmOverloads constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = ForecastErrorMessage.from(error),
+                            isRefreshing = false,
+                            errorMessage = if (it.forecast != null && refreshing) null else ForecastErrorMessage.from(error),
                         )
                     }
                 }
