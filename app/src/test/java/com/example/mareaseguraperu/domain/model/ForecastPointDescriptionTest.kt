@@ -23,4 +23,26 @@ class ForecastPointDescriptionTest {
             ForecastPointDescription.describe(point),
         )
     }
+
+    @Test
+    fun `usa las unidades elegidas con palabras`() {
+        val point = MarineForecastPoint(
+            time = "2026-12-01T06:00",
+            waveHeightMeters = 1.5,
+            waveDirectionDegrees = 180,
+            wavePeriodSeconds = 9.0,
+            windSpeedKmh = 18.52,
+            windGustKmh = 37.04,
+            windDirectionDegrees = 0,
+            seaLevelMeters = null,
+        )
+
+        val text = ForecastPointDescription.describe(point, WindUnit.KNOTS, WaveUnit.FEET)
+
+        assertEquals(
+            "Mar 1/12, 6 horas. Viento de 10 nudos del norte, ráfagas de 20. " +
+                "Ola de 4.9 pies del sur, período de 9 segundos.",
+            text,
+        )
+    }
 }

@@ -214,7 +214,8 @@ private fun LabelCell(text: String, height: Dp) {
 private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Double, isNow: Boolean) {
     val units = LocalTableUnits.current
     val sizes = LocalTableSizes.current
-    val description = (if (isNow) "Ahora. " else "") + ForecastPointDescription.describe(point)
+    val description = (if (isNow) "Ahora. " else "") +
+        ForecastPointDescription.describe(point, units.windUnit, units.waveUnit)
     // La columna más cercana a la hora actual se resalta para ubicarse rápido en la tabla.
     val highlight = if (isNow) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent
     Column(
