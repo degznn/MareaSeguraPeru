@@ -80,6 +80,8 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
                     onRefresh = viewModel::refresh,
                     onOpenFishing = { navController.navigateTo(AppDestination.FISHING) },
                     onOpenBeach = { navController.navigateTo(AppDestination.BEACH) },
+                    onSaveAlert = viewModel::saveAlert,
+                    onRemoveAlert = viewModel::removeAlert,
                     modifier = contentModifier,
                 )
             }

@@ -47,6 +47,8 @@ internal fun HomeScreen(
     onRefresh: () -> Unit,
     onOpenFishing: () -> Unit,
     onOpenBeach: () -> Unit,
+    onSaveAlert: (maxWaveMeters: Double?, maxWindKmh: Double?) -> Unit,
+    onRemoveAlert: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     RefreshableContent(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = modifier) {
@@ -67,6 +69,17 @@ internal fun HomeScreen(
             }
             item {
                 FavoriteToggle(state = state, onToggleFavorite = onToggleFavorite)
+            }
+            item {
+                AlertEditorCard(
+                    zoneId = state.selectedZone.id,
+                    zoneName = state.selectedZone.name,
+                    alert = state.alerts[state.selectedZone.id],
+                    settings = state.settings,
+                    errorMessage = state.alertError,
+                    onSave = onSaveAlert,
+                    onRemove = onRemoveAlert,
+                )
             }
             item {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
