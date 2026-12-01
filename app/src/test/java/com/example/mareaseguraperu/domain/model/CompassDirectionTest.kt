@@ -34,4 +34,11 @@ class CompassDirectionTest {
         assertEquals("N", CompassDirection.fromDegrees(720))
         assertEquals("S", CompassDirection.fromDegrees(-540))
     }
+
+    @Test
+    fun `el nombre completo coincide con la abreviatura`() {
+        assertEquals("sur", CompassDirection.fullName(180))
+        assertEquals("suroeste", CompassDirection.fullName(225))
+        assertEquals("norte", CompassDirection.fullName(355))
+    }
 }
