@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.mareaseguraperu.data.cloud.FirestoreFavoritesDataSource
 import com.example.mareaseguraperu.data.local.InstallationId
 import com.example.mareaseguraperu.data.local.MareaSeguraDatabaseProvider
+import com.example.mareaseguraperu.data.repository.CachedMarineRepository
 import com.example.mareaseguraperu.data.repository.GeminiExplanationRepository
 import com.example.mareaseguraperu.data.repository.OpenMeteoMarineRepository
 import com.example.mareaseguraperu.data.repository.RoomFavoriteZoneRepository
@@ -25,7 +26,10 @@ import kotlinx.coroutines.withTimeout
 
 class MarineViewModel @JvmOverloads constructor(
     application: Application,
-    private val repository: MarineRepository = OpenMeteoMarineRepository(),
+    private val repository: MarineRepository = CachedMarineRepository(
+        remote = OpenMeteoMarineRepository(),
+        dao = MareaSeguraDatabaseProvider.get(application).cachedForecastDao(),
+    ),
     private val favoriteRepository: FavoriteZoneRepository = SyncedFavoriteZoneRepository(
         local = RoomFavoriteZoneRepository(MareaSeguraDatabaseProvider.get(application).favoriteZoneDao()),
         cloud = FirestoreFavoritesDataSource(InstallationId.get(application)),
