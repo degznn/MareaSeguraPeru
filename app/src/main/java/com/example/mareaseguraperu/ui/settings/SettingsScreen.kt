@@ -13,8 +13,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CoastalZones
@@ -42,15 +44,15 @@ fun SettingsScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Ajustes", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
+        Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
 
-        SettingTitle("Velocidad del viento")
+        SettingTitle(stringResource(R.string.settings_wind_unit))
         ChoiceRow(WindUnit.entries, selected = settings.windUnit, label = { it.label }, onSelected = onWindUnitSelected)
 
-        SettingTitle("Altura de ola")
+        SettingTitle(stringResource(R.string.settings_wave_unit))
         ChoiceRow(WaveUnit.entries, selected = settings.waveUnit, label = { it.label }, onSelected = onWaveUnitSelected)
 
-        SettingTitle("Puerto al abrir la app")
+        SettingTitle(stringResource(R.string.settings_default_zone))
         ChoiceRow(
             CoastalZones.available,
             selected = settings.defaultZone,
@@ -58,13 +60,12 @@ fun SettingsScreen(
             onSelected = onDefaultZoneSelected,
         )
 
-        SettingTitle("Perfil al abrir la app")
+        SettingTitle(stringResource(R.string.settings_default_audience))
         ChoiceRow(UserAudience.entries, selected = settings.defaultAudience, label = { it.label }, onSelected = onDefaultAudienceSelected)
 
-        SettingTitle("Fuentes de datos")
+        SettingTitle(stringResource(R.string.settings_sources_title))
         Text(
-            "Oleaje, viento y nivel del mar: Open-Meteo. Explicaciones: Gemini. Favoritos: Firebase Firestore. " +
-                "La información es referencial; revisa siempre los avisos oficiales de DICAPI y DIHIDRONAV.",
+            stringResource(R.string.settings_sources_body),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
