@@ -16,8 +16,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.common.asLiveStatus
 
@@ -29,10 +31,10 @@ fun AiExplanationCard(
     state: AiExplanationState,
     onExplain: () -> Unit,
     modifier: Modifier = Modifier,
-    title: String = "Explicación con IA",
-    description: String = "Gemini resume en palabras sencillas el viento, el oleaje y las mareas de este puerto.",
-    actionLabel: String = "Explicar con IA",
-    loadingText: String = "Gemini está analizando los datos...",
+    title: String = stringResource(R.string.ai_explain_title),
+    description: String = stringResource(R.string.ai_explain_description),
+    actionLabel: String = stringResource(R.string.ai_explain_action),
+    loadingText: String = stringResource(R.string.ai_explain_loading),
 ) {
     // La tarjeta crece con suavidad cuando llega la respuesta de la IA.
     OutlinedCard(modifier = modifier.fillMaxWidth().animateContentSize()) {
@@ -60,7 +62,7 @@ fun AiExplanationCard(
 
                 is AiExplanationState.Success -> {
                     Text(state.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.asLiveStatus())
-                    TextButton(onClick = onExplain) { Text("Volver a generar") }
+                    TextButton(onClick = onExplain) { Text(stringResource(R.string.ai_regenerate)) }
                 }
 
                 is AiExplanationState.Error -> {
@@ -70,13 +72,12 @@ fun AiExplanationCard(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    Button(onClick = onExplain) { Text("Reintentar") }
+                    Button(onClick = onExplain) { Text(stringResource(R.string.forecast_retry)) }
                 }
             }
 
             Text(
-                "Generado por IA a partir de datos de Open-Meteo. Es referencial: confirma siempre los avisos " +
-                    "oficiales de la Capitanía de Puerto.",
+                stringResource(R.string.ai_disclaimer),
                 style = MaterialTheme.typography.bodySmall,
             )
         }

@@ -27,19 +27,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.common.asLiveStatus
-
-private val suggestedQuestions = listOf(
-    "¿A qué hora habrá menos viento hoy?",
-    "¿Cómo cambia el oleaje mañana?",
-    "¿Cuándo es la próxima pleamar?",
-)
 
 /**
  * Mini chat "Pregúntale al puerto": Gemini responde con el pronóstico real del puerto como contexto.
@@ -60,14 +57,14 @@ fun PortChatCard(state: PortChatState, onAsk: (String) -> Unit, modifier: Modifi
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Pregúntale al puerto", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
+            Text(stringResource(R.string.chat_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
 
             if (state.messages.isEmpty()) {
                 Text(
-                    "Haz una pregunta sobre el viento, el oleaje o las mareas de este puerto.",
+                    stringResource(R.string.chat_intro),
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                suggestedQuestions.forEach { suggestion ->
+                stringArrayResource(R.array.chat_suggestions).forEach { suggestion ->
                     SuggestionChip(onClick = { onAsk(suggestion) }, label = { Text(suggestion) })
                 }
             } else {
@@ -80,7 +77,7 @@ fun PortChatCard(state: PortChatState, onAsk: (String) -> Unit, modifier: Modifi
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                    Text("Gemini está revisando el pronóstico...")
+                    Text(stringResource(R.string.chat_waiting))
                 }
             }
             state.errorMessage?.let { error ->
@@ -96,16 +93,15 @@ fun PortChatCard(state: PortChatState, onAsk: (String) -> Unit, modifier: Modifi
                 value = question,
                 onValueChange = { question = it },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Tu pregunta") },
+                label = { Text(stringResource(R.string.chat_input_label)) },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { send() }),
                 enabled = !state.isWaiting,
             )
-            Button(onClick = send, enabled = question.isNotBlank() && !state.isWaiting) { Text("Preguntar") }
+            Button(onClick = send, enabled = question.isNotBlank() && !state.isWaiting) { Text(stringResource(R.string.chat_send)) }
 
             Text(
-                "Respuestas generadas por IA con datos de Open-Meteo. Son referenciales: confirma siempre los avisos " +
-                    "oficiales de la Capitanía de Puerto.",
+                stringResource(R.string.chat_disclaimer),
                 style = MaterialTheme.typography.bodySmall,
             )
         }

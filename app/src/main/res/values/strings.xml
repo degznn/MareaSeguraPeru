@@ -73,4 +73,25 @@
     <string name="beach_advice_title">Antes de entrar al mar</string>
     <string name="beach_hour_wave">Ola %1$s</string>
     <string name="beach_hour_wind">Viento %1$s</string>
+
+    <!-- Tarjetas de IA -->
+    <string name="ai_explain_title">Explicación con IA</string>
+    <string name="ai_explain_description">Gemini resume en palabras sencillas el viento, el oleaje y las mareas de este puerto.</string>
+    <string name="ai_explain_action">Explicar con IA</string>
+    <string name="ai_explain_loading">Gemini está analizando los datos…</string>
+    <string name="ai_regenerate">Volver a generar</string>
+    <string name="ai_disclaimer">Generado por IA a partir de datos de Open-Meteo. Es referencial: confirma siempre los avisos oficiales de la Capitanía de Puerto.</string>
+
+    <!-- Pregúntale al puerto -->
+    <string name="chat_title">Pregúntale al puerto</string>
+    <string name="chat_intro">Haz una pregunta sobre el viento, el oleaje o las mareas de este puerto.</string>
+    <string name="chat_waiting">Gemini está revisando el pronóstico…</string>
+    <string name="chat_input_label">Tu pregunta</string>
+    <string name="chat_send">Preguntar</string>
+    <string name="chat_disclaimer">Respuestas generadas por IA con datos de Open-Meteo. Son referenciales: confirma siempre los avisos oficiales de la Capitanía de Puerto.</string>
+    <string-array name="chat_suggestions">
+        <item>¿A qué hora habrá menos viento hoy?</item>
+        <item>¿Cómo cambia el oleaje mañana?</item>
+        <item>¿Cuándo es la próxima pleamar?</item>
+    </string-array>
 </resources>
