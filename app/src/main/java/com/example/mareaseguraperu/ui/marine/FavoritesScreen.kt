@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CoastalZones
+import com.example.mareaseguraperu.ui.common.asLiveStatus
 
 /**
  * Lista de puertos guardados como favoritos, con el estado de su copia en la nube.
@@ -56,6 +57,7 @@ internal fun FavoritesScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         cloudSync.message,
+                        modifier = Modifier.asLiveStatus(),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (cloudSync == CloudSyncStatus.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                     )

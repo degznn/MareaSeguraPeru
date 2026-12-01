@@ -23,6 +23,7 @@ import com.example.mareaseguraperu.domain.model.MarineConditionAssessment
 import com.example.mareaseguraperu.domain.model.MarineConditionLevel
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.OfflineNotice
+import com.example.mareaseguraperu.ui.common.asLiveStatus
 
 /**
  * Muestra carga, error o el contenido del pronóstico según el estado, para reutilizarlo en cada pantalla.
@@ -51,7 +52,7 @@ internal fun OfflineBanner(message: String) {
     ) {
         Text(
             message,
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(12.dp).asLiveStatus(),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -77,7 +78,7 @@ internal fun ErrorContent(message: String, onRetry: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(message)
+        Text(message, modifier = Modifier.asLiveStatus())
         Button(onClick = onRetry) { Text("Reintentar") }
     }
 }

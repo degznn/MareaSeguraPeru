@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.ui.common.asHeading
+import com.example.mareaseguraperu.ui.common.asLiveStatus
 
 private val suggestedQuestions = listOf(
     "¿A qué hora habrá menos viento hoy?",
@@ -81,7 +82,12 @@ fun PortChatCard(state: PortChatState, onAsk: (String) -> Unit, modifier: Modifi
                 }
             }
             state.errorMessage?.let { error ->
-                Text(error, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                Text(
+                    error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.asLiveStatus(),
+                )
             }
 
             OutlinedTextField(

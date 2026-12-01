@@ -21,6 +21,7 @@ import com.example.mareaseguraperu.domain.model.CompassDirection
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.ui.common.asHeading
+import com.example.mareaseguraperu.ui.common.asLiveStatus
 import java.util.Locale
 
 /**
@@ -78,6 +79,7 @@ private fun FavoriteToggle(state: MarineUiState, onToggleFavorite: () -> Unit) {
         if (state.cloudSync != CloudSyncStatus.IDLE) {
             Text(
                 state.cloudSync.message,
+                modifier = Modifier.asLiveStatus(),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (state.cloudSync == CloudSyncStatus.ERROR) {
                     MaterialTheme.colorScheme.error
