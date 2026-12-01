@@ -21,12 +21,16 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -46,17 +50,25 @@ import kotlin.math.roundToInt
 
 private const val HOUR_STEP = 3
 
-private val LabelColumnWidth = 84.dp
-private val HourColumnWidth = 48.dp
-private val DayRowHeight = 28.dp
-private val HourRowHeight = 26.dp
-private val WindBarRowHeight = 64.dp
-private val WaveBarRowHeight = 60.dp
-private val ValueRowHeight = 26.dp
-private val DirectionRowHeight = 46.dp
-private val DividerHeight = 1.dp
-private val TableHeight = DayRowHeight + HourRowHeight + DividerHeight + WindBarRowHeight + ValueRowHeight +
-    DirectionRowHeight + DividerHeight + WaveBarRowHeight + ValueRowHeight + DirectionRowHeight
+/**
+ * Medidas de la tabla. Crecen con el tamaño de letra del sistema para que los textos no se corten.
+ */
+private class TableSizes(scale: Float) {
+    val labelColumnWidth = 84.dp * scale
+    val hourColumnWidth = 48.dp * scale
+    val dayRow = 28.dp * scale
+    val hourRow = 26.dp * scale
+    val windBarRow = 64.dp * scale
+    val waveBarRow = 60.dp * scale
+    val valueRow = 26.dp * scale
+    val directionRow = 46.dp * scale
+    private val divider = 1.dp
+    val tableHeight = dayRow + hourRow + divider + windBarRow + valueRow + directionRow + divider + waveBarRow +
+        valueRow + directionRow
+}
+
+private const val MAX_TABLE_SCALE = 2f
+private val LocalTableSizes = staticCompositionLocalOf { TableSizes(1f) }
 
 /**
  * Parte para pescadores: varios días, una columna cada 3 horas, con viento (promedio y ráfaga), oleaje,
@@ -65,6 +77,16 @@ private val TableHeight = DayRowHeight + HourRowHeight + DividerHeight + WindBar
 @Composable
 fun FishingHourlyTable(points: List<MarineForecastPoint>, modifier: Modifier = Modifier) {
     val columns = points.filter { ForecastTime.hour(it.time) % HOUR_STEP == 0 }
+    val scale = LocalDensity.current.fontScale.coerceIn(1f, MAX_TABLE_SCALE)
+    val tableSizes = remember(scale) { TableSizes(scale) }
+    CompositionLocalProvider(LocalTableSizes provides tableSizes) {
+        TableCard(columns = columns, modifier = modifier)
+    }
+}
+
+@Composable
+private fun TableCard(columns: List<MarineForecastPoint>, modifier: Modifier) {
+    val sizes = LocalTableSizes.current
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -96,7 +118,7 @@ fun FishingHourlyTable(points: List<MarineForecastPoint>, modifier: Modifier = M
                                 Box(
                                     modifier = Modifier
                                         .width(1.dp)
-                                        .height(TableHeight)
+                                        .height(sizes.tableHeight)
                                         .background(MaterialTheme.colorScheme.outline),
                                 )
                             }
@@ -119,11 +141,12 @@ fun FishingHourlyTable(points: List<MarineForecastPoint>, modifier: Modifier = M
 
 @Composable
 private fun DayBlock(dayPoints: List<MarineForecastPoint>, maxWind: Double, maxWave: Double) {
+    val sizes = LocalTableSizes.current
     Column {
         Box(
             modifier = Modifier
-                .width(HourColumnWidth * dayPoints.size)
-                .height(DayRowHeight)
+                .width(sizes.hourColumnWidth * dayPoints.size)
+                .height(sizes.dayRow)
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.CenterStart,
         ) {
@@ -145,18 +168,19 @@ private fun DayBlock(dayPoints: List<MarineForecastPoint>, maxWind: Double, maxW
 
 @Composable
 private fun LabelColumn() {
+    val sizes = LocalTableSizes.current
     // Las etiquetas se leen dentro de la descripción de cada hora, así que no se repiten para TalkBack.
-    Column(modifier = Modifier.width(LabelColumnWidth).padding(start = 12.dp).clearAndSetSemantics { }) {
-        LabelCell("Día", DayRowHeight)
-        LabelCell("Hora", HourRowHeight)
+    Column(modifier = Modifier.width(sizes.labelColumnWidth).padding(start = 12.dp).clearAndSetSemantics { }) {
+        LabelCell("Día", sizes.dayRow)
+        LabelCell("Hora", sizes.hourRow)
         HorizontalDivider()
-        LabelCell("Viento\nkm/h", WindBarRowHeight)
-        LabelCell("Ráfaga", ValueRowHeight)
-        LabelCell("Dir. viento", DirectionRowHeight)
+        LabelCell("Viento\nkm/h", sizes.windBarRow)
+        LabelCell("Ráfaga", sizes.valueRow)
+        LabelCell("Dir. viento", sizes.directionRow)
         HorizontalDivider()
-        LabelCell("Ola\nm", WaveBarRowHeight)
-        LabelCell("Período s", ValueRowHeight)
-        LabelCell("Dir. ola", DirectionRowHeight)
+        LabelCell("Ola\nm", sizes.waveBarRow)
+        LabelCell("Período s", sizes.valueRow)
+        LabelCell("Dir. ola", sizes.directionRow)
     }
 }
 
@@ -169,14 +193,15 @@ private fun LabelCell(text: String, height: Dp) {
 
 @Composable
 private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Double) {
+    val sizes = LocalTableSizes.current
     val description = ForecastPointDescription.describe(point)
     Column(
         modifier = Modifier
-            .width(HourColumnWidth)
+            .width(sizes.hourColumnWidth)
             .clearAndSetSemantics { contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Cell(HourRowHeight) {
+        Cell(sizes.hourRow) {
             Text(
                 "${ForecastTime.hour(point.time)}h",
                 style = MaterialTheme.typography.labelMedium,
@@ -184,7 +209,7 @@ private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Dou
             )
         }
         HorizontalDivider()
-        Cell(WindBarRowHeight) {
+        Cell(sizes.windBarRow) {
             IntensityBar(
                 value = point.windSpeedKmh,
                 peakValue = point.windGustKmh,
@@ -193,14 +218,14 @@ private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Dou
                 label = point.windSpeedKmh.roundToInt().toString(),
             )
         }
-        Cell(ValueRowHeight) {
+        Cell(sizes.valueRow) {
             Text(point.windGustKmh.roundToInt().toString(), style = MaterialTheme.typography.bodySmall)
         }
-        Cell(DirectionRowHeight) {
+        Cell(sizes.directionRow) {
             DirectionIndicator(point.windDirectionDegrees)
         }
         HorizontalDivider()
-        Cell(WaveBarRowHeight) {
+        Cell(sizes.waveBarRow) {
             IntensityBar(
                 value = point.waveHeightMeters,
                 peakValue = null,
@@ -209,10 +234,10 @@ private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Dou
                 label = point.waveHeightMeters.oneDecimal(),
             )
         }
-        Cell(ValueRowHeight) {
+        Cell(sizes.valueRow) {
             Text(point.wavePeriodSeconds.roundToInt().toString(), style = MaterialTheme.typography.bodySmall)
         }
-        Cell(DirectionRowHeight) {
+        Cell(sizes.directionRow) {
             DirectionIndicator(point.waveDirectionDegrees)
         }
     }
