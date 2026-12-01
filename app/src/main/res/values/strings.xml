@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">MareaSegura Perú</string>
+
+    <!-- Navegación inferior -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_fishing">Pesca</string>
+    <string name="nav_beach">Playa</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="nav_favorites_count">Favoritos (%1$d)</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="nav_alert_active">Alerta activa</string>
 </resources>

@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -23,6 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AlertEvaluator
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.ui.marine.BeachScreen
@@ -58,16 +60,16 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
                         icon = {
                             if (destination == AppDestination.HOME && hasAlertHits) {
                                 // Punto de aviso cuando el pronóstico del puerto supera la alerta personal.
-                                BadgedBox(badge = { Badge() }) { Icon(destination.icon, contentDescription = "Alerta activa") }
+                                BadgedBox(badge = { Badge() }) { Icon(destination.icon, contentDescription = stringResource(R.string.nav_alert_active)) }
                             } else {
                                 Icon(destination.icon, contentDescription = null)
                             }
                         },
                         label = {
                             val label = if (destination == AppDestination.FAVORITES) {
-                                "${destination.label} (${state.favoriteZoneIds.size})"
+                                stringResource(R.string.nav_favorites_count, state.favoriteZoneIds.size)
                             } else {
-                                destination.label
+                                stringResource(destination.labelRes)
                             }
                             Text(label)
                         },
