@@ -1,5 +1,6 @@
 package com.example.mareaseguraperu.ui.marine
 
+import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.MarineForecast
@@ -16,5 +17,6 @@ data class MarineUiState(
     val aiExplanation: AiExplanationState = AiExplanationState.Idle,
     val fishingWindows: AiExplanationState = AiExplanationState.Idle,
     val portChat: PortChatState = PortChatState(),
+    val settings: AppSettings = AppSettings(),
     val cloudSync: CloudSyncStatus = CloudSyncStatus.IDLE,
 )

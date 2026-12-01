@@ -2,10 +2,13 @@ package com.example.mareaseguraperu.ui.marine
 
 import android.app.Application
 import com.example.mareaseguraperu.data.remote.ForecastErrorMessage
+import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.UserAudience
+import com.example.mareaseguraperu.domain.model.WaveUnit
+import com.example.mareaseguraperu.domain.model.WindUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -21,11 +24,14 @@ class MarineViewModelTest {
     private val favoriteRepository = FakeFavoriteRepository()
     private val explanationRepository = FakeExplanationRepository()
 
+    private var settingsRepository = FakeSettingsRepository()
+
     private fun createViewModel() = MarineViewModel(
         Application(),
         marineRepository,
         favoriteRepository,
         explanationRepository,
+        settingsRepository,
     )
 
     @Test
@@ -270,5 +276,31 @@ class MarineViewModelTest {
         viewModel.selectAudience(UserAudience.BEACH_VISITOR)
 
         assertTrue(viewModel.uiState.value.portChat.messages.isEmpty())
+    }
+
+    @Test
+    fun `al abrir usa el puerto y perfil por defecto de los ajustes`() {
+        settingsRepository = FakeSettingsRepository(
+            AppSettings(defaultZoneId = CoastalZones.ilo.id, defaultAudience = UserAudience.BEACH_VISITOR),
+        )
+
+        val state = createViewModel().uiState.value
+
+        assertEquals(CoastalZones.ilo.id, state.forecast?.zone?.id)
+        assertEquals(UserAudience.BEACH_VISITOR, state.audience)
+        assertEquals(listOf("ilo"), marineRepository.requestedZones)
+    }
+
+    @Test
+    fun `cambiar unidades se refleja en el estado sin volver a consultar`() {
+        val viewModel = createViewModel()
+
+        viewModel.setWindUnit(WindUnit.KNOTS)
+        viewModel.setWaveUnit(WaveUnit.FEET)
+
+        val settings = viewModel.uiState.value.settings
+        assertEquals(WindUnit.KNOTS, settings.windUnit)
+        assertEquals(WaveUnit.FEET, settings.waveUnit)
+        assertEquals(listOf("mollendo"), marineRepository.requestedZones)
     }
 }

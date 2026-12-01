@@ -1,16 +1,20 @@
 package com.example.mareaseguraperu.ui.marine
 
+import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.MarineConditions
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UserAudience
+import com.example.mareaseguraperu.domain.model.WaveUnit
+import com.example.mareaseguraperu.domain.model.WindUnit
 import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
+import com.example.mareaseguraperu.domain.repository.SettingsRepository
+import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import java.io.IOException
 
 fun forecastFor(zone: CoastalZone, waveHeight: Double = 1.0) = MarineForecast(
     zone = zone,
@@ -89,5 +93,26 @@ class FakeExplanationRepository : MarineExplanationRepository {
         requests += forecast.zone.id to audience
         if (failing) throw IOException("Sin red")
         return "Respuesta ${history.size / 2 + 1}: $question"
+    }
+}
+
+class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRepository {
+    private val state = MutableStateFlow(initial)
+    override val settings: Flow<AppSettings> = state
+
+    override suspend fun setWindUnit(unit: WindUnit) {
+        state.value = state.value.copy(windUnit = unit)
+    }
+
+    override suspend fun setWaveUnit(unit: WaveUnit) {
+        state.value = state.value.copy(waveUnit = unit)
+    }
+
+    override suspend fun setDefaultZone(zoneId: String) {
+        state.value = state.value.copy(defaultZoneId = zoneId)
+    }
+
+    override suspend fun setDefaultAudience(audience: UserAudience) {
+        state.value = state.value.copy(defaultAudience = audience)
     }
 }

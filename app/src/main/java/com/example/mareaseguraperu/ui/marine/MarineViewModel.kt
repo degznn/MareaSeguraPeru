@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mareaseguraperu.data.cloud.FirestoreFavoritesDataSource
+import com.example.mareaseguraperu.data.local.DataStoreSettingsRepository
 import com.example.mareaseguraperu.data.local.InstallationId
 import com.example.mareaseguraperu.data.local.MareaSeguraDatabaseProvider
 import com.example.mareaseguraperu.data.remote.ForecastErrorMessage
@@ -17,9 +18,12 @@ import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.UserAudience
+import com.example.mareaseguraperu.domain.model.WaveUnit
+import com.example.mareaseguraperu.domain.model.WindUnit
 import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
+import com.example.mareaseguraperu.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +42,7 @@ class MarineViewModel @JvmOverloads constructor(
         cloud = FirestoreFavoritesDataSource(InstallationId.get(application)),
     ),
     private val explanationRepository: MarineExplanationRepository = GeminiExplanationRepository(),
+    private val settingsRepository: SettingsRepository = DataStoreSettingsRepository(application),
 ) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(MarineUiState())
     val uiState: StateFlow<MarineUiState> = _uiState.asStateFlow()
@@ -45,7 +50,38 @@ class MarineViewModel @JvmOverloads constructor(
     init {
         observeFavorites()
         syncFavorites()
-        loadForecast()
+        observeSettings()
+    }
+
+    fun setWindUnit(unit: WindUnit) {
+        viewModelScope.launch { settingsRepository.setWindUnit(unit) }
+    }
+
+    fun setWaveUnit(unit: WaveUnit) {
+        viewModelScope.launch { settingsRepository.setWaveUnit(unit) }
+    }
+
+    fun setDefaultZone(zone: CoastalZone) {
+        viewModelScope.launch { settingsRepository.setDefaultZone(zone.id) }
+    }
+
+    fun setDefaultAudience(audience: UserAudience) {
+        viewModelScope.launch { settingsRepository.setDefaultAudience(audience) }
+    }
+
+    /** Aplica el puerto y perfil por defecto al abrir la app y mantiene las unidades al día. */
+    private fun observeSettings() {
+        viewModelScope.launch {
+            var firstValue = true
+            settingsRepository.settings.collect { settings ->
+                _uiState.update { it.copy(settings = settings) }
+                if (firstValue) {
+                    firstValue = false
+                    _uiState.update { it.copy(selectedZone = settings.defaultZone, audience = settings.defaultAudience) }
+                    loadForecast()
+                }
+            }
+        }
     }
 
     fun selectZone(zone: CoastalZone) {
