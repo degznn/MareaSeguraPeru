@@ -1,0 +1,52 @@
+package com.example.mareaseguraperu.ui.marine
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.domain.model.CoastalZone
+import com.example.mareaseguraperu.domain.model.UserAudience
+
+/**
+ * Pestaña Playa: resumen sencillo y recomendaciones preventivas para visitantes del puerto elegido.
+ */
+@Composable
+internal fun BeachScreen(
+    state: MarineUiState,
+    onZoneSelected: (CoastalZone) -> Unit,
+    onRetry: () -> Unit,
+    onExplainWithAi: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            Column(modifier = Modifier.padding(top = 8.dp)) {
+                Text("Planifica tu visita a la playa", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(UserAudience.BEACH_VISITOR.description)
+            }
+        }
+        item {
+            ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
+        }
+        if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
+            item { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
+        }
+        item {
+            ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
+                BeachForecastContent(forecast)
+            }
+        }
+    }
+}
