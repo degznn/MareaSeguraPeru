@@ -1,5 +1,9 @@
 package com.example.mareaseguraperu.ui.marine
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -34,15 +38,29 @@ internal fun ForecastStateContent(
     onRetry: () -> Unit,
     content: @Composable (MarineForecast) -> Unit,
 ) {
-    when {
-        state.isLoading -> LoadingContent()
-        state.errorMessage != null -> ErrorContent(state.errorMessage, onRetry)
-        state.forecast != null -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            state.forecast.cachedAt?.let { savedAt -> OfflineBanner(OfflineNotice.message(savedAt)) }
-            content(state.forecast)
+    val phase = when {
+        state.isLoading -> ForecastPhase.LOADING
+        state.errorMessage != null -> ForecastPhase.ERROR
+        state.forecast != null -> ForecastPhase.CONTENT
+        else -> ForecastPhase.EMPTY
+    }
+    // Transición suave entre carga, error y pronóstico en lugar de un cambio brusco.
+    AnimatedContent(targetState = phase, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "pronostico") { shown ->
+        when (shown) {
+            ForecastPhase.LOADING -> LoadingContent()
+            ForecastPhase.ERROR -> state.errorMessage?.let { ErrorContent(it, onRetry) }
+            ForecastPhase.CONTENT -> state.forecast?.let { forecast ->
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    forecast.cachedAt?.let { savedAt -> OfflineBanner(OfflineNotice.message(savedAt)) }
+                    content(forecast)
+                }
+            }
+            ForecastPhase.EMPTY -> Unit
         }
     }
 }
+
+private enum class ForecastPhase { LOADING, ERROR, CONTENT, EMPTY }
 
 @Composable
 internal fun OfflineBanner(message: String) {
