@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.UserAudience
+import com.example.mareaseguraperu.ui.common.asHeading
 
 /**
  * Pestaña Playa: resumen sencillo y recomendaciones preventivas para visitantes del puerto elegido.
@@ -36,7 +37,7 @@ internal fun BeachScreen(
         ) {
             item {
                 Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text("Planifica tu visita a la playa", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("Planifica tu visita a la playa", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
                     Text(UserAudience.BEACH_VISITOR.description)
                 }
             }

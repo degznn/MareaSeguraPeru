@@ -16,8 +16,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
+import com.example.mareaseguraperu.ui.common.asHeading
 
 private val suggestedQuestions = listOf(
     "¿A qué hora habrá menos viento hoy?",
@@ -56,7 +57,7 @@ fun PortChatCard(state: PortChatState, onAsk: (String) -> Unit, modifier: Modifi
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Pregúntale al puerto", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("Pregúntale al puerto", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
 
             if (state.messages.isEmpty()) {
                 Text(

@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.ui.common.asHeading
 
 private const val DIHIDRONAV_URL = "https://www.dhn.mil.pe/portal/tabla-mareas"
 
@@ -32,7 +33,7 @@ fun OfficialTidesCard(modifier: Modifier = Modifier) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Mareas oficiales", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("Mareas oficiales", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
             Text(
                 "Las horas y alturas de marea las publica la Dirección de Hidrografía y Navegación (DIHIDRONAV). " +
                     "Esta app no las calcula: consúltalas en su sitio oficial antes de zarpar.",

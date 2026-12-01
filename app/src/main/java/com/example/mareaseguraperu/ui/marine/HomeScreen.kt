@@ -20,6 +20,7 @@ import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CompassDirection
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
+import com.example.mareaseguraperu.ui.common.asHeading
 import java.util.Locale
 
 /**
@@ -45,7 +46,7 @@ internal fun HomeScreen(
         ) {
             item {
                 Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text("Condiciones del mar", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("Condiciones del mar", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
                     Text("Elige un puerto para ver oleaje, viento y mareas referenciales.")
                 }
             }

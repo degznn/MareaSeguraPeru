@@ -21,6 +21,7 @@ import com.example.mareaseguraperu.domain.model.CompassDirection
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.MarineForecastPoint
+import com.example.mareaseguraperu.ui.common.asHeading
 import java.util.Locale
 
 /**
@@ -49,7 +50,7 @@ fun BeachForecastContent(forecast: MarineForecast) {
             )
         }
         BeachAdviceCard(BeachAdvice.forConditions(conditions))
-        Text("Próximas horas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text("Próximas horas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(forecast.hourly.take(8)) { point ->
                 BeachHourCard(point)
@@ -69,7 +70,7 @@ private fun BeachAdviceCard(advice: List<String>) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Antes de entrar al mar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("Antes de entrar al mar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
             advice.forEach { message ->
                 Text("• $message", style = MaterialTheme.typography.bodyMedium)
             }

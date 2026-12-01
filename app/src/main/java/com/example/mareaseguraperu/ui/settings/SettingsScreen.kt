@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.ui.common.asHeading
 
 /**
  * Pestaña Ajustes. Por ahora solo informa sobre las fuentes de datos; las preferencias llegarán después.
@@ -22,12 +23,12 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Ajustes", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Ajustes", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
         Text(
             "Pronto podrás elegir unidades de viento y oleaje, y tu puerto y perfil por defecto.",
             style = MaterialTheme.typography.bodyMedium,
         )
-        Text("Fuentes de datos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text("Fuentes de datos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
         Text(
             "Oleaje, viento y nivel del mar: Open-Meteo. Explicaciones: Gemini. Favoritos: Firebase Firestore. " +
                 "La información es referencial; revisa siempre los avisos oficiales de DICAPI y DIHIDRONAV.",

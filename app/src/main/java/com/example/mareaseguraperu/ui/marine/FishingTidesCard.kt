@@ -20,6 +20,7 @@ import com.example.mareaseguraperu.domain.model.MarineForecastPoint
 import com.example.mareaseguraperu.domain.model.TideEvent
 import com.example.mareaseguraperu.domain.model.TideExtremes
 import com.example.mareaseguraperu.domain.model.TideType
+import com.example.mareaseguraperu.ui.common.asHeading
 import java.util.Locale
 
 /**
@@ -37,7 +38,7 @@ fun FishingTidesCard(points: List<MarineForecastPoint>, modifier: Modifier = Mod
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Mareas estimadas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("Mareas estimadas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
 
             if (events.isEmpty()) {
                 Text("No hay datos de nivel del mar del modelo para este puerto.", style = MaterialTheme.typography.bodyMedium)

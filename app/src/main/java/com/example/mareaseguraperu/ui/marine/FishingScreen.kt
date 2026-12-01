@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UserAudience
+import com.example.mareaseguraperu.ui.common.asHeading
 
 /**
  * Pestaña Pesca: tabla por días, mareas estimadas y enlace a las mareas oficiales del puerto elegido.
@@ -38,7 +39,7 @@ internal fun FishingScreen(
         ) {
             item {
                 Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text("Planifica tu faena", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("Planifica tu faena", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
                     Text(UserAudience.FISHER.description)
                 }
             }

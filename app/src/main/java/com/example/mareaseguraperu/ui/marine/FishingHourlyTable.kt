@@ -37,6 +37,7 @@ import com.example.mareaseguraperu.domain.model.ForecastPointDescription
 import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecastPoint
+import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.theme.SeaIntensityHigh
 import com.example.mareaseguraperu.ui.theme.SeaIntensityLow
 import com.example.mareaseguraperu.ui.theme.SeaIntensityModerate
@@ -73,7 +74,7 @@ fun FishingHourlyTable(points: List<MarineForecastPoint>, modifier: Modifier = M
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(modifier = Modifier.padding(horizontal = 12.dp)) {
-                Text("Viento y oleaje por días", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Viento y oleaje por días", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
                 Text("Cada 3 horas. Desliza la tabla para ver los próximos días.", style = MaterialTheme.typography.bodySmall)
             }
 
