@@ -13,6 +13,8 @@ import com.example.mareaseguraperu.data.repository.GeminiExplanationRepository
 import com.example.mareaseguraperu.data.repository.OpenMeteoMarineRepository
 import com.example.mareaseguraperu.data.repository.RoomFavoriteZoneRepository
 import com.example.mareaseguraperu.data.repository.SyncedFavoriteZoneRepository
+import com.example.mareaseguraperu.domain.model.ChatMessage
+import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
@@ -53,6 +55,7 @@ class MarineViewModel @JvmOverloads constructor(
                 forecast = null,
                 aiExplanation = AiExplanationState.Idle,
                 fishingWindows = AiExplanationState.Idle,
+                portChat = PortChatState(),
             )
         }
         loadForecast()
@@ -117,6 +120,50 @@ class MarineViewModel @JvmOverloads constructor(
                             onFailure = {
                                 AiExplanationState.Error(
                                     "No se pudieron analizar los próximos días con IA. Revisa tu conexión e inténtalo nuevamente.",
+                                )
+                            },
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    /** Envía una pregunta sobre el pronóstico del puerto actual y agrega la respuesta al historial. */
+    fun askPort(question: String) {
+        val text = question.trim()
+        val state = _uiState.value
+        val forecast = state.forecast ?: return
+        if (text.isEmpty() || state.portChat.isWaiting) return
+        val history = state.portChat.messages
+        _uiState.update {
+            it.copy(
+                portChat = it.portChat.copy(
+                    messages = history + ChatMessage(ChatRole.USER, text),
+                    isWaiting = true,
+                    errorMessage = null,
+                ),
+            )
+        }
+        viewModelScope.launch {
+            val result = runCatching { explanationRepository.answerQuestion(forecast, state.audience, history, text) }
+            result.exceptionOrNull()?.let { Log.e("MarineViewModel", "No se pudo responder la pregunta con IA", it) }
+            _uiState.update { current ->
+                if (current.forecast?.zone?.id != forecast.zone.id) {
+                    current
+                } else {
+                    current.copy(
+                        portChat = result.fold(
+                            onSuccess = { answer ->
+                                current.portChat.copy(
+                                    messages = current.portChat.messages + ChatMessage(ChatRole.ASSISTANT, answer),
+                                    isWaiting = false,
+                                )
+                            },
+                            onFailure = {
+                                current.portChat.copy(
+                                    isWaiting = false,
+                                    errorMessage = "No se pudo obtener respuesta. Revisa tu conexión e inténtalo nuevamente.",
                                 )
                             },
                         ),

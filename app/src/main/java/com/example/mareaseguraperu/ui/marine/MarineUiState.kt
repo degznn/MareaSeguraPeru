@@ -15,5 +15,6 @@ data class MarineUiState(
     val errorMessage: String? = null,
     val aiExplanation: AiExplanationState = AiExplanationState.Idle,
     val fishingWindows: AiExplanationState = AiExplanationState.Idle,
+    val portChat: PortChatState = PortChatState(),
     val cloudSync: CloudSyncStatus = CloudSyncStatus.IDLE,
 )

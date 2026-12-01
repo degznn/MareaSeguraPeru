@@ -2,6 +2,8 @@ package com.example.mareaseguraperu.ui.marine
 
 import android.app.Application
 import com.example.mareaseguraperu.data.remote.ForecastErrorMessage
+import com.example.mareaseguraperu.domain.model.ChatMessage
+import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.UserAudience
 import org.junit.Assert.assertEquals
@@ -206,5 +208,57 @@ class MarineViewModelTest {
         viewModel.suggestFishingWindows()
 
         assertTrue(viewModel.uiState.value.fishingWindows is AiExplanationState.Error)
+    }
+
+    @Test
+    fun `preguntar al puerto agrega pregunta y respuesta al historial`() {
+        val viewModel = createViewModel()
+
+        viewModel.askPort("  ¿Cómo estará el viento?  ")
+        viewModel.askPort("¿Y mañana?")
+
+        val chat = viewModel.uiState.value.portChat
+        assertEquals(
+            listOf(
+                ChatMessage(ChatRole.USER, "¿Cómo estará el viento?"),
+                ChatMessage(ChatRole.ASSISTANT, "Respuesta 1: ¿Cómo estará el viento?"),
+                ChatMessage(ChatRole.USER, "¿Y mañana?"),
+                ChatMessage(ChatRole.ASSISTANT, "Respuesta 2: ¿Y mañana?"),
+            ),
+            chat.messages,
+        )
+        assertFalse(chat.isWaiting)
+    }
+
+    @Test
+    fun `una pregunta vacia no se envia`() {
+        val viewModel = createViewModel()
+
+        viewModel.askPort("   ")
+
+        assertTrue(viewModel.uiState.value.portChat.messages.isEmpty())
+        assertTrue(explanationRepository.requests.isEmpty())
+    }
+
+    @Test
+    fun `si falla la respuesta queda la pregunta y un error`() {
+        val viewModel = createViewModel()
+        explanationRepository.failing = true
+
+        viewModel.askPort("¿Habrá oleaje?")
+
+        val chat = viewModel.uiState.value.portChat
+        assertEquals(listOf(ChatMessage(ChatRole.USER, "¿Habrá oleaje?")), chat.messages)
+        assertTrue(chat.errorMessage != null)
+    }
+
+    @Test
+    fun `cambiar de puerto empieza una conversacion nueva`() {
+        val viewModel = createViewModel()
+        viewModel.askPort("¿Cómo está el mar?")
+
+        viewModel.selectZone(CoastalZones.paita)
+
+        assertTrue(viewModel.uiState.value.portChat.messages.isEmpty())
     }
 }
