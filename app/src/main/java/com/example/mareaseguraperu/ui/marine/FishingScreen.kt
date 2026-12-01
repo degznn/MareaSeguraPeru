@@ -25,6 +25,7 @@ internal fun FishingScreen(
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
     onExplainWithAi: () -> Unit,
+    onSuggestWindows: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     RefreshableContent(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = modifier) {
@@ -45,6 +46,16 @@ internal fun FishingScreen(
             }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
                 item { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
+                item {
+                    AiExplanationCard(
+                        state = state.fishingWindows,
+                        onExplain = onSuggestWindows,
+                        title = "Mejores ventanas para salir",
+                        description = "Gemini compara los próximos días cada 3 horas y señala franjas con menos viento y oleaje.",
+                        actionLabel = "Buscar ventanas",
+                        loadingText = "Gemini está comparando los próximos días...",
+                    )
+                }
             }
             item {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
