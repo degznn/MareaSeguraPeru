@@ -127,7 +127,10 @@ class MarineViewModel @JvmOverloads constructor(
             _uiState.update {
                 if (refreshing) it.copy(isRefreshing = true) else it.copy(isLoading = true, errorMessage = null)
             }
-            runCatching { repository.getForecast(zone) }
+            val result = runCatching { repository.getForecast(zone) }
+            // Si el usuario cambió de puerto mientras se consultaba, este resultado ya no aplica.
+            if (_uiState.value.selectedZone.id != zone.id) return@launch
+            result
                 .onSuccess { forecast ->
                     _uiState.update {
                         it.copy(
