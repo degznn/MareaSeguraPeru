@@ -261,4 +261,14 @@ class MarineViewModelTest {
 
         assertTrue(viewModel.uiState.value.portChat.messages.isEmpty())
     }
+
+    @Test
+    fun `cambiar de perfil empieza una conversacion nueva`() {
+        val viewModel = createViewModel()
+        viewModel.askPort("¿Cómo está el mar?")
+
+        viewModel.selectAudience(UserAudience.BEACH_VISITOR)
+
+        assertTrue(viewModel.uiState.value.portChat.messages.isEmpty())
+    }
 }
