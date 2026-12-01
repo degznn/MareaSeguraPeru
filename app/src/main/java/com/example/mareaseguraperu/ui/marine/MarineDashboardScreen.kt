@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UserAudience
 
@@ -118,15 +117,7 @@ private fun MarineDashboardContent(
                     }
                 }
                 item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(CoastalZones.available, key = { it.id }) { zone ->
-                            FilterChip(
-                                selected = state.selectedZone.id == zone.id,
-                                onClick = { onZoneSelected(zone) },
-                                label = { Text(zone.name) },
-                            )
-                        }
-                    }
+                    ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
                 }
                 item {
                     val isFavorite = state.selectedZone.id in state.favoriteZoneIds
