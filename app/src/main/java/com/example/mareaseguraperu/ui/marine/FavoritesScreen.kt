@@ -20,6 +20,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -83,7 +85,10 @@ internal fun FavoritesScreen(
                             Text(zone.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(zone.region, style = MaterialTheme.typography.bodyMedium)
                         }
-                        Button(onClick = { onZoneSelected(zone) }) {
+                        Button(
+                            onClick = { onZoneSelected(zone) },
+                            modifier = Modifier.semantics { contentDescription = "Ver el pronóstico de ${zone.name}" },
+                        ) {
                             Text("Ver")
                         }
                     }
