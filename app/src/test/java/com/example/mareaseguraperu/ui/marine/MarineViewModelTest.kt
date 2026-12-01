@@ -120,4 +120,37 @@ class MarineViewModelTest {
         assertEquals(AiExplanationState.Idle, viewModel.uiState.value.aiExplanation)
         assertTrue(explanationRepository.requests.isEmpty())
     }
+
+    @Test
+    fun `al iniciar sincroniza favoritos y marca la nube como guardada`() {
+        val viewModel = createViewModel()
+
+        assertEquals(1, favoriteRepository.syncCount)
+        assertEquals(CloudSyncStatus.SYNCED, viewModel.uiState.value.cloudSync)
+    }
+
+    @Test
+    fun `guardar favorito actualiza la lista observada`() {
+        val viewModel = createViewModel()
+
+        viewModel.toggleSelectedFavorite()
+
+        assertEquals(setOf("mollendo"), viewModel.uiState.value.favoriteZoneIds)
+        assertEquals(CloudSyncStatus.SYNCED, viewModel.uiState.value.cloudSync)
+    }
+
+    @Test
+    fun `si la nube falla el favorito local queda y se informa el error`() {
+        favoriteRepository.cloudFailing = true
+        val viewModel = createViewModel()
+
+        viewModel.toggleSelectedFavorite()
+
+        assertEquals(setOf("mollendo"), viewModel.uiState.value.favoriteZoneIds)
+        assertEquals(CloudSyncStatus.ERROR, viewModel.uiState.value.cloudSync)
+
+        favoriteRepository.cloudFailing = false
+        viewModel.syncFavorites()
+        assertEquals(CloudSyncStatus.SYNCED, viewModel.uiState.value.cloudSync)
+    }
 }
