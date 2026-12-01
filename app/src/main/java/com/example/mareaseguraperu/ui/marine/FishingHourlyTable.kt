@@ -27,10 +27,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.CompassDirection
+import com.example.mareaseguraperu.domain.model.ForecastPointDescription
 import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecastPoint
@@ -141,7 +144,8 @@ private fun DayBlock(dayPoints: List<MarineForecastPoint>, maxWind: Double, maxW
 
 @Composable
 private fun LabelColumn() {
-    Column(modifier = Modifier.width(LabelColumnWidth).padding(start = 12.dp)) {
+    // Las etiquetas se leen dentro de la descripción de cada hora, así que no se repiten para TalkBack.
+    Column(modifier = Modifier.width(LabelColumnWidth).padding(start = 12.dp).clearAndSetSemantics { }) {
         LabelCell("Día", DayRowHeight)
         LabelCell("Hora", HourRowHeight)
         HorizontalDivider()
@@ -164,8 +168,11 @@ private fun LabelCell(text: String, height: Dp) {
 
 @Composable
 private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Double) {
+    val description = ForecastPointDescription.describe(point)
     Column(
-        modifier = Modifier.width(HourColumnWidth),
+        modifier = Modifier
+            .width(HourColumnWidth)
+            .clearAndSetSemantics { contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Cell(HourRowHeight) {
