@@ -1,5 +1,6 @@
 package com.example.mareaseguraperu.ui.marine
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,7 +34,8 @@ fun AiExplanationCard(
     actionLabel: String = "Explicar con IA",
     loadingText: String = "Gemini está analizando los datos...",
 ) {
-    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+    // La tarjeta crece con suavidad cuando llega la respuesta de la IA.
+    OutlinedCard(modifier = modifier.fillMaxWidth().animateContentSize()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

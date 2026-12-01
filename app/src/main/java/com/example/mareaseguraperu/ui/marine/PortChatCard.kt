@@ -1,5 +1,6 @@
 package com.example.mareaseguraperu.ui.marine
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,7 +54,8 @@ fun PortChatCard(state: PortChatState, onAsk: (String) -> Unit, modifier: Modifi
         }
     }
 
-    OutlinedCard(modifier = modifier.fillMaxWidth()) {
+    // La tarjeta crece con suavidad cuando llega la respuesta de la IA.
+    OutlinedCard(modifier = modifier.fillMaxWidth().animateContentSize()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
