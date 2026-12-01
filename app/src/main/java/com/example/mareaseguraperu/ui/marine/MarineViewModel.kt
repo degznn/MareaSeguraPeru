@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.mareaseguraperu.data.cloud.FirestoreFavoritesDataSource
 import com.example.mareaseguraperu.data.local.InstallationId
 import com.example.mareaseguraperu.data.local.MareaSeguraDatabaseProvider
+import com.example.mareaseguraperu.data.remote.ForecastErrorMessage
 import com.example.mareaseguraperu.data.repository.CachedMarineRepository
 import com.example.mareaseguraperu.data.repository.GeminiExplanationRepository
 import com.example.mareaseguraperu.data.repository.OpenMeteoMarineRepository
@@ -128,12 +129,12 @@ class MarineViewModel @JvmOverloads constructor(
                         )
                     }
                 }
-                .onFailure {
-                    Log.e("MarineViewModel", "No se pudo cargar el pronóstico de ${zone.name}", it)
+                .onFailure { error ->
+                    Log.e("MarineViewModel", "No se pudo cargar el pronóstico de ${zone.name}", error)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = "No se pudieron consultar las condiciones marítimas. Verifica tu conexión e inténtalo nuevamente.",
+                            errorMessage = ForecastErrorMessage.from(error),
                         )
                     }
                 }
