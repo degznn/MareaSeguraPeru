@@ -1,0 +1,75 @@
+package com.example.mareaseguraperu.ui.marine
+
+import com.example.mareaseguraperu.domain.model.CoastalZone
+import com.example.mareaseguraperu.domain.model.MarineConditions
+import com.example.mareaseguraperu.domain.model.MarineForecast
+import com.example.mareaseguraperu.domain.model.UserAudience
+import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
+import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
+import com.example.mareaseguraperu.domain.repository.MarineRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import java.io.IOException
+
+fun forecastFor(zone: CoastalZone, waveHeight: Double = 1.0) = MarineForecast(
+    zone = zone,
+    current = MarineConditions(
+        zone = zone,
+        observedAt = "2026-12-01T10:00",
+        waveHeightMeters = waveHeight,
+        waveDirectionDegrees = 200,
+        wavePeriodSeconds = 10.0,
+        windSpeedKmh = 12.0,
+        windDirectionDegrees = 180,
+    ),
+    hourly = emptyList(),
+)
+
+class FakeMarineRepository : MarineRepository {
+    var failing = false
+    val requestedZones = mutableListOf<String>()
+
+    override suspend fun getForecast(zone: CoastalZone): MarineForecast {
+        requestedZones += zone.id
+        if (failing) throw IOException("Sin red")
+        return forecastFor(zone)
+    }
+}
+
+class FakeFavoriteRepository : FavoriteZoneRepository {
+    val ids = MutableStateFlow<Set<String>>(emptySet())
+    var cloudFailing = false
+    var syncCount = 0
+
+    override fun observeFavoriteIds(): Flow<Set<String>> = ids
+
+    override suspend fun add(zone: CoastalZone) {
+        ids.value = ids.value + zone.id
+        check(!cloudFailing) { "Nube no disponible" }
+    }
+
+    override suspend fun remove(zoneId: String) {
+        ids.value = ids.value - zoneId
+        check(!cloudFailing) { "Nube no disponible" }
+    }
+
+    override suspend fun toggle(zone: CoastalZone) {
+        if (zone.id in ids.value) remove(zone.id) else add(zone)
+    }
+
+    override suspend fun syncWithCloud() {
+        syncCount++
+        check(!cloudFailing) { "Nube no disponible" }
+    }
+}
+
+class FakeExplanationRepository : MarineExplanationRepository {
+    var failing = false
+    val requests = mutableListOf<Pair<String, UserAudience>>()
+
+    override suspend fun explain(forecast: MarineForecast, audience: UserAudience): String {
+        requests += forecast.zone.id to audience
+        if (failing) throw IOException("Sin red")
+        return "Explicación de ${forecast.zone.name} para ${audience.label}"
+    }
+}
