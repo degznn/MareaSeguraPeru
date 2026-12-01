@@ -7,7 +7,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val LightColorScheme = lightColorScheme(
+internal val LightColorScheme = lightColorScheme(
     primary = OceanDeep,
     onPrimary = Color.White,
     primaryContainer = OceanFoam,
@@ -29,7 +29,7 @@ private val LightColorScheme = lightColorScheme(
     outline = Color(0xFF6F7C83),
 )
 
-private val DarkColorScheme = darkColorScheme(
+internal val DarkColorScheme = darkColorScheme(
     primary = OceanDeepLight,
     onPrimary = Color(0xFF003548),
     primaryContainer = OceanDeep,
