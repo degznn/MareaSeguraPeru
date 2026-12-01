@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.MarineConditionAssessment
 import com.example.mareaseguraperu.domain.model.MarineConditionLevel
 import com.example.mareaseguraperu.domain.model.MarineForecast
+import com.example.mareaseguraperu.domain.model.OfflineNotice
 
 /**
  * Muestra carga, error o el contenido del pronóstico según el estado, para reutilizarlo en cada pantalla.
@@ -33,7 +34,25 @@ internal fun ForecastStateContent(
     when {
         state.isLoading -> LoadingContent()
         state.errorMessage != null -> ErrorContent(state.errorMessage, onRetry)
-        state.forecast != null -> content(state.forecast)
+        state.forecast != null -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            state.forecast.cachedAt?.let { savedAt -> OfflineBanner(OfflineNotice.message(savedAt)) }
+            content(state.forecast)
+        }
+    }
+}
+
+@Composable
+internal fun OfflineBanner(message: String) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Text(
+            message,
+            modifier = Modifier.padding(12.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
