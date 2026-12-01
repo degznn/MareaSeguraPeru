@@ -86,6 +86,7 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
                     onRetry = viewModel::retry,
                     onRefresh = viewModel::refresh,
                     onExplainWithAi = viewModel::explainConditions,
+                    onAskPort = viewModel::askPort,
                     onSuggestWindows = viewModel::suggestFishingWindows,
                     modifier = contentModifier,
                 )
@@ -98,6 +99,7 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
                     onRetry = viewModel::retry,
                     onRefresh = viewModel::refresh,
                     onExplainWithAi = viewModel::explainConditions,
+                    onAskPort = viewModel::askPort,
                     modifier = contentModifier,
                 )
             }

@@ -24,6 +24,7 @@ internal fun BeachScreen(
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
     onExplainWithAi: () -> Unit,
+    onAskPort: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     RefreshableContent(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = modifier) {
@@ -49,6 +50,9 @@ internal fun BeachScreen(
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
                     BeachForecastContent(forecast)
                 }
+            }
+            if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
+                item { PortChatCard(state = state.portChat, onAsk = onAskPort) }
             }
         }
     }

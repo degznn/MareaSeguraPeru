@@ -25,6 +25,7 @@ internal fun FishingScreen(
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
     onExplainWithAi: () -> Unit,
+    onAskPort: (String) -> Unit,
     onSuggestWindows: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -61,6 +62,9 @@ internal fun FishingScreen(
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
                     FishingForecastContent(forecast)
                 }
+            }
+            if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
+                item { PortChatCard(state = state.portChat, onAsk = onAskPort) }
             }
         }
     }
