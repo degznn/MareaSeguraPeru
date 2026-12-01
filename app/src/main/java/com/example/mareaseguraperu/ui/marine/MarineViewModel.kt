@@ -47,7 +47,14 @@ class MarineViewModel @JvmOverloads constructor(
     }
 
     fun selectZone(zone: CoastalZone) {
-        _uiState.update { it.copy(selectedZone = zone, forecast = null, aiExplanation = AiExplanationState.Idle) }
+        _uiState.update {
+            it.copy(
+                selectedZone = zone,
+                forecast = null,
+                aiExplanation = AiExplanationState.Idle,
+                fishingWindows = AiExplanationState.Idle,
+            )
+        }
         loadForecast()
     }
 
@@ -84,6 +91,32 @@ class MarineViewModel @JvmOverloads constructor(
                             onFailure = {
                                 AiExplanationState.Error(
                                     "No se pudo generar la explicación con IA. Revisa tu conexión e inténtalo nuevamente.",
+                                )
+                            },
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    /** Pide a la IA franjas de los próximos días con menos viento y oleaje para el puerto actual. */
+    fun suggestFishingWindows() {
+        val forecast = _uiState.value.forecast ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(fishingWindows = AiExplanationState.Loading) }
+            val result = runCatching { explanationRepository.suggestFishingWindows(forecast) }
+            result.exceptionOrNull()?.let { Log.e("MarineViewModel", "No se pudieron sugerir ventanas de salida", it) }
+            _uiState.update { current ->
+                if (current.forecast?.zone?.id != forecast.zone.id) {
+                    current
+                } else {
+                    current.copy(
+                        fishingWindows = result.fold(
+                            onSuccess = { AiExplanationState.Success(it) },
+                            onFailure = {
+                                AiExplanationState.Error(
+                                    "No se pudieron analizar los próximos días con IA. Revisa tu conexión e inténtalo nuevamente.",
                                 )
                             },
                         ),

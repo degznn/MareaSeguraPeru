@@ -14,5 +14,6 @@ data class MarineUiState(
     val isRefreshing: Boolean = false,
     val errorMessage: String? = null,
     val aiExplanation: AiExplanationState = AiExplanationState.Idle,
+    val fishingWindows: AiExplanationState = AiExplanationState.Idle,
     val cloudSync: CloudSyncStatus = CloudSyncStatus.IDLE,
 )

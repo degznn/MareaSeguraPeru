@@ -176,4 +176,35 @@ class MarineViewModelTest {
         assertEquals(listOf("mollendo", "mollendo"), marineRepository.requestedZones)
         assertFalse(viewModel.uiState.value.isRefreshing)
     }
+
+    @Test
+    fun `las ventanas de salida se piden para el puerto actual`() {
+        val viewModel = createViewModel()
+
+        viewModel.suggestFishingWindows()
+
+        val windows = viewModel.uiState.value.fishingWindows
+        assertTrue(windows is AiExplanationState.Success)
+        assertEquals("Ventanas sugeridas para Mollendo", (windows as AiExplanationState.Success).text)
+    }
+
+    @Test
+    fun `cambiar de puerto limpia las ventanas de salida`() {
+        val viewModel = createViewModel()
+        viewModel.suggestFishingWindows()
+
+        viewModel.selectZone(CoastalZones.ilo)
+
+        assertEquals(AiExplanationState.Idle, viewModel.uiState.value.fishingWindows)
+    }
+
+    @Test
+    fun `si la IA falla las ventanas muestran error`() {
+        val viewModel = createViewModel()
+        explanationRepository.failing = true
+
+        viewModel.suggestFishingWindows()
+
+        assertTrue(viewModel.uiState.value.fishingWindows is AiExplanationState.Error)
+    }
 }
