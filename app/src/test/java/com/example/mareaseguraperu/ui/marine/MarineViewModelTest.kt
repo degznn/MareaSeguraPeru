@@ -3,9 +3,11 @@ package com.example.mareaseguraperu.ui.marine
 import android.app.Application
 import com.example.mareaseguraperu.data.remote.ForecastErrorMessage
 import com.example.mareaseguraperu.domain.model.CoastalZones
+import com.example.mareaseguraperu.domain.model.UserAudience
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -54,5 +56,32 @@ class MarineViewModelTest {
 
         assertNull(viewModel.uiState.value.errorMessage)
         assertEquals(CoastalZones.mollendo.id, viewModel.uiState.value.forecast?.zone?.id)
+    }
+
+    @Test
+    fun `cambiar de puerto consulta el nuevo y limpia la explicacion`() {
+        val viewModel = createViewModel()
+        viewModel.explainConditions()
+
+        viewModel.selectZone(CoastalZones.callao)
+
+        val state = viewModel.uiState.value
+        assertEquals(CoastalZones.callao.id, state.selectedZone.id)
+        assertEquals(CoastalZones.callao.id, state.forecast?.zone?.id)
+        assertEquals(AiExplanationState.Idle, state.aiExplanation)
+        assertEquals(listOf("mollendo", "callao"), marineRepository.requestedZones)
+    }
+
+    @Test
+    fun `cambiar de perfil reinicia la explicacion solo si cambia`() {
+        val viewModel = createViewModel()
+        viewModel.explainConditions()
+
+        viewModel.selectAudience(UserAudience.FISHER)
+        assertTrue(viewModel.uiState.value.aiExplanation is AiExplanationState.Success)
+
+        viewModel.selectAudience(UserAudience.BEACH_VISITOR)
+        assertEquals(UserAudience.BEACH_VISITOR, viewModel.uiState.value.audience)
+        assertEquals(AiExplanationState.Idle, viewModel.uiState.value.aiExplanation)
     }
 }
