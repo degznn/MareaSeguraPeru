@@ -84,4 +84,40 @@ class MarineViewModelTest {
         assertEquals(UserAudience.BEACH_VISITOR, viewModel.uiState.value.audience)
         assertEquals(AiExplanationState.Idle, viewModel.uiState.value.aiExplanation)
     }
+
+    @Test
+    fun `la explicacion con IA usa el puerto y el perfil actuales`() {
+        val viewModel = createViewModel()
+        viewModel.selectAudience(UserAudience.BEACH_VISITOR)
+
+        viewModel.explainConditions()
+
+        val explanation = viewModel.uiState.value.aiExplanation
+        assertTrue(explanation is AiExplanationState.Success)
+        assertEquals(listOf("mollendo" to UserAudience.BEACH_VISITOR), explanationRepository.requests)
+    }
+
+    @Test
+    fun `si la IA falla muestra un error y permite reintentar`() {
+        val viewModel = createViewModel()
+        explanationRepository.failing = true
+
+        viewModel.explainConditions()
+        assertTrue(viewModel.uiState.value.aiExplanation is AiExplanationState.Error)
+
+        explanationRepository.failing = false
+        viewModel.explainConditions()
+        assertTrue(viewModel.uiState.value.aiExplanation is AiExplanationState.Success)
+    }
+
+    @Test
+    fun `sin pronostico no se pide explicacion`() {
+        marineRepository.failing = true
+        val viewModel = createViewModel()
+
+        viewModel.explainConditions()
+
+        assertEquals(AiExplanationState.Idle, viewModel.uiState.value.aiExplanation)
+        assertTrue(explanationRepository.requests.isEmpty())
+    }
 }
