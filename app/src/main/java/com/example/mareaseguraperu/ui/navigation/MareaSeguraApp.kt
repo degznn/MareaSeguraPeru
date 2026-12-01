@@ -1,5 +1,8 @@
 package com.example.mareaseguraperu.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -61,7 +64,13 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
         },
     ) { innerPadding ->
         val contentModifier = Modifier.padding(innerPadding)
-        NavHost(navController = navController, startDestination = AppDestination.start.route) {
+        NavHost(
+            navController = navController,
+            startDestination = AppDestination.start.route,
+            // Cambio de pestaña con un fundido breve en lugar del deslizamiento por defecto.
+            enterTransition = { fadeIn(animationSpec = tween(TAB_FADE_MS)) },
+            exitTransition = { fadeOut(animationSpec = tween(TAB_FADE_MS)) },
+        ) {
             composable(AppDestination.HOME.route) {
                 HomeScreen(
                     state = state,
@@ -125,3 +134,5 @@ private fun NavHostController.navigateTo(destination: AppDestination) {
         restoreState = true
     }
 }
+
+private const val TAB_FADE_MS = 220
