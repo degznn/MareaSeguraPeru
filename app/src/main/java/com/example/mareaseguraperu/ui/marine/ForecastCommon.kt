@@ -26,8 +26,10 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.MarineConditionAssessment
 import com.example.mareaseguraperu.domain.model.MarineConditionLevel
 import com.example.mareaseguraperu.domain.model.MarineForecast
@@ -90,7 +92,7 @@ internal fun LoadingContent() {
     ) {
         CircularProgressIndicator()
         Spacer(modifier = Modifier.height(16.dp))
-        Text("Consultando oleaje y viento...")
+        Text(stringResource(R.string.forecast_loading))
     }
 }
 
@@ -102,7 +104,7 @@ internal fun ErrorContent(message: String, onRetry: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(message, modifier = Modifier.asLiveStatus())
-        Button(onClick = onRetry) { Text("Reintentar") }
+        Button(onClick = onRetry) { Text(stringResource(R.string.forecast_retry)) }
     }
 }
 

@@ -21,11 +21,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.ui.common.asLiveStatus
@@ -52,7 +54,7 @@ internal fun FavoritesScreen(
     ) {
         item {
             Text(
-                "Accesos rápidos a tus puertos guardados.",
+                stringResource(R.string.favorites_intro),
                 modifier = Modifier.padding(top = 12.dp),
             )
         }
@@ -66,7 +68,7 @@ internal fun FavoritesScreen(
                         color = if (cloudSync == CloudSyncStatus.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                     )
                     if (cloudSync == CloudSyncStatus.ERROR) {
-                        TextButton(onClick = onRetryCloudSync) { Text("Reintentar sincronización") }
+                        TextButton(onClick = onRetryCloudSync) { Text(stringResource(R.string.favorites_retry_sync)) }
                     }
                 }
             }
@@ -75,6 +77,7 @@ internal fun FavoritesScreen(
             item { EmptyFavorites() }
         } else {
             items(favorites, key = { it.id }) { zone ->
+                val openDescription = stringResource(R.string.favorites_open_description, zone.name)
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier
@@ -95,7 +98,7 @@ internal fun FavoritesScreen(
                                         tint = MaterialTheme.colorScheme.primary,
                                     )
                                     Text(
-                                        " Con alerta personal",
+                                        stringResource(R.string.favorites_with_alert),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
@@ -104,9 +107,9 @@ internal fun FavoritesScreen(
                         }
                         Button(
                             onClick = { onZoneSelected(zone) },
-                            modifier = Modifier.semantics { contentDescription = "Ver el pronóstico de ${zone.name}" },
+                            modifier = Modifier.semantics { contentDescription = openDescription },
                         ) {
-                            Text("Ver")
+                            Text(stringResource(R.string.favorites_open))
                         }
                     }
                 }
@@ -130,9 +133,9 @@ private fun EmptyFavorites() {
             modifier = Modifier.size(64.dp),
             tint = MaterialTheme.colorScheme.primary,
         )
-        Text("Aún no tienes puertos favoritos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.favorites_empty_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Text(
-            "En Inicio, elige un puerto y pulsa “Guardar como favorito” para tenerlo a un toque.",
+            stringResource(R.string.favorites_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
