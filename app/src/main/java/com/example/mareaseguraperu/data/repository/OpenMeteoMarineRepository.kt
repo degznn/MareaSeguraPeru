@@ -36,7 +36,8 @@ class OpenMeteoMarineRepository(
         val startIndex = marineHourly.time
             .take(available)
             .indexOfFirst { it.take(HOUR_PREFIX_LENGTH) >= currentHour }
-            .coerceAtLeast(0)
+            // Si todas las horas ya pasaron, no hay pronóstico futuro que mostrar.
+            .let { index -> if (index < 0) available else index }
         val endIndex = minOf(available, startIndex + HOURS_AHEAD)
 
         val hourly = (startIndex until endIndex).map { index ->

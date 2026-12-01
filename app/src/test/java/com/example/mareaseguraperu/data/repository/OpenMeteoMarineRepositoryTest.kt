@@ -11,6 +11,7 @@ import com.example.mareaseguraperu.data.remote.WeatherService
 import com.example.mareaseguraperu.domain.model.CoastalZones
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OpenMeteoMarineRepositoryTest {
@@ -111,5 +112,17 @@ class OpenMeteoMarineRepositoryTest {
                 wind_gusts_10m = hours.indices.map { if (it == 1) 20.0 else null },
             ),
         )
+    }
+
+    @Test
+    fun `si todas las horas ya pasaron no muestra horas viejas`() = runBlocking {
+        val repository = OpenMeteoMarineRepository(
+            marineService = FakeMarineService(currentTime = "2026-11-30T09:00"),
+            weatherService = FakeWeatherService(),
+        )
+
+        val forecast = repository.getForecast(CoastalZones.callao)
+
+        assertTrue(forecast.hourly.isEmpty())
     }
 }
