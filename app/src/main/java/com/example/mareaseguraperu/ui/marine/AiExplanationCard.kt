@@ -19,24 +19,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 /**
- * Tarjeta que pide a Gemini una explicación sencilla de los datos reales del puerto.
+ * Tarjeta que pide a Gemini un análisis de los datos reales del puerto (explicación, ventanas, etc.).
  */
 @Composable
-fun AiExplanationCard(state: AiExplanationState, onExplain: () -> Unit, modifier: Modifier = Modifier) {
+fun AiExplanationCard(
+    state: AiExplanationState,
+    onExplain: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String = "Explicación con IA",
+    description: String = "Gemini resume en palabras sencillas el viento, el oleaje y las mareas de este puerto.",
+    actionLabel: String = "Explicar con IA",
+    loadingText: String = "Gemini está analizando los datos...",
+) {
     OutlinedCard(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Explicación con IA", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 
             when (state) {
                 AiExplanationState.Idle -> {
-                    Text(
-                        "Gemini resume en palabras sencillas el viento, el oleaje y las mareas de este puerto.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Button(onClick = onExplain) { Text("Explicar con IA") }
+                    Text(description, style = MaterialTheme.typography.bodyMedium)
+                    Button(onClick = onExplain) { Text(actionLabel) }
                 }
 
                 AiExplanationState.Loading -> {
@@ -45,7 +50,7 @@ fun AiExplanationCard(state: AiExplanationState, onExplain: () -> Unit, modifier
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                        Text("Gemini está analizando los datos...")
+                        Text(loadingText)
                     }
                 }
 
