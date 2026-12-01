@@ -33,4 +33,6 @@ data class MarineForecast(
     val zone: CoastalZone,
     val current: MarineConditions,
     val hourly: List<MarineForecastPoint>,
+    /** Momento (epoch ms) en que se guardó, cuando se muestra desde la caché sin conexión; null si es reciente. */
+    val cachedAt: Long? = null,
 )
