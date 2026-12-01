@@ -16,4 +16,17 @@ class ForecastTimeTest {
         assertEquals(15, ForecastTime.hour("2026-11-30T15:00"))
         assertEquals("15:00", ForecastTime.hourMinute("2026-11-30T15:00"))
     }
+
+    @Test
+    fun `cambio de año y dia bisiesto`() {
+        assertEquals("Jue 31/12", ForecastTime.dayLabel("2026-12-31T23:00"))
+        assertEquals("Vie 1/1", ForecastTime.dayLabel("2027-01-01T00:00"))
+        assertEquals("Mar 29/2", ForecastTime.dayLabel("2028-02-29T12:00"))
+    }
+
+    @Test
+    fun `medianoche se lee como hora cero`() {
+        assertEquals(0, ForecastTime.hour("2026-12-01T00:00"))
+        assertEquals("00:00", ForecastTime.hourMinute("2026-12-01T00:00"))
+    }
 }
