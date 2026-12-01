@@ -4,35 +4,91 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.domain.model.AppSettings
+import com.example.mareaseguraperu.domain.model.CoastalZone
+import com.example.mareaseguraperu.domain.model.CoastalZones
+import com.example.mareaseguraperu.domain.model.UserAudience
+import com.example.mareaseguraperu.domain.model.WaveUnit
+import com.example.mareaseguraperu.domain.model.WindUnit
 import com.example.mareaseguraperu.ui.common.asHeading
 
 /**
- * Pestaña Ajustes. Por ahora solo informa sobre las fuentes de datos; las preferencias llegarán después.
+ * Pestaña Ajustes: unidades, puerto y perfil por defecto (guardados con DataStore) y fuentes de datos.
  */
 @Composable
-fun SettingsScreen(modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    settings: AppSettings,
+    onWindUnitSelected: (WindUnit) -> Unit,
+    onWaveUnitSelected: (WaveUnit) -> Unit,
+    onDefaultZoneSelected: (CoastalZone) -> Unit,
+    onDefaultAudienceSelected: (UserAudience) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Ajustes", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
-        Text(
-            "Pronto podrás elegir unidades de viento y oleaje, y tu puerto y perfil por defecto.",
-            style = MaterialTheme.typography.bodyMedium,
+
+        SettingTitle("Velocidad del viento")
+        ChoiceRow(WindUnit.entries, selected = settings.windUnit, label = { it.label }, onSelected = onWindUnitSelected)
+
+        SettingTitle("Altura de ola")
+        ChoiceRow(WaveUnit.entries, selected = settings.waveUnit, label = { it.label }, onSelected = onWaveUnitSelected)
+
+        SettingTitle("Puerto al abrir la app")
+        ChoiceRow(
+            CoastalZones.available,
+            selected = settings.defaultZone,
+            label = { it.name },
+            onSelected = onDefaultZoneSelected,
         )
-        Text("Fuentes de datos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
+
+        SettingTitle("Perfil al abrir la app")
+        ChoiceRow(UserAudience.entries, selected = settings.defaultAudience, label = { it.label }, onSelected = onDefaultAudienceSelected)
+
+        SettingTitle("Fuentes de datos")
         Text(
             "Oleaje, viento y nivel del mar: Open-Meteo. Explicaciones: Gemini. Favoritos: Firebase Firestore. " +
                 "La información es referencial; revisa siempre los avisos oficiales de DICAPI y DIHIDRONAV.",
             style = MaterialTheme.typography.bodyMedium,
         )
+    }
+}
+
+@Composable
+private fun SettingTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(top = 8.dp).asHeading(),
+    )
+}
+
+@Composable
+private fun <T> ChoiceRow(options: List<T>, selected: T, label: (T) -> String, onSelected: (T) -> Unit) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(options) { option ->
+            FilterChip(
+                selected = option == selected,
+                onClick = { onSelected(option) },
+                label = { Text(label(option)) },
+            )
+        }
     }
 }

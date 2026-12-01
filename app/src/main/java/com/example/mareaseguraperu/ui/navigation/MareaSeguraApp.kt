@@ -121,7 +121,14 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
                 )
             }
             composable(AppDestination.SETTINGS.route) {
-                SettingsScreen(modifier = contentModifier)
+                SettingsScreen(
+                    settings = state.settings,
+                    onWindUnitSelected = viewModel::setWindUnit,
+                    onWaveUnitSelected = viewModel::setWaveUnit,
+                    onDefaultZoneSelected = viewModel::setDefaultZone,
+                    onDefaultAudienceSelected = viewModel::setDefaultAudience,
+                    modifier = contentModifier,
+                )
             }
         }
     }
