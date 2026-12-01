@@ -21,10 +21,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.PortAlert
 import com.example.mareaseguraperu.domain.model.UnitFormatter
@@ -59,18 +61,18 @@ internal fun AlertEditorCard(
     OutlinedCard(modifier = modifier.fillMaxWidth().animateContentSize()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                "Mi alerta para $zoneName",
+                stringResource(R.string.alert_title, zoneName),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.asHeading(),
             )
             Text(
-                "Te avisamos en la app si en las próximas 24 horas el pronóstico supera estos valores.",
+                stringResource(R.string.alert_description),
                 style = MaterialTheme.typography.bodySmall,
             )
 
             ThresholdRow(
-                label = "Ola mayor a ${UnitFormatter.waveText(wave.toDouble(), settings.waveUnit)}",
+                label = stringResource(R.string.alert_wave_above, UnitFormatter.waveText(wave.toDouble(), settings.waveUnit)),
                 checked = watchWave,
                 onCheckedChange = { watchWave = it },
             )
@@ -83,7 +85,7 @@ internal fun AlertEditorCard(
             }
 
             ThresholdRow(
-                label = "Viento mayor a ${UnitFormatter.windText(wind.toDouble(), settings.windUnit)}",
+                label = stringResource(R.string.alert_wind_above, UnitFormatter.windText(wind.toDouble(), settings.windUnit)),
                 checked = watchWind,
                 onCheckedChange = { watchWind = it },
             )
@@ -103,13 +105,13 @@ internal fun AlertEditorCard(
                             wind.toDouble().takeIf { watchWind },
                         )
                     },
-                ) { Text("Guardar alerta") }
+                ) { Text(stringResource(R.string.alert_save)) }
                 if (alert != null) {
-                    TextButton(onClick = onRemove) { Text("Quitar") }
+                    TextButton(onClick = onRemove) { Text(stringResource(R.string.alert_remove)) }
                 }
             }
             if (alert != null) {
-                Text("Alerta guardada en la nube (Firebase).", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.alert_saved_cloud), style = MaterialTheme.typography.bodySmall)
             }
             errorMessage?.let {
                 Text(
@@ -125,10 +127,11 @@ internal fun AlertEditorCard(
 
 @Composable
 private fun ThresholdRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val watchState = stringResource(if (checked) R.string.alert_watching else R.string.alert_not_watching)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { stateDescription = if (checked) "Vigilando" else "Sin vigilar" },
+            .semantics { stateDescription = watchState },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
