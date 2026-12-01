@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -14,6 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.BeachAdvice
@@ -80,8 +83,13 @@ private fun BeachAdviceCard(advice: List<String>) {
 
 @Composable
 private fun BeachHourCard(point: MarineForecastPoint) {
+    val description = "${point.time.substringAfter("T").take(5)}: ola de ${point.waveHeightMeters.oneDecimal()} metros, " +
+        "viento de ${point.windSpeedKmh.oneDecimal()} kilómetros por hora"
     Card(
-        modifier = Modifier.width(120.dp),
+        // Ancho mínimo en lugar de fijo para que el texto grande no se corte.
+        modifier = Modifier
+            .widthIn(min = 120.dp)
+            .clearAndSetSemantics { contentDescription = description },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Column(
