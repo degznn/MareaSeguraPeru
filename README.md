@@ -87,7 +87,17 @@ Requisitos: Android 7.0 (API 24) o superior; `compileSdk`/`targetSdk` 37.
 
 ## Capturas
 
-Las capturas de la versión actual (barra inferior, tabla de Pesca, Playa, Favoritos y Ajustes) se agregarán en `docs/capturas/`.
+Tomadas en un Samsung Galaxy S25 Ultra (Android 16) con datos reales de Mollendo.
+
+| Inicio | Pesca: tabla por días | Pesca: ventanas con IA |
+|---|---|---|
+| ![Inicio](docs/capturas/inicio.jpg) | ![Tabla de Pesca](docs/capturas/pesca_tabla.jpg) | ![Mejores ventanas para salir](docs/capturas/pesca_ventanas.jpg) |
+
+| Pregúntale al puerto | Playa | Ajustes |
+|---|---|---|
+| ![Chat del puerto](docs/capturas/pesca_chat.jpg) | ![Playa](docs/capturas/playa.jpg) | ![Ajustes](docs/capturas/ajustes.jpg) |
+
+Más: [Pesca (inicio de la pestaña)](docs/capturas/pesca.jpg) · [Favoritos](docs/capturas/favoritos.jpg).
 
 ## Créditos
 
