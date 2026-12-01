@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -37,8 +38,10 @@ import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UnitFormatter
+import com.example.mareaseguraperu.domain.model.ZoneMapLink
 import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.common.asLiveStatus
+import com.example.mareaseguraperu.ui.common.openMap
 import com.example.mareaseguraperu.ui.common.shareText
 import java.util.Locale
 
@@ -169,7 +172,10 @@ private fun HomeSummary(
             label = stringResource(R.string.home_wind_from, CompassDirection.fromDegrees(conditions.windDirectionDegrees)),
             value = UnitFormatter.windText(conditions.windSpeedKmh, settings.windUnit),
         )
-        ShareForecastButton(forecast = forecast, settings = settings)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ShareForecastButton(forecast = forecast, settings = settings)
+            MapButton(zone = forecast.zone)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(onClick = onOpenFishing, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.home_open_fishing)) }
             OutlinedButton(onClick = onOpenBeach, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.home_open_beach)) }
@@ -192,5 +198,16 @@ internal fun ShareForecastButton(forecast: MarineForecast, settings: AppSettings
         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(8.dp))
         Text(stringResource(R.string.share_forecast))
+    }
+}
+
+/** Abre el puerto en la app de mapas para ubicar la zona del pronóstico. */
+@Composable
+private fun MapButton(zone: CoastalZone) {
+    val context = LocalContext.current
+    OutlinedButton(onClick = { context.openMap(ZoneMapLink.geoUri(zone)) }) {
+        Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(stringResource(R.string.open_map))
     }
 }

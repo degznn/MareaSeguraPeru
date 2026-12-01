@@ -3,6 +3,7 @@ package com.example.mareaseguraperu.ui.common
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.util.Log
 
 /**
@@ -17,5 +18,16 @@ fun Context.shareText(text: String, chooserTitle: String) {
         startActivity(Intent.createChooser(send, chooserTitle))
     } catch (error: ActivityNotFoundException) {
         Log.w("ExternalActions", "No hay apps para compartir texto", error)
+    }
+}
+
+/**
+ * Abre un enlace geo: en la app de mapas instalada.
+ */
+fun Context.openMap(geoUri: String) {
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(geoUri)))
+    } catch (error: ActivityNotFoundException) {
+        Log.w("ExternalActions", "No hay una app de mapas instalada", error)
     }
 }
