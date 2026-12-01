@@ -1,5 +1,7 @@
 package com.example.mareaseguraperu.ui.marine
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -22,7 +24,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +74,7 @@ private class TableSizes(scale: Float) {
 }
 
 private const val MAX_TABLE_SCALE = 2f
+private const val BAR_ANIMATION_MS = 600
 private val LocalTableSizes = staticCompositionLocalOf { TableSizes(1f) }
 
 /**
@@ -255,7 +262,21 @@ private fun Cell(height: Dp, content: @Composable () -> Unit) {
 
 @Composable
 private fun IntensityBar(value: Double, peakValue: Double?, maxValue: Double, color: Color, label: String) {
-    val fraction = (value / maxValue).toFloat().coerceIn(0.05f, 1f)
+    val targetFraction = (value / maxValue).toFloat().coerceIn(0.05f, 1f)
+    val targetPeak = peakValue?.let { (it / maxValue).toFloat().coerceIn(targetFraction, 1f) }
+    // Las barras crecen desde abajo al aparecer y se ajustan con suavidad al cambiar de puerto.
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
+    val fraction by animateFloatAsState(
+        targetValue = if (visible) targetFraction else 0f,
+        animationSpec = tween(durationMillis = BAR_ANIMATION_MS),
+        label = "barra",
+    )
+    val peakFraction by animateFloatAsState(
+        targetValue = if (visible) targetPeak ?: 0f else 0f,
+        animationSpec = tween(durationMillis = BAR_ANIMATION_MS),
+        label = "rafaga",
+    )
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
@@ -265,8 +286,7 @@ private fun IntensityBar(value: Double, peakValue: Double?, maxValue: Double, co
                 .background(MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            if (peakValue != null) {
-                val peakFraction = (peakValue / maxValue).toFloat().coerceIn(fraction, 1f)
+            if (targetPeak != null) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
