@@ -59,4 +59,13 @@ class TideExtremesTest {
         assertEquals(1, events.size)
         assertEquals("2026-11-30T02:00", events.single().time)
     }
+
+    @Test
+    fun `la lectura de una marea usa palabras y no simbolos`() {
+        val low = TideEvent(time = "2026-12-01T08:00", heightMeters = -0.09, type = TideType.LOW)
+        val high = TideEvent(time = "2026-12-01T13:00", heightMeters = 0.5, type = TideType.HIGH)
+
+        assertEquals("Bajamar aproximadamente a las 08:00, menos 0.09 metros.", low.spokenDescription())
+        assertEquals("Pleamar aproximadamente a las 13:00, 0.50 metros.", high.spokenDescription())
+    }
 }

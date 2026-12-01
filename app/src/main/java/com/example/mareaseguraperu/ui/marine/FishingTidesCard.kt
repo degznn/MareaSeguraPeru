@@ -11,6 +11,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.domain.model.ForecastTime
@@ -63,7 +65,8 @@ fun FishingTidesCard(points: List<MarineForecastPoint>, modifier: Modifier = Mod
 @Composable
 private fun TideRow(event: TideEvent) {
     val symbol = if (event.type == TideType.HIGH) "▲" else "▼"
-    Row(modifier = Modifier.fillMaxWidth()) {
+    val description = event.spokenDescription()
+    Row(modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description }) {
         Text("$symbol ${event.type.label}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         Text("≈ ${ForecastTime.hourMinute(event.time)}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         Text(
