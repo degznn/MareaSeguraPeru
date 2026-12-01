@@ -21,10 +21,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CompassDirection
@@ -61,8 +63,8 @@ internal fun HomeScreen(
         ) {
             item {
                 Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text("Condiciones del mar", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
-                    Text("Elige un puerto para ver oleaje, viento y mareas referenciales.")
+                    Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
+                    Text(stringResource(R.string.home_subtitle))
                 }
             }
             item {
@@ -100,6 +102,7 @@ internal fun HomeScreen(
 @Composable
 private fun FavoriteToggle(state: MarineUiState, onToggleFavorite: () -> Unit) {
     val isFavorite = state.selectedZone.id in state.favoriteZoneIds
+    val favoriteState = stringResource(if (isFavorite) R.string.home_favorite_saved else R.string.home_favorite_not_saved)
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.End,
@@ -107,7 +110,7 @@ private fun FavoriteToggle(state: MarineUiState, onToggleFavorite: () -> Unit) {
         OutlinedButton(
             onClick = onToggleFavorite,
             modifier = Modifier.semantics {
-                stateDescription = if (isFavorite) "Guardado en favoritos" else "No guardado en favoritos"
+                stateDescription = favoriteState
             },
         ) {
             Icon(
@@ -116,7 +119,7 @@ private fun FavoriteToggle(state: MarineUiState, onToggleFavorite: () -> Unit) {
                 modifier = Modifier.size(18.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text(if (isFavorite) "Quitar de favoritos" else "Guardar como favorito")
+            Text(stringResource(if (isFavorite) R.string.home_favorite_remove else R.string.home_favorite_add))
         }
         if (state.cloudSync != CloudSyncStatus.IDLE) {
             Text(
@@ -148,25 +151,25 @@ private fun HomeSummary(
         MarineConditionSummaryCard(MarineConditionEvaluator.evaluate(conditions))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             DataCard(
-                label = "Oleaje",
+                label = stringResource(R.string.home_wave),
                 value = UnitFormatter.waveText(conditions.waveHeightMeters, settings.waveUnit),
                 modifier = Modifier.weight(1f),
             )
             DataCard(
-                label = "Período",
+                label = stringResource(R.string.home_period),
                 value = "${conditions.wavePeriodSeconds.oneDecimal()} s",
                 modifier = Modifier.weight(1f),
             )
         }
         DataCard(
-            label = "Viento del ${CompassDirection.fromDegrees(conditions.windDirectionDegrees)}",
+            label = stringResource(R.string.home_wind_from, CompassDirection.fromDegrees(conditions.windDirectionDegrees)),
             value = UnitFormatter.windText(conditions.windSpeedKmh, settings.windUnit),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = onOpenFishing, modifier = Modifier.weight(1f)) { Text("Ver Pesca") }
-            OutlinedButton(onClick = onOpenBeach, modifier = Modifier.weight(1f)) { Text("Ver Playa") }
+            Button(onClick = onOpenFishing, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.home_open_fishing)) }
+            OutlinedButton(onClick = onOpenBeach, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.home_open_beach)) }
         }
-        Text("Actualizado: ${ForecastTime.readable(conditions.observedAt)}", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.forecast_updated, ForecastTime.readable(conditions.observedAt)), style = MaterialTheme.typography.bodySmall)
     }
 }
 

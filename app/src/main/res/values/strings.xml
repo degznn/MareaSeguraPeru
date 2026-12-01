@@ -31,4 +31,18 @@
     <!-- Estados del pronóstico -->
     <string name="forecast_loading">Consultando oleaje y viento…</string>
     <string name="forecast_retry">Reintentar</string>
+
+    <!-- Inicio -->
+    <string name="home_title">Condiciones del mar</string>
+    <string name="home_subtitle">Elige un puerto para ver oleaje, viento y mareas referenciales.</string>
+    <string name="home_favorite_add">Guardar como favorito</string>
+    <string name="home_favorite_remove">Quitar de favoritos</string>
+    <string name="home_favorite_saved">Guardado en favoritos</string>
+    <string name="home_favorite_not_saved">No guardado en favoritos</string>
+    <string name="home_wave">Oleaje</string>
+    <string name="home_period">Período</string>
+    <string name="home_wind_from">Viento del %1$s</string>
+    <string name="home_open_fishing">Ver Pesca</string>
+    <string name="home_open_beach">Ver Playa</string>
+    <string name="forecast_updated">Actualizado: %1$s</string>
 </resources>
