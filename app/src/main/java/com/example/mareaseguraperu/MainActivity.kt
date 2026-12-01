@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.mareaseguraperu.ui.marine.MarineDashboardScreen
+import com.example.mareaseguraperu.ui.navigation.MareaSeguraApp
 import com.example.mareaseguraperu.ui.theme.MareaSeguraPeruTheme
 
 class MainActivity : ComponentActivity() {
@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MareaSeguraPeruTheme {
-                MarineDashboardScreen()
+                MareaSeguraApp()
             }
         }
     }

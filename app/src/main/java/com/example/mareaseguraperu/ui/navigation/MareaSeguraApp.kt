@@ -1,0 +1,125 @@
+package com.example.mareaseguraperu.ui.navigation
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.mareaseguraperu.domain.model.UserAudience
+import com.example.mareaseguraperu.ui.marine.BeachScreen
+import com.example.mareaseguraperu.ui.marine.FavoritesScreen
+import com.example.mareaseguraperu.ui.marine.FishingScreen
+import com.example.mareaseguraperu.ui.marine.HomeScreen
+import com.example.mareaseguraperu.ui.marine.MarineViewModel
+import com.example.mareaseguraperu.ui.settings.SettingsScreen
+
+/**
+ * Estructura principal: barra superior, navegación inferior y un único MarineViewModel compartido por las pestañas.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
+    val navController = rememberNavController()
+    val state by viewModel.uiState.collectAsState()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val current = AppDestination.fromRoute(backStackEntry?.destination?.route)
+
+    Scaffold(
+        topBar = {
+            TopAppBar(title = { Text("MareaSegura Perú", fontWeight = FontWeight.Bold) })
+        },
+        bottomBar = {
+            NavigationBar {
+                AppDestination.entries.forEach { destination ->
+                    NavigationBarItem(
+                        selected = current == destination,
+                        onClick = { navController.navigateTo(destination) },
+                        icon = { Icon(destination.icon, contentDescription = null) },
+                        label = {
+                            val label = if (destination == AppDestination.FAVORITES) {
+                                "${destination.label} (${state.favoriteZoneIds.size})"
+                            } else {
+                                destination.label
+                            }
+                            Text(label)
+                        },
+                    )
+                }
+            }
+        },
+    ) { innerPadding ->
+        val contentModifier = Modifier.padding(innerPadding)
+        NavHost(navController = navController, startDestination = AppDestination.start.route) {
+            composable(AppDestination.HOME.route) {
+                HomeScreen(
+                    state = state,
+                    onZoneSelected = viewModel::selectZone,
+                    onToggleFavorite = viewModel::toggleSelectedFavorite,
+                    onRetry = viewModel::retry,
+                    onOpenFishing = { navController.navigateTo(AppDestination.FISHING) },
+                    onOpenBeach = { navController.navigateTo(AppDestination.BEACH) },
+                    modifier = contentModifier,
+                )
+            }
+            composable(AppDestination.FISHING.route) {
+                LaunchedEffect(Unit) { viewModel.selectAudience(UserAudience.FISHER) }
+                FishingScreen(
+                    state = state,
+                    onZoneSelected = viewModel::selectZone,
+                    onRetry = viewModel::retry,
+                    onExplainWithAi = viewModel::explainConditions,
+                    modifier = contentModifier,
+                )
+            }
+            composable(AppDestination.BEACH.route) {
+                LaunchedEffect(Unit) { viewModel.selectAudience(UserAudience.BEACH_VISITOR) }
+                BeachScreen(
+                    state = state,
+                    onZoneSelected = viewModel::selectZone,
+                    onRetry = viewModel::retry,
+                    onExplainWithAi = viewModel::explainConditions,
+                    modifier = contentModifier,
+                )
+            }
+            composable(AppDestination.FAVORITES.route) {
+                FavoritesScreen(
+                    favoriteZoneIds = state.favoriteZoneIds,
+                    cloudSync = state.cloudSync,
+                    onZoneSelected = { zone ->
+                        viewModel.selectZone(zone)
+                        navController.navigateTo(AppDestination.HOME)
+                    },
+                    onRetryCloudSync = viewModel::syncFavorites,
+                    modifier = contentModifier,
+                )
+            }
+            composable(AppDestination.SETTINGS.route) {
+                SettingsScreen(modifier = contentModifier)
+            }
+        }
+    }
+}
+
+private fun NavHostController.navigateTo(destination: AppDestination) {
+    navigate(destination.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
