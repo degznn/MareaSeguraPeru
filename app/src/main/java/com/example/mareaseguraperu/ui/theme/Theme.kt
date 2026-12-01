@@ -62,6 +62,7 @@ fun MareaSeguraPeruTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
         typography = Typography,
+        shapes = MarineShapes,
         content = content,
     )
 }
