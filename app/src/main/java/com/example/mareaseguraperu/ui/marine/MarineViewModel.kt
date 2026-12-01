@@ -242,6 +242,11 @@ class MarineViewModel @JvmOverloads constructor(
         runCloudOperation { favoriteRepository.toggle(zone) }
     }
 
+    /** Quita un favorito desde la lista (por ejemplo, al deslizarlo), sin cambiar el puerto seleccionado. */
+    fun removeFavorite(zoneId: String) {
+        runCloudOperation { favoriteRepository.remove(zoneId) }
+    }
+
     fun syncFavorites() {
         runCloudOperation { favoriteRepository.syncWithCloud() }
     }

@@ -370,4 +370,15 @@ class MarineViewModelTest {
 
         assertEquals(30.0, viewModel.uiState.value.alerts["paita"]?.maxWindKmh!!, 0.001)
     }
+
+    @Test
+    fun `quitar un favorito desde la lista no cambia el puerto seleccionado`() {
+        favoriteRepository.ids.value = setOf("ilo", "paita")
+        val viewModel = createViewModel()
+
+        viewModel.removeFavorite("ilo")
+
+        assertEquals(setOf("paita"), viewModel.uiState.value.favoriteZoneIds)
+        assertEquals(CoastalZones.mollendo.id, viewModel.uiState.value.selectedZone.id)
+    }
 }
