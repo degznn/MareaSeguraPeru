@@ -11,9 +11,6 @@ interface FavoriteZoneDao {
     @Query("SELECT * FROM favorite_zones ORDER BY addedAt DESC")
     fun observeAll(): Flow<List<FavoriteZoneEntity>>
 
-    @Query("SELECT EXISTS(SELECT 1 FROM favorite_zones WHERE zoneId = :zoneId)")
-    fun observeIsFavorite(zoneId: String): Flow<Boolean>
-
     @Query("SELECT * FROM favorite_zones WHERE zoneId = :zoneId LIMIT 1")
     suspend fun findById(zoneId: String): FavoriteZoneEntity?
 

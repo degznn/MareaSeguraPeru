@@ -1,8 +1,8 @@
 package com.example.mareaseguraperu.domain.model
 
 /**
- * Condiciones marinas y de viento asociadas a una zona costera.
- * Los valores serán obtenidos posteriormente desde las APIs de pronóstico.
+ * Condiciones marinas y de viento actuales de una zona costera, según Open-Meteo (Marine y Forecast).
+ * Unidades internas: metros, segundos, km/h y grados de donde viene el viento o la ola.
  */
 data class MarineConditions(
     val zone: CoastalZone,
