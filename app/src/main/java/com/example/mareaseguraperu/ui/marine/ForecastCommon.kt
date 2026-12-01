@@ -1,0 +1,105 @@
+package com.example.mareaseguraperu.ui.marine
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.domain.model.MarineConditionAssessment
+import com.example.mareaseguraperu.domain.model.MarineConditionLevel
+import com.example.mareaseguraperu.domain.model.MarineForecast
+
+/**
+ * Muestra carga, error o el contenido del pronóstico según el estado, para reutilizarlo en cada pantalla.
+ */
+@Composable
+internal fun ForecastStateContent(
+    state: MarineUiState,
+    onRetry: () -> Unit,
+    content: @Composable (MarineForecast) -> Unit,
+) {
+    when {
+        state.isLoading -> LoadingContent()
+        state.errorMessage != null -> ErrorContent(state.errorMessage, onRetry)
+        state.forecast != null -> content(state.forecast)
+    }
+}
+
+@Composable
+internal fun LoadingContent() {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 56.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CircularProgressIndicator()
+        Spacer(modifier = Modifier.height(16.dp))
+        Text("Consultando oleaje y viento...")
+    }
+}
+
+@Composable
+internal fun ErrorContent(message: String, onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(message)
+        Button(onClick = onRetry) { Text("Reintentar") }
+    }
+}
+
+@Composable
+internal fun MarineConditionSummaryCard(assessment: MarineConditionAssessment) {
+    val containerColor = when (assessment.level) {
+        MarineConditionLevel.LOW -> MaterialTheme.colorScheme.secondaryContainer
+        MarineConditionLevel.MODERATE -> MaterialTheme.colorScheme.tertiaryContainer
+        MarineConditionLevel.HIGH -> MaterialTheme.colorScheme.errorContainer
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(assessment.level.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(assessment.level.summary, style = MaterialTheme.typography.bodyMedium)
+            if (assessment.reasons.isNotEmpty()) {
+                Text(
+                    assessment.reasons.joinToString(separator = " · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+            Text(assessment.disclaimer, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+internal fun DataCard(label: String, value: String, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyMedium)
+            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        }
+    }
+}

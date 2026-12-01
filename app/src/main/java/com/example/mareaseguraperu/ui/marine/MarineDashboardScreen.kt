@@ -3,18 +3,14 @@ package com.example.mareaseguraperu.ui.marine
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -35,8 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mareaseguraperu.domain.model.CoastalZones
-import com.example.mareaseguraperu.domain.model.MarineConditionAssessment
-import com.example.mareaseguraperu.domain.model.MarineConditionLevel
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UserAudience
 
@@ -166,10 +160,10 @@ private fun MarineDashboardContent(
                 if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
                     item { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
                 }
-                when {
-                    state.isLoading -> item { LoadingContent() }
-                    state.errorMessage != null -> item { ErrorContent(state.errorMessage, onRetry) }
-                    state.forecast != null -> item { ForecastContent(state.forecast, state.audience) }
+                item {
+                    ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
+                        ForecastContent(forecast, state.audience)
+                    }
                 }
             }
         }
@@ -244,30 +238,6 @@ private fun FavoritePortsContent(
 }
 
 @Composable
-private fun LoadingContent() {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 56.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        CircularProgressIndicator()
-        Spacer(modifier = Modifier.height(16.dp))
-        Text("Consultando oleaje y viento...")
-    }
-}
-
-@Composable
-private fun ErrorContent(message: String, onRetry: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(message)
-        Button(onClick = onRetry) { Text("Reintentar") }
-    }
-}
-
-@Composable
 private fun ForecastContent(forecast: MarineForecast, audience: UserAudience) {
     when (audience) {
         UserAudience.FISHER -> FishingForecastContent(forecast)
@@ -284,48 +254,5 @@ private fun FishingForecastContent(forecast: MarineForecast) {
         FishingTidesCard(forecast.hourly)
         OfficialTidesCard()
         Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
-    }
-}
-
-@Composable
-internal fun MarineConditionSummaryCard(assessment: MarineConditionAssessment) {
-    val containerColor = when (assessment.level) {
-        MarineConditionLevel.LOW -> MaterialTheme.colorScheme.secondaryContainer
-        MarineConditionLevel.MODERATE -> MaterialTheme.colorScheme.tertiaryContainer
-        MarineConditionLevel.HIGH -> MaterialTheme.colorScheme.errorContainer
-    }
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(assessment.level.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(assessment.level.summary, style = MaterialTheme.typography.bodyMedium)
-            if (assessment.reasons.isNotEmpty()) {
-                Text(
-                    assessment.reasons.joinToString(separator = " · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
-            Text(assessment.disclaimer, style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
-internal fun DataCard(label: String, value: String, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyMedium)
-            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        }
     }
 }
