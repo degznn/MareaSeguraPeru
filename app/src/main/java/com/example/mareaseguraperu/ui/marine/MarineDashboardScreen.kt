@@ -166,15 +166,3 @@ private fun ForecastContent(forecast: MarineForecast, audience: UserAudience) {
         UserAudience.BEACH_VISITOR -> BeachForecastContent(forecast)
     }
 }
-
-@Composable
-private fun FishingForecastContent(forecast: MarineForecast) {
-    val conditions = forecast.current
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("${forecast.zone.name}, ${forecast.zone.region}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        FishingHourlyTable(forecast.hourly)
-        FishingTidesCard(forecast.hourly)
-        OfficialTidesCard()
-        Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
-    }
-}

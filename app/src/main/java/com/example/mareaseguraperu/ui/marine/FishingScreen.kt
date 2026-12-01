@@ -1,0 +1,65 @@
+package com.example.mareaseguraperu.ui.marine
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.domain.model.CoastalZone
+import com.example.mareaseguraperu.domain.model.MarineForecast
+import com.example.mareaseguraperu.domain.model.UserAudience
+
+/**
+ * Pestaña Pesca: tabla por días, mareas estimadas y enlace a las mareas oficiales del puerto elegido.
+ */
+@Composable
+internal fun FishingScreen(
+    state: MarineUiState,
+    onZoneSelected: (CoastalZone) -> Unit,
+    onRetry: () -> Unit,
+    onExplainWithAi: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            Column(modifier = Modifier.padding(top = 8.dp)) {
+                Text("Planifica tu faena", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(UserAudience.FISHER.description)
+            }
+        }
+        item {
+            ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
+        }
+        if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
+            item { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
+        }
+        item {
+            ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
+                FishingForecastContent(forecast)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun FishingForecastContent(forecast: MarineForecast) {
+    val conditions = forecast.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("${forecast.zone.name}, ${forecast.zone.region}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        FishingHourlyTable(forecast.hourly)
+        FishingTidesCard(forecast.hourly)
+        OfficialTidesCard()
+        Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
+    }
+}
