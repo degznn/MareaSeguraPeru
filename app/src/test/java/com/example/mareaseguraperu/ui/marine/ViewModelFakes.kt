@@ -1,5 +1,6 @@
 package com.example.mareaseguraperu.ui.marine
 
+import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.MarineConditions
 import com.example.mareaseguraperu.domain.model.MarineForecast
@@ -77,5 +78,16 @@ class FakeExplanationRepository : MarineExplanationRepository {
         requests += forecast.zone.id to UserAudience.FISHER
         if (failing) throw IOException("Sin red")
         return "Ventanas sugeridas para ${forecast.zone.name}"
+    }
+
+    override suspend fun answerQuestion(
+        forecast: MarineForecast,
+        audience: UserAudience,
+        history: List<ChatMessage>,
+        question: String,
+    ): String {
+        requests += forecast.zone.id to audience
+        if (failing) throw IOException("Sin red")
+        return "Respuesta ${history.size / 2 + 1}: $question"
     }
 }

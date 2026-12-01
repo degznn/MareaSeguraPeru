@@ -6,6 +6,8 @@ import com.example.mareaseguraperu.data.remote.GeminiPart
 import com.example.mareaseguraperu.data.remote.GeminiRequest
 import com.example.mareaseguraperu.data.remote.GeminiResponse
 import com.example.mareaseguraperu.data.remote.GeminiService
+import com.example.mareaseguraperu.domain.model.ChatMessage
+import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.MarineConditions
 import com.example.mareaseguraperu.domain.model.MarineForecast
@@ -103,5 +105,18 @@ class GeminiExplanationRepositoryTest {
 
         assertEquals("Franja sugerida", text)
         assertTrue(service.lastPrompt.contains("franjas horarias"))
+    }
+
+    @Test
+    fun `las preguntas incluyen el historial en el prompt`() = runBlocking {
+        val service = FakeGeminiService(listOf("Respuesta"))
+        val repository = GeminiExplanationRepository(service = service, apiKey = "clave-de-prueba", model = "modelo")
+        val history = listOf(ChatMessage(ChatRole.USER, "¿Cómo está el viento?"), ChatMessage(ChatRole.ASSISTANT, "Suave."))
+
+        val text = repository.answerQuestion(forecast(), UserAudience.FISHER, history, "¿Y a las 15?")
+
+        assertEquals("Respuesta", text)
+        assertTrue(service.lastPrompt.contains("Usuario: ¿Cómo está el viento?"))
+        assertTrue(service.lastPrompt.contains("Pregunta nueva: ¿Y a las 15?"))
     }
 }

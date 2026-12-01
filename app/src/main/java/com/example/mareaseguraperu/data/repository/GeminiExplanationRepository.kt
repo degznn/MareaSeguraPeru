@@ -7,9 +7,11 @@ import com.example.mareaseguraperu.data.remote.GeminiGenerationConfig
 import com.example.mareaseguraperu.data.remote.GeminiPart
 import com.example.mareaseguraperu.data.remote.GeminiRequest
 import com.example.mareaseguraperu.data.remote.GeminiService
+import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.FishingWindowPrompt
 import com.example.mareaseguraperu.domain.model.MarineExplanationPrompt
 import com.example.mareaseguraperu.domain.model.MarineForecast
+import com.example.mareaseguraperu.domain.model.PortQuestionPrompt
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 
@@ -24,6 +26,13 @@ class GeminiExplanationRepository(
 
     override suspend fun suggestFishingWindows(forecast: MarineForecast): String =
         generate(FishingWindowPrompt.build(forecast))
+
+    override suspend fun answerQuestion(
+        forecast: MarineForecast,
+        audience: UserAudience,
+        history: List<ChatMessage>,
+        question: String,
+    ): String = generate(PortQuestionPrompt.build(forecast, audience, history, question))
 
     private suspend fun generate(prompt: String): String {
         check(apiKey.isNotBlank()) { "Falta GEMINI_API_KEY en local.properties." }
