@@ -9,8 +9,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.ui.common.asHeading
@@ -37,7 +39,7 @@ internal fun BeachScreen(
         ) {
             item {
                 Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text("Planifica tu visita a la playa", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
+                    Text(stringResource(R.string.beach_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
                     Text(UserAudience.BEACH_VISITOR.description)
                 }
             }

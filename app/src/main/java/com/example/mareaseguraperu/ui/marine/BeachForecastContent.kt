@@ -15,10 +15,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.BeachAdvice
 import com.example.mareaseguraperu.domain.model.CompassDirection
@@ -37,31 +39,31 @@ fun BeachForecastContent(forecast: MarineForecast, settings: AppSettings = AppSe
     val conditions = forecast.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            "Playas de ${forecast.zone.name}, ${forecast.zone.region}",
+            stringResource(R.string.beach_zone_title, forecast.zone.name, forecast.zone.region),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
         )
         MarineConditionSummaryCard(MarineConditionEvaluator.evaluate(conditions))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             DataCard(
-                label = "Oleaje",
+                label = stringResource(R.string.home_wave),
                 value = UnitFormatter.waveText(conditions.waveHeightMeters, settings.waveUnit),
                 modifier = Modifier.weight(1f),
             )
             DataCard(
-                label = "Viento ${CompassDirection.fromDegrees(conditions.windDirectionDegrees)}",
+                label = stringResource(R.string.beach_wind, CompassDirection.fromDegrees(conditions.windDirectionDegrees)),
                 value = UnitFormatter.windText(conditions.windSpeedKmh, settings.windUnit),
                 modifier = Modifier.weight(1f),
             )
         }
         BeachAdviceCard(BeachAdvice.forConditions(conditions))
-        Text("Próximas horas", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
+        Text(stringResource(R.string.beach_next_hours), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(forecast.hourly.take(8)) { point ->
                 BeachHourCard(point, settings)
             }
         }
-        Text("Actualizado: ${ForecastTime.readable(conditions.observedAt)}", style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.forecast_updated, ForecastTime.readable(conditions.observedAt)), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -75,7 +77,7 @@ private fun BeachAdviceCard(advice: List<String>) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Antes de entrar al mar", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
+            Text(stringResource(R.string.beach_advice_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
             advice.forEach { message ->
                 Text("• $message", style = MaterialTheme.typography.bodyMedium)
             }
@@ -100,8 +102,8 @@ private fun BeachHourCard(point: MarineForecastPoint, settings: AppSettings) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(point.time.substringAfter("T").take(5), fontWeight = FontWeight.Bold)
-            Text("Ola $wave", style = MaterialTheme.typography.bodySmall)
-            Text("Viento $wind", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.beach_hour_wave, wave), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.beach_hour_wind, wind), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

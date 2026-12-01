@@ -62,4 +62,15 @@
     <string name="tides_official_title">Mareas oficiales</string>
     <string name="tides_official_body">Las horas y alturas de marea las publica la Dirección de Hidrografía y Navegación (DIHIDRONAV). Esta app no las calcula: consúltalas en su sitio oficial antes de zarpar.</string>
     <string name="tides_official_action">Ver mareas en DIHIDRONAV</string>
+
+    <!-- Playa -->
+    <string name="beach_title">Planifica tu visita a la playa</string>
+
+    <!-- Playa: resumen -->
+    <string name="beach_zone_title">Playas de %1$s, %2$s</string>
+    <string name="beach_wind">Viento %1$s</string>
+    <string name="beach_next_hours">Próximas horas</string>
+    <string name="beach_advice_title">Antes de entrar al mar</string>
+    <string name="beach_hour_wave">Ola %1$s</string>
+    <string name="beach_hour_wind">Viento %1$s</string>
 </resources>
