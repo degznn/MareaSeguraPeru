@@ -1,0 +1,118 @@
+package com.example.mareaseguraperu.ui.marine
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.domain.model.CoastalZone
+import com.example.mareaseguraperu.domain.model.CompassDirection
+import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
+import com.example.mareaseguraperu.domain.model.MarineForecast
+import java.util.Locale
+
+/**
+ * Pestaña Inicio: elección del puerto, favorito y resumen de las condiciones actuales.
+ */
+@Composable
+internal fun HomeScreen(
+    state: MarineUiState,
+    onZoneSelected: (CoastalZone) -> Unit,
+    onToggleFavorite: () -> Unit,
+    onRetry: () -> Unit,
+    onOpenFishing: () -> Unit,
+    onOpenBeach: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            Column(modifier = Modifier.padding(top = 8.dp)) {
+                Text("Condiciones del mar", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Elige un puerto para ver oleaje, viento y mareas referenciales.")
+            }
+        }
+        item {
+            ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
+        }
+        item {
+            FavoriteToggle(state = state, onToggleFavorite = onToggleFavorite)
+        }
+        item {
+            ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
+                HomeSummary(forecast = forecast, onOpenFishing = onOpenFishing, onOpenBeach = onOpenBeach)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FavoriteToggle(state: MarineUiState, onToggleFavorite: () -> Unit) {
+    val isFavorite = state.selectedZone.id in state.favoriteZoneIds
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.End,
+    ) {
+        OutlinedButton(onClick = onToggleFavorite) {
+            Text(if (isFavorite) "Quitar de favoritos" else "Guardar como favorito")
+        }
+        if (state.cloudSync != CloudSyncStatus.IDLE) {
+            Text(
+                state.cloudSync.message,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (state.cloudSync == CloudSyncStatus.ERROR) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeSummary(forecast: MarineForecast, onOpenFishing: () -> Unit, onOpenBeach: () -> Unit) {
+    val conditions = forecast.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("${forecast.zone.name}, ${forecast.zone.region}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        MarineConditionSummaryCard(MarineConditionEvaluator.evaluate(conditions))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            DataCard(
+                label = "Oleaje",
+                value = "${conditions.waveHeightMeters.oneDecimal()} m",
+                modifier = Modifier.weight(1f),
+            )
+            DataCard(
+                label = "Período",
+                value = "${conditions.wavePeriodSeconds.oneDecimal()} s",
+                modifier = Modifier.weight(1f),
+            )
+        }
+        DataCard(
+            label = "Viento del ${CompassDirection.fromDegrees(conditions.windDirectionDegrees)}",
+            value = "${conditions.windSpeedKmh.oneDecimal()} km/h",
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(onClick = onOpenFishing, modifier = Modifier.weight(1f)) { Text("Ver Pesca") }
+            OutlinedButton(onClick = onOpenBeach, modifier = Modifier.weight(1f)) { Text("Ver Playa") }
+        }
+        Text("Actualizado: ${conditions.observedAt}", style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+private fun Double.oneDecimal(): String = String.format(Locale.US, "%.1f", this)
