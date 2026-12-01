@@ -71,6 +71,7 @@ internal fun HomeScreen(
             item {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
                     HomeSummary(
+                        state = state,
                         forecast = forecast,
                         settings = state.settings,
                         onOpenFishing = onOpenFishing,
@@ -120,6 +121,7 @@ private fun FavoriteToggle(state: MarineUiState, onToggleFavorite: () -> Unit) {
 
 @Composable
 private fun HomeSummary(
+    state: MarineUiState,
     forecast: MarineForecast,
     settings: AppSettings,
     onOpenFishing: () -> Unit,
@@ -128,6 +130,7 @@ private fun HomeSummary(
     val conditions = forecast.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("${forecast.zone.name}, ${forecast.zone.region}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        AlertBanner(state = state, forecast = forecast)
         MarineConditionSummaryCard(MarineConditionEvaluator.evaluate(conditions))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             DataCard(

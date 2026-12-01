@@ -62,7 +62,10 @@ internal fun FishingScreen(
             }
             item {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
-                    FishingForecastContent(forecast, state.settings)
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        AlertBanner(state = state, forecast = forecast)
+                        FishingForecastContent(forecast, state.settings)
+                    }
                 }
             }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
