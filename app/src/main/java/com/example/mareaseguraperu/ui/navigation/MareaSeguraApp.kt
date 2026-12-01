@@ -72,6 +72,7 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
                     onZoneSelected = viewModel::selectZone,
                     onToggleFavorite = viewModel::toggleSelectedFavorite,
                     onRetry = viewModel::retry,
+                    onRefresh = viewModel::refresh,
                     onOpenFishing = { navController.navigateTo(AppDestination.FISHING) },
                     onOpenBeach = { navController.navigateTo(AppDestination.BEACH) },
                     modifier = contentModifier,
@@ -83,6 +84,7 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
                     state = state,
                     onZoneSelected = viewModel::selectZone,
                     onRetry = viewModel::retry,
+                    onRefresh = viewModel::refresh,
                     onExplainWithAi = viewModel::explainConditions,
                     modifier = contentModifier,
                 )
@@ -93,6 +95,7 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
                     state = state,
                     onZoneSelected = viewModel::selectZone,
                     onRetry = viewModel::retry,
+                    onRefresh = viewModel::refresh,
                     onExplainWithAi = viewModel::explainConditions,
                     modifier = contentModifier,
                 )

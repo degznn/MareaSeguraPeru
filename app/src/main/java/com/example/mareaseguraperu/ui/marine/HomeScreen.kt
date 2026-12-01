@@ -31,31 +31,34 @@ internal fun HomeScreen(
     onZoneSelected: (CoastalZone) -> Unit,
     onToggleFavorite: () -> Unit,
     onRetry: () -> Unit,
+    onRefresh: () -> Unit,
     onOpenFishing: () -> Unit,
     onOpenBeach: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item {
-            Column(modifier = Modifier.padding(top = 8.dp)) {
-                Text("Condiciones del mar", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("Elige un puerto para ver oleaje, viento y mareas referenciales.")
+    RefreshableContent(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = modifier) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            item {
+                Column(modifier = Modifier.padding(top = 8.dp)) {
+                    Text("Condiciones del mar", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("Elige un puerto para ver oleaje, viento y mareas referenciales.")
+                }
             }
-        }
-        item {
-            ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
-        }
-        item {
-            FavoriteToggle(state = state, onToggleFavorite = onToggleFavorite)
-        }
-        item {
-            ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
-                HomeSummary(forecast = forecast, onOpenFishing = onOpenFishing, onOpenBeach = onOpenBeach)
+            item {
+                ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
+            }
+            item {
+                FavoriteToggle(state = state, onToggleFavorite = onToggleFavorite)
+            }
+            item {
+                ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
+                    HomeSummary(forecast = forecast, onOpenFishing = onOpenFishing, onOpenBeach = onOpenBeach)
+                }
             }
         }
     }
