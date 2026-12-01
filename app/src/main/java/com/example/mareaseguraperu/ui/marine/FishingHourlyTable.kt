@@ -37,11 +37,13 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CompassDirection
 import com.example.mareaseguraperu.domain.model.ForecastPointDescription
@@ -109,13 +111,13 @@ private fun TableCard(columns: List<MarineForecastPoint>, modifier: Modifier) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(modifier = Modifier.padding(horizontal = 12.dp)) {
-                Text("Viento y oleaje por días", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
-                Text("Cada 3 horas. Desliza la tabla para ver los próximos días.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.table_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
+                Text(stringResource(R.string.table_subtitle), style = MaterialTheme.typography.bodySmall)
             }
 
             if (columns.isEmpty()) {
                 Text(
-                    "No hay datos horarios disponibles para este puerto.",
+                    stringResource(R.string.table_no_data),
                     modifier = Modifier.padding(12.dp),
                 )
             } else {
@@ -147,9 +149,7 @@ private fun TableCard(columns: List<MarineForecastPoint>, modifier: Modifier) {
             }
 
             Text(
-                "Barra clara: ráfaga; barra intensa: viento promedio. Las flechas indican hacia dónde avanza el viento " +
-                    "o el oleaje y la letra de dónde viene. Datos referenciales de Open-Meteo: verifica los avisos " +
-                    "oficiales de la Capitanía antes de zarpar.",
+                stringResource(R.string.table_legend),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(horizontal = 12.dp),
             )
@@ -190,16 +190,16 @@ private fun LabelColumn() {
     val sizes = LocalTableSizes.current
     // Las etiquetas se leen dentro de la descripción de cada hora, así que no se repiten para TalkBack.
     Column(modifier = Modifier.width(sizes.labelColumnWidth).padding(start = 12.dp).clearAndSetSemantics { }) {
-        LabelCell("Día", sizes.dayRow)
-        LabelCell("Hora", sizes.hourRow)
+        LabelCell(stringResource(R.string.table_day), sizes.dayRow)
+        LabelCell(stringResource(R.string.table_hour), sizes.hourRow)
         HorizontalDivider()
-        LabelCell("Viento\n${units.windUnit.symbol}", sizes.windBarRow)
-        LabelCell("Ráfaga", sizes.valueRow)
-        LabelCell("Dir. viento", sizes.directionRow)
+        LabelCell(stringResource(R.string.table_wind, units.windUnit.symbol), sizes.windBarRow)
+        LabelCell(stringResource(R.string.table_gust), sizes.valueRow)
+        LabelCell(stringResource(R.string.table_wind_direction), sizes.directionRow)
         HorizontalDivider()
-        LabelCell("Ola\n${units.waveUnit.symbol}", sizes.waveBarRow)
-        LabelCell("Período s", sizes.valueRow)
-        LabelCell("Dir. ola", sizes.directionRow)
+        LabelCell(stringResource(R.string.table_wave, units.waveUnit.symbol), sizes.waveBarRow)
+        LabelCell(stringResource(R.string.table_period), sizes.valueRow)
+        LabelCell(stringResource(R.string.table_wave_direction), sizes.directionRow)
     }
 }
 
@@ -214,7 +214,7 @@ private fun LabelCell(text: String, height: Dp) {
 private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Double, isNow: Boolean) {
     val units = LocalTableUnits.current
     val sizes = LocalTableSizes.current
-    val description = (if (isNow) "Ahora. " else "") +
+    val description = (if (isNow) stringResource(R.string.table_now) + ". " else "") +
         ForecastPointDescription.describe(point, units.windUnit, units.waveUnit)
     // La columna más cercana a la hora actual se resalta para ubicarse rápido en la tabla.
     val highlight = if (isNow) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent
@@ -227,7 +227,7 @@ private fun HourColumn(point: MarineForecastPoint, maxWind: Double, maxWave: Dou
     ) {
         Cell(sizes.hourRow) {
             Text(
-                if (isNow) "Ahora" else "${ForecastTime.hour(point.time)}h",
+                if (isNow) stringResource(R.string.table_now) else stringResource(R.string.table_hour_short, ForecastTime.hour(point.time)),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
             )

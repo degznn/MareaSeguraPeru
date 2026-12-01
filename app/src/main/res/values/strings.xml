@@ -105,4 +105,20 @@
     <string name="alert_saved_cloud">Alerta guardada en la nube (Firebase).</string>
     <string name="alert_watching">Vigilando</string>
     <string name="alert_not_watching">Sin vigilar</string>
+
+    <!-- Tabla de Pesca -->
+    <string name="table_title">Viento y oleaje por días</string>
+    <string name="table_subtitle">Cada 3 horas. Desliza la tabla para ver los próximos días.</string>
+    <string name="table_no_data">No hay datos horarios disponibles para este puerto.</string>
+    <string name="table_legend">Barra clara: ráfaga; barra intensa: viento promedio. Las flechas indican hacia dónde avanza el viento o el oleaje y la letra de dónde viene. Datos referenciales de Open-Meteo: verifica los avisos oficiales de la Capitanía antes de zarpar.</string>
+    <string name="table_day">Día</string>
+    <string name="table_hour">Hora</string>
+    <string name="table_wind">Viento\n%1$s</string>
+    <string name="table_gust">Ráfaga</string>
+    <string name="table_wind_direction">Dir. viento</string>
+    <string name="table_wave">Ola\n%1$s</string>
+    <string name="table_period">Período s</string>
+    <string name="table_wave_direction">Dir. ola</string>
+    <string name="table_now">Ahora</string>
+    <string name="table_hour_short">%1$dh</string>
 </resources>
