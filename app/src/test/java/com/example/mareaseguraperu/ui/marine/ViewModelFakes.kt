@@ -5,12 +5,14 @@ import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.MarineConditions
 import com.example.mareaseguraperu.domain.model.MarineForecast
+import com.example.mareaseguraperu.domain.model.PortAlert
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
 import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
+import com.example.mareaseguraperu.domain.repository.PortAlertRepository
 import com.example.mareaseguraperu.domain.repository.SettingsRepository
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
@@ -114,5 +116,25 @@ class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRep
 
     override suspend fun setDefaultAudience(audience: UserAudience) {
         state.value = state.value.copy(defaultAudience = audience)
+    }
+}
+
+class FakeAlertRepository : PortAlertRepository {
+    val stored = mutableMapOf<String, PortAlert>()
+    var failing = false
+
+    override suspend fun fetchAll(): List<PortAlert> {
+        check(!failing) { "Nube no disponible" }
+        return stored.values.toList()
+    }
+
+    override suspend fun save(alert: PortAlert) {
+        check(!failing) { "Nube no disponible" }
+        stored[alert.zoneId] = alert
+    }
+
+    override suspend fun delete(zoneId: String) {
+        check(!failing) { "Nube no disponible" }
+        stored -= zoneId
     }
 }

@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mareaseguraperu.data.cloud.FirestoreFavoritesDataSource
+import com.example.mareaseguraperu.data.cloud.FirestorePortAlertRepository
 import com.example.mareaseguraperu.data.local.DataStoreSettingsRepository
 import com.example.mareaseguraperu.data.local.InstallationId
 import com.example.mareaseguraperu.data.local.MareaSeguraDatabaseProvider
@@ -17,12 +18,14 @@ import com.example.mareaseguraperu.data.repository.SyncedFavoriteZoneRepository
 import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZone
+import com.example.mareaseguraperu.domain.model.PortAlert
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
 import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
+import com.example.mareaseguraperu.domain.repository.PortAlertRepository
 import com.example.mareaseguraperu.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +46,7 @@ class MarineViewModel @JvmOverloads constructor(
     ),
     private val explanationRepository: MarineExplanationRepository = GeminiExplanationRepository(),
     private val settingsRepository: SettingsRepository = DataStoreSettingsRepository(application),
+    private val alertRepository: PortAlertRepository = FirestorePortAlertRepository(InstallationId.get(application)),
 ) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(MarineUiState())
     val uiState: StateFlow<MarineUiState> = _uiState.asStateFlow()
@@ -51,6 +55,44 @@ class MarineViewModel @JvmOverloads constructor(
         observeFavorites()
         syncFavorites()
         observeSettings()
+        loadAlerts()
+    }
+
+    /** Guarda el umbral personal del puerto actual; null en ambos valores lo desactiva. */
+    fun saveAlert(maxWaveMeters: Double?, maxWindKmh: Double?) {
+        val alert = PortAlert(_uiState.value.selectedZone.id, maxWaveMeters, maxWindKmh)
+        if (!alert.isActive) {
+            removeAlert()
+            return
+        }
+        _uiState.update { it.copy(alerts = it.alerts + (alert.zoneId to alert), alertError = null) }
+        runAlertOperation { alertRepository.save(alert) }
+    }
+
+    fun removeAlert() {
+        val zoneId = _uiState.value.selectedZone.id
+        _uiState.update { it.copy(alerts = it.alerts - zoneId, alertError = null) }
+        runAlertOperation { alertRepository.delete(zoneId) }
+    }
+
+    private fun loadAlerts() {
+        viewModelScope.launch {
+            runCatching { withTimeout(CLOUD_TIMEOUT_MS) { alertRepository.fetchAll() } }
+                .onSuccess { alerts -> _uiState.update { state -> state.copy(alerts = alerts.associateBy { it.zoneId }) } }
+                .onFailure { Log.e("MarineViewModel", "No se pudieron leer los umbrales de Firestore", it) }
+        }
+    }
+
+    private fun runAlertOperation(operation: suspend () -> Unit) {
+        viewModelScope.launch {
+            val result = runCatching { withTimeout(CLOUD_TIMEOUT_MS) { operation() } }
+            result.exceptionOrNull()?.let { error ->
+                Log.e("MarineViewModel", "No se pudo guardar el umbral en Firestore", error)
+                _uiState.update {
+                    it.copy(alertError = "No se pudo guardar en la nube. El umbral se usa en este equipo mientras la app esté abierta.")
+                }
+            }
+        }
     }
 
     fun setWindUnit(unit: WindUnit) {

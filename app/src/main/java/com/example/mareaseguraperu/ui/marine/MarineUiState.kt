@@ -4,6 +4,7 @@ import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.MarineForecast
+import com.example.mareaseguraperu.domain.model.PortAlert
 import com.example.mareaseguraperu.domain.model.UserAudience
 
 data class MarineUiState(
@@ -18,5 +19,7 @@ data class MarineUiState(
     val fishingWindows: AiExplanationState = AiExplanationState.Idle,
     val portChat: PortChatState = PortChatState(),
     val settings: AppSettings = AppSettings(),
+    val alerts: Map<String, PortAlert> = emptyMap(),
+    val alertError: String? = null,
     val cloudSync: CloudSyncStatus = CloudSyncStatus.IDLE,
 )

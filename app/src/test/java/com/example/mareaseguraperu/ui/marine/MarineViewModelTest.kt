@@ -6,6 +6,7 @@ import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZones
+import com.example.mareaseguraperu.domain.model.PortAlert
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
@@ -25,6 +26,7 @@ class MarineViewModelTest {
     private val explanationRepository = FakeExplanationRepository()
 
     private var settingsRepository = FakeSettingsRepository()
+    private val alertRepository = FakeAlertRepository()
 
     private fun createViewModel() = MarineViewModel(
         Application(),
@@ -32,6 +34,7 @@ class MarineViewModelTest {
         favoriteRepository,
         explanationRepository,
         settingsRepository,
+        alertRepository,
     )
 
     @Test
@@ -302,5 +305,46 @@ class MarineViewModelTest {
         assertEquals(WindUnit.KNOTS, settings.windUnit)
         assertEquals(WaveUnit.FEET, settings.waveUnit)
         assertEquals(listOf("mollendo"), marineRepository.requestedZones)
+    }
+
+    @Test
+    fun `al abrir carga los umbrales guardados en la nube`() {
+        alertRepository.stored["ilo"] = PortAlert("ilo", maxWaveMeters = 2.0)
+
+        val state = createViewModel().uiState.value
+
+        assertEquals(2.0, state.alerts["ilo"]?.maxWaveMeters!!, 0.001)
+    }
+
+    @Test
+    fun `guardar un umbral lo aplica al puerto actual y lo sube a la nube`() {
+        val viewModel = createViewModel()
+
+        viewModel.saveAlert(maxWaveMeters = 1.5, maxWindKmh = 20.0)
+
+        assertEquals(PortAlert("mollendo", 1.5, 20.0), viewModel.uiState.value.alerts["mollendo"])
+        assertEquals(PortAlert("mollendo", 1.5, 20.0), alertRepository.stored["mollendo"])
+    }
+
+    @Test
+    fun `quitar el umbral lo borra en el equipo y en la nube`() {
+        val viewModel = createViewModel()
+        viewModel.saveAlert(maxWaveMeters = 1.5, maxWindKmh = null)
+
+        viewModel.saveAlert(maxWaveMeters = null, maxWindKmh = null)
+
+        assertTrue(viewModel.uiState.value.alerts.isEmpty())
+        assertTrue(alertRepository.stored.isEmpty())
+    }
+
+    @Test
+    fun `si la nube falla el umbral se usa igual y se avisa`() {
+        val viewModel = createViewModel()
+        alertRepository.failing = true
+
+        viewModel.saveAlert(maxWaveMeters = 1.0, maxWindKmh = null)
+
+        assertEquals(1.0, viewModel.uiState.value.alerts["mollendo"]?.maxWaveMeters!!, 0.001)
+        assertTrue(viewModel.uiState.value.alertError != null)
     }
 }
