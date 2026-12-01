@@ -121,4 +121,7 @@
     <string name="table_wave_direction">Dir. ola</string>
     <string name="table_now">Ahora</string>
     <string name="table_hour_short">%1$dh</string>
+
+    <!-- Encabezado -->
+    <string name="header_port">Puerto: %1$s · datos referenciales</string>
 </resources>

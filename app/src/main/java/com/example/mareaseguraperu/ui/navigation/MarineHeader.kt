@@ -11,8 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.theme.CoastalTeal
 import com.example.mareaseguraperu.ui.theme.OceanDeep
@@ -30,14 +32,14 @@ fun MarineHeader(portName: String, modifier: Modifier = Modifier) {
             .padding(horizontal = 20.dp, vertical = 14.dp),
     ) {
         Text(
-            "MareaSegura Perú",
+            stringResource(R.string.app_name),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = Color.White,
             modifier = Modifier.asHeading(),
         )
         Text(
-            "Puerto: $portName · datos referenciales",
+            stringResource(R.string.header_port, portName),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White,
         )
