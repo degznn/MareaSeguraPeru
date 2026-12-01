@@ -4,6 +4,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -21,6 +23,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.mareaseguraperu.domain.model.AlertEvaluator
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.ui.marine.BeachScreen
 import com.example.mareaseguraperu.ui.marine.FavoritesScreen
@@ -38,6 +41,9 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsState()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = AppDestination.fromRoute(backStackEntry?.destination?.route)
+    val hasAlertHits = state.forecast?.let { forecast ->
+        state.alerts[forecast.zone.id]?.let { AlertEvaluator.check(it, forecast).isNotEmpty() }
+    } == true
 
     Scaffold(
         topBar = {
@@ -49,7 +55,14 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
                     NavigationBarItem(
                         selected = current == destination,
                         onClick = { navController.navigateTo(destination) },
-                        icon = { Icon(destination.icon, contentDescription = null) },
+                        icon = {
+                            if (destination == AppDestination.HOME && hasAlertHits) {
+                                // Punto de aviso cuando el pronóstico del puerto supera la alerta personal.
+                                BadgedBox(badge = { Badge() }) { Icon(destination.icon, contentDescription = "Alerta activa") }
+                            } else {
+                                Icon(destination.icon, contentDescription = null)
+                            }
+                        },
                         label = {
                             val label = if (destination == AppDestination.FAVORITES) {
                                 "${destination.label} (${state.favoriteZoneIds.size})"
