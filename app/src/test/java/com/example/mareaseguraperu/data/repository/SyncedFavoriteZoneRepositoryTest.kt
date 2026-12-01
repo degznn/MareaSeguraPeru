@@ -87,4 +87,26 @@ class SyncedFavoriteZoneRepositoryTest {
             return ids.toSet()
         }
     }
+
+    @Test
+    fun `si la nube falla al quitar el favorito igual se quita en el equipo`() = runBlocking {
+        repository.add(CoastalZones.ilo)
+        cloud.failing = true
+
+        try {
+            repository.remove("ilo")
+            fail("Se esperaba un error de la nube")
+        } catch (error: IllegalStateException) {
+            assertEquals(emptySet<String>(), local.ids.value)
+        }
+    }
+
+    @Test
+    fun `sincronizar ignora ids de la nube que no son puertos conocidos`() = runBlocking {
+        cloud.ids += "puerto-inexistente"
+
+        repository.syncWithCloud()
+
+        assertEquals(emptySet<String>(), local.ids.value)
+    }
 }
