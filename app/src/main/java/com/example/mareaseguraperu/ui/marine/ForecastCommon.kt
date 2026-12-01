@@ -6,15 +6,20 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -117,7 +122,14 @@ internal fun MarineConditionSummaryCard(assessment: MarineConditionAssessment) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(assessment.level.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Ícono informativo para niveles bajos o moderados y de advertencia para el nivel exigente.
+                Icon(
+                    imageVector = if (assessment.level == MarineConditionLevel.HIGH) Icons.Default.Warning else Icons.Default.Info,
+                    contentDescription = null,
+                )
+                Text(assessment.level.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
             Text(assessment.level.summary, style = MaterialTheme.typography.bodyMedium)
             if (assessment.reasons.isNotEmpty()) {
                 Text(
