@@ -5,7 +5,7 @@ package com.example.mareaseguraperu.ui.marine
  */
 enum class CloudSyncStatus(val message: String) {
     IDLE(""),
-    SYNCING("Sincronizando favoritos con la nube..."),
-    SYNCED("Favoritos guardados en la nube (Firebase)."),
-    ERROR("No se pudo sincronizar con la nube. Tus favoritos siguen guardados en este equipo."),
+    SYNCING("Sincronizando…"),
+    SYNCED("Guardados en la nube"),
+    ERROR("Sin sincronizar · siguen guardados en este teléfono"),
 }
