@@ -103,3 +103,5 @@ Más: [Pesca (inicio de la pestaña)](docs/capturas/pesca.jpg) · [Favoritos](do
 ## Créditos
 
 Proyecto del curso de Programación en Móviles. Datos: Open-Meteo. IA: Google Gemini. Nube: Firebase.
+
+Fotografías de [Unsplash](https://unsplash.com) (licencia de Unsplash): Ivan Bandura (océano desde arriba), Alex Voulgaris (bote pesquero), Aarom Ore (playa desde el aire), Mauricio Artieda (torre de salvavidas) y Silas Baisch (ola al atardecer).

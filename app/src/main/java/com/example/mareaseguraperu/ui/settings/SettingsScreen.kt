@@ -85,6 +85,10 @@ fun SettingsScreen(
         AboutInfo.sources.forEach { source ->
             Text("• $source", style = MaterialTheme.typography.bodySmall)
         }
+        Text(stringResource(R.string.settings_photo_credits), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        AboutInfo.photoCredits.forEach { credit ->
+            Text("• $credit", style = MaterialTheme.typography.bodySmall)
+        }
         Text(stringResource(R.string.settings_about_disclaimer), style = MaterialTheme.typography.bodySmall)
     }
 }

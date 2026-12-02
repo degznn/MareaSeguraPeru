@@ -12,5 +12,14 @@ object AboutInfo {
         "DIHIDRONAV: tabla oficial de mareas (enlace)",
     )
 
+    /** Fotos de Unsplash usadas en la interfaz, con su autor. */
+    val photoCredits = listOf(
+        "Océano visto desde arriba: Ivan Bandura (Unsplash)",
+        "Bote pesquero con gaviotas: Alex Voulgaris (Unsplash)",
+        "Playa desde el aire: Aarom Ore (Unsplash)",
+        "Torre de salvavidas al atardecer: Mauricio Artieda (Unsplash)",
+        "Ola al atardecer: Silas Baisch (Unsplash)",
+    )
+
     fun versionLabel(versionName: String, versionCode: Int): String = "Versión $versionName (compilación $versionCode)"
 }

@@ -15,4 +15,13 @@ class AboutInfoTest {
         assertTrue(AboutInfo.sources.any { it.startsWith("Open-Meteo Marine") })
         assertTrue(AboutInfo.sources.any { it.startsWith("DIHIDRONAV") })
     }
+
+    @Test
+    fun `acredita a cada fotografo de Unsplash`() {
+        val authors = listOf("Ivan Bandura", "Alex Voulgaris", "Aarom Ore", "Mauricio Artieda", "Silas Baisch")
+
+        authors.forEach { author ->
+            assertTrue(author, AboutInfo.photoCredits.any { it.contains(author) && it.contains("Unsplash") })
+        }
+    }
 }

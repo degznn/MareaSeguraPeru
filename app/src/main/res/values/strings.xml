@@ -18,6 +18,7 @@
     <string name="settings_default_audience">Perfil al abrir la app</string>
     <string name="settings_theme">Tema de la app</string>
     <string name="settings_about_title">Acerca de</string>
+    <string name="settings_photo_credits">Fotografías</string>
     <string name="settings_about_disclaimer">Proyecto académico. Toda la información es referencial y no reemplaza los avisos oficiales de la Capitanía de Puerto (DICAPI) ni las tablas de DIHIDRONAV.</string>
     <string name="settings_sources_title">Fuentes de datos</string>
     <string name="settings_sources_body">Oleaje, viento y nivel del mar: Open-Meteo. Explicaciones: Gemini. Favoritos y alertas: Firebase Firestore. La información es referencial; revisa siempre los avisos oficiales de DICAPI y DIHIDRONAV.</string>
