@@ -58,4 +58,13 @@ class CoastMapTest {
         assertEquals(CoastalZones.mollendo, CoastMap.zoneAt(mollendo, width, height, maxDistance = gap))
         assertEquals(CoastalZones.matarani, CoastMap.zoneAt(matarani, width, height, maxDistance = gap))
     }
+
+    @Test
+    fun `todos los marcadores separados siguen dentro del mapa`() {
+        // Proporción real del mapa en el teléfono y radio de toque de 32 dp a 2.6x.
+        val mapHeight = width / CoastMap.aspectRatio
+        CoastMap.markerPositions(width, mapHeight, minGap = 84f).forEach { (zone, point) ->
+            assertTrue(zone.name, point.x in 0f..width && point.y in 0f..mapHeight)
+        }
+    }
 }

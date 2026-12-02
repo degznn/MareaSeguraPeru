@@ -19,7 +19,8 @@ data class MapPoint(val x: Float, val y: Float)
  */
 object CoastMap {
     const val NORTH = -3.2
-    const val SOUTH = -18.6
+    // Margen al sur para que los marcadores separados del extremo sur (Mollendo, Ilo) no salgan del mapa.
+    const val SOUTH = -19.8
     const val WEST = -81.8
     const val EAST = -69.8
 
