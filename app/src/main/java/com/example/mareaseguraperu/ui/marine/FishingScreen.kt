@@ -48,6 +48,7 @@ internal fun FishingScreen(
             item {
                 PhotoHeader(
                     photo = R.drawable.photo_fishing_boat,
+                    photoAlignment = Alignment.BottomCenter,
                     title = stringResource(R.string.fishing_title),
                     subtitle = UserAudience.FISHER.description,
                     eyebrow = state.selectedZone.name,

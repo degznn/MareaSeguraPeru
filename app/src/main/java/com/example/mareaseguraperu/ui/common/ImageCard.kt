@@ -34,6 +34,7 @@ fun ImageCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     height: Dp = 160.dp,
+    photoAlignment: Alignment = Alignment.Center,
 ) {
     Card(
         onClick = onClick,
@@ -45,12 +46,13 @@ fun ImageCard(
                 painter = painterResource(photo),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                alignment = photoAlignment,
                 modifier = Modifier.fillMaxSize(),
             )
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Brush.verticalGradient(0.3f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.8f))),
+                    .background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.15f), 1f to Color.Black.copy(alpha = 0.85f))),
             )
             Column(
                 modifier = Modifier

@@ -206,6 +206,7 @@ private fun HomeSummary(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ImageCard(
                 photo = R.drawable.photo_fishing_boat,
+                photoAlignment = Alignment.BottomCenter,
                 title = stringResource(R.string.home_open_fishing),
                 subtitle = stringResource(R.string.home_open_fishing_hint),
                 onClick = onOpenFishing,

@@ -38,6 +38,7 @@ fun PhotoHeader(
     modifier: Modifier = Modifier,
     eyebrow: String? = null,
     height: Dp = 240.dp,
+    photoAlignment: Alignment = Alignment.Center,
 ) {
     Box(
         modifier = modifier
@@ -49,6 +50,7 @@ fun PhotoHeader(
             painter = painterResource(photo),
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            alignment = photoAlignment,
             modifier = Modifier.fillMaxSize(),
         )
         Box(
@@ -56,9 +58,10 @@ fun PhotoHeader(
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.45f),
-                        0.45f to Color.Black.copy(alpha = 0.2f),
-                        1f to Color.Black.copy(alpha = 0.75f),
+                        // Capa más oscura en la zona del texto: también fotos con cielo claro cumplen contraste AA.
+                        0f to Color.Black.copy(alpha = 0.5f),
+                        0.4f to Color.Black.copy(alpha = 0.4f),
+                        1f to Color.Black.copy(alpha = 0.8f),
                     ),
                 ),
         )
