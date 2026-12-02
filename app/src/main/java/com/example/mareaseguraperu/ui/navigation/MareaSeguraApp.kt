@@ -3,6 +3,7 @@ package com.example.mareaseguraperu.ui.navigation
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -31,16 +32,26 @@ import com.example.mareaseguraperu.ui.marine.BeachScreen
 import com.example.mareaseguraperu.ui.marine.FavoritesScreen
 import com.example.mareaseguraperu.ui.marine.FishingScreen
 import com.example.mareaseguraperu.ui.marine.HomeScreen
+import com.example.mareaseguraperu.ui.marine.MarineUiState
 import com.example.mareaseguraperu.ui.marine.MarineViewModel
 import com.example.mareaseguraperu.ui.settings.SettingsScreen
+import com.example.mareaseguraperu.ui.theme.MareaSeguraPeruTheme
 
 /**
  * Estructura principal: barra superior, navegación inferior y un único MarineViewModel compartido por las pestañas.
  */
 @Composable
 fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
-    val navController = rememberNavController()
     val state by viewModel.uiState.collectAsState()
+    // El tema sigue el ajuste del usuario: según el sistema, claro u oscuro.
+    MareaSeguraPeruTheme(darkTheme = state.settings.themeMode.useDarkTheme(isSystemInDarkTheme())) {
+        AppScaffold(viewModel = viewModel, state = state)
+    }
+}
+
+@Composable
+private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
+    val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = AppDestination.fromRoute(backStackEntry?.destination?.route)
     val hasAlertHits = state.forecast?.let { forecast ->
