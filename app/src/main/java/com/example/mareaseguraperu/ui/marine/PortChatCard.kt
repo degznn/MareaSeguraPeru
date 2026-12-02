@@ -31,10 +31,13 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
+import com.example.mareaseguraperu.ui.common.ReferenceNote
+import com.example.mareaseguraperu.ui.common.SeeMoreButton
 import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.common.asLiveStatus
 
@@ -100,10 +103,12 @@ fun PortChatCard(state: PortChatState, onAsk: (String) -> Unit, modifier: Modifi
             )
             Button(onClick = send, enabled = question.isNotBlank() && !state.isWaiting) { Text(stringResource(R.string.chat_send)) }
 
-            Text(
-                stringResource(R.string.chat_disclaimer),
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ReferenceNote(text = stringResource(R.string.ai_note_short), modifier = Modifier.weight(1f))
+                SeeMoreButton(sheetTitle = stringResource(R.string.chat_title)) {
+                    Text(stringResource(R.string.chat_disclaimer), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
         }
     }
 }
@@ -121,10 +126,23 @@ private fun ChatBubble(message: ChatMessage) {
             modifier = Modifier.widthIn(max = 300.dp),
         ) {
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Text(message.text, style = MaterialTheme.typography.bodyMedium)
-                // Las respuestas del asistente se pueden copiar para pegarlas en un mensaje.
-                if (!isUser) {
-                    CopyTextButton(text = message.text, label = stringResource(R.string.chat_title))
+                if (isUser) {
+                    Text(message.text, style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    // Respuesta corta a la vista; completa y copiable en "Ver más".
+                    Text(
+                        message.text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = PREVIEW_LINES,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Row {
+                        SeeMoreButton(sheetTitle = stringResource(R.string.chat_answer_title)) {
+                            Text(message.text, style = MaterialTheme.typography.bodyLarge)
+                            CopyTextButton(text = message.text, label = stringResource(R.string.chat_title))
+                        }
+                        CopyTextButton(text = message.text, label = stringResource(R.string.chat_title))
+                    }
                 }
             }
         }

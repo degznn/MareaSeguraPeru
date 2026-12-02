@@ -96,7 +96,8 @@
 
     <!-- Pregúntale al puerto -->
     <string name="chat_title">Pregúntale al puerto</string>
-    <string name="chat_intro">Haz una pregunta sobre el viento, el oleaje o las mareas de este puerto.</string>
+    <string name="chat_intro">Pregunta por viento, oleaje o mareas.</string>
+    <string name="chat_answer_title">Respuesta del puerto</string>
     <string name="chat_waiting">Gemini está revisando el pronóstico…</string>
     <string name="chat_input_label">Tu pregunta</string>
     <string name="chat_send">Preguntar</string>
