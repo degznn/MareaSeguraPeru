@@ -144,4 +144,17 @@
     <string name="zone_search_clear">Borrar búsqueda</string>
     <string name="zone_search_empty">No hay puertos que coincidan con “%1$s”.</string>
     <string name="zone_chip_description">Puerto de %1$s, %2$s</string>
+    <string name="account_title">Tu cuenta</string>
+    <string name="account_subtitle">Guarda tus puertos, alertas y preferencias para usarlos en cualquier teléfono.</string>
+    <string name="account_mode_sign_in">Iniciar sesión</string>
+    <string name="account_mode_sign_up">Crear cuenta</string>
+    <string name="account_name">Nombre</string>
+    <string name="account_email">Correo electrónico</string>
+    <string name="account_password">Contraseña</string>
+    <string name="account_password_confirmation">Repite la contraseña</string>
+    <string name="account_submit_sign_in">Ingresar</string>
+    <string name="account_submit_sign_up">Crear mi cuenta</string>
+    <string name="account_forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="account_continue_without">Continuar sin cuenta</string>
+    <string name="account_without_note">Sin cuenta puedes usar toda la app; tus favoritos y alertas se guardan solo para este teléfono. Puedes crear una cuenta después desde Ajustes.</string>
 </resources>

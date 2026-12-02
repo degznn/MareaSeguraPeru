@@ -9,6 +9,8 @@ data class AppSettings(
     val defaultZoneId: String = CoastalZones.mollendo.id,
     val defaultAudience: UserAudience = UserAudience.FISHER,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** La pantalla de cuenta se ofrece una sola vez al abrir la app por primera vez. */
+    val accountPromptSeen: Boolean = false,
 ) {
     /** Puerto por defecto del catálogo; si el id guardado ya no existe, vuelve a Mollendo. */
     val defaultZone: CoastalZone

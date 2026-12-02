@@ -127,6 +127,10 @@ class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRep
     override suspend fun setThemeMode(mode: ThemeMode) {
         state.value = state.value.copy(themeMode = mode)
     }
+
+    override suspend fun markAccountPromptSeen() {
+        state.value = state.value.copy(accountPromptSeen = true)
+    }
 }
 
 class FakeAlertRepository : PortAlertRepository {

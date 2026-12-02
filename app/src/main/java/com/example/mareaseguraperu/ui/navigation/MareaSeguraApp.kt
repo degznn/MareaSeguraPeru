@@ -35,6 +35,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AlertEvaluator
 import com.example.mareaseguraperu.domain.model.UserAudience
+import com.example.mareaseguraperu.ui.account.AccountScreen
 import com.example.mareaseguraperu.ui.marine.BeachScreen
 import com.example.mareaseguraperu.ui.marine.FavoritesScreen
 import com.example.mareaseguraperu.ui.marine.FishingScreen
@@ -70,15 +71,23 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val current = AppDestination.fromRoute(backStackEntry?.destination?.route)
+    val onAccountScreen = backStackEntry?.destination?.route == ACCOUNT_ROUTE
     val hasAlertHits = state.forecast?.let { forecast ->
         state.alerts[forecast.zone.id]?.let { AlertEvaluator.check(it, forecast).isNotEmpty() }
     } == true
+
+    // La primera vez que se abre la app se ofrece crear una cuenta; siempre se puede seguir sin ella.
+    LaunchedEffect(state.settingsLoaded) {
+        if (state.settingsLoaded && !state.settings.accountPromptSeen && state.account == null) {
+            navController.navigate(ACCOUNT_ROUTE)
+        }
+    }
 
     Scaffold(
         // Sin barra superior: cada pestaña tiene su encabezado con foto que llega hasta la barra de estado.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            NavigationBar {
+            if (!onAccountScreen) NavigationBar {
                 AppDestination.entries.forEach { destination ->
                     NavigationBarItem(
                         selected = current == destination,
@@ -166,6 +175,14 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
                     modifier = contentModifier,
                 )
             }
+            composable(ACCOUNT_ROUTE) {
+                LaunchedEffect(Unit) { viewModel.markAccountPromptSeen() }
+                AccountScreen(
+                    onDone = { navController.popBackStack() },
+                    onContinueWithoutAccount = { navController.popBackStack() },
+                    modifier = contentModifier,
+                )
+            }
             composable(AppDestination.SETTINGS.route) {
                 SettingsScreen(
                     settings = state.settings,
@@ -190,3 +207,6 @@ private fun NavHostController.navigateTo(destination: AppDestination) {
 }
 
 private const val TAB_FADE_MS = 220
+
+/** Pantalla de cuenta: fuera de la barra inferior para no competir con las pestañas. */
+private const val ACCOUNT_ROUTE = "cuenta"

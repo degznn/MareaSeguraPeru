@@ -3,6 +3,7 @@ package com.example.mareaseguraperu.data.local
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -31,6 +32,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
             defaultZoneId = preferences[DEFAULT_ZONE] ?: defaults.defaultZoneId,
             defaultAudience = enumOrDefault(preferences[DEFAULT_AUDIENCE], defaults.defaultAudience),
             themeMode = enumOrDefault(preferences[THEME_MODE], defaults.themeMode),
+            accountPromptSeen = preferences[ACCOUNT_PROMPT_SEEN] ?: defaults.accountPromptSeen,
         )
     }
 
@@ -54,6 +56,10 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         dataStore.edit { it[THEME_MODE] = mode.name }
     }
 
+    override suspend fun markAccountPromptSeen() {
+        dataStore.edit { it[ACCOUNT_PROMPT_SEEN] = true }
+    }
+
     private inline fun <reified T : Enum<T>> enumOrDefault(name: String?, default: T): T =
         enumValues<T>().firstOrNull { it.name == name } ?: default
 
@@ -63,5 +69,6 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val DEFAULT_ZONE = stringPreferencesKey("default_zone")
         val DEFAULT_AUDIENCE = stringPreferencesKey("default_audience")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val ACCOUNT_PROMPT_SEEN = booleanPreferencesKey("account_prompt_seen")
     }
 }

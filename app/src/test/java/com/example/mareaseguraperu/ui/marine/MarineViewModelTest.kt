@@ -476,4 +476,15 @@ class MarineViewModelTest {
 
         assertTrue(profileRepository.profiles.isEmpty())
     }
+
+    @Test
+    fun `la invitacion a crear cuenta se marca como vista`() {
+        val viewModel = createViewModel()
+        assertTrue(viewModel.uiState.value.settingsLoaded)
+        assertFalse(viewModel.uiState.value.settings.accountPromptSeen)
+
+        viewModel.markAccountPromptSeen()
+
+        assertTrue(viewModel.uiState.value.settings.accountPromptSeen)
+    }
 }

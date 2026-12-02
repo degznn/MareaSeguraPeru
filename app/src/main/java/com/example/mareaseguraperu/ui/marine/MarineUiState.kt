@@ -20,6 +20,8 @@ data class MarineUiState(
     val fishingWindows: AiExplanationState = AiExplanationState.Idle,
     val portChat: PortChatState = PortChatState(),
     val settings: AppSettings = AppSettings(),
+    /** false hasta leer los ajustes guardados; evita decidir con los valores por defecto. */
+    val settingsLoaded: Boolean = false,
     val alerts: Map<String, PortAlert> = emptyMap(),
     val alertError: String? = null,
     val cloudSync: CloudSyncStatus = CloudSyncStatus.IDLE,

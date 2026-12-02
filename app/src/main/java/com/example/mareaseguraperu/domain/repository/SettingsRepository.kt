@@ -19,4 +19,6 @@ interface SettingsRepository {
     suspend fun setDefaultAudience(audience: UserAudience)
 
     suspend fun setThemeMode(mode: ThemeMode)
+
+    suspend fun markAccountPromptSeen()
 }

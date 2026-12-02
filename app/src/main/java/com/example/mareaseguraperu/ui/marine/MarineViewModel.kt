@@ -187,12 +187,16 @@ class MarineViewModel @JvmOverloads constructor(
         viewModelScope.launch { settingsRepository.setThemeMode(mode) }
     }
 
+    fun markAccountPromptSeen() {
+        viewModelScope.launch { settingsRepository.markAccountPromptSeen() }
+    }
+
     /** Aplica el puerto y perfil por defecto al abrir la app y mantiene las unidades al día. */
     private fun observeSettings() {
         viewModelScope.launch {
             var firstValue = true
             settingsRepository.settings.collect { settings ->
-                _uiState.update { it.copy(settings = settings) }
+                _uiState.update { it.copy(settings = settings, settingsLoaded = true) }
                 if (firstValue) {
                     firstValue = false
                     _uiState.update { it.copy(selectedZone = settings.defaultZone, audience = settings.defaultAudience) }
