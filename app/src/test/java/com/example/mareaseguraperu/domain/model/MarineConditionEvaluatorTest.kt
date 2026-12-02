@@ -69,12 +69,21 @@ class MarineConditionEvaluatorTest {
 
     @Test
     fun `ningun texto afirma que el mar sea seguro o apto`() {
-        val texts = MarineConditionLevel.entries.flatMap { listOf(it.title, it.summary) } +
+        val texts = MarineConditionLevel.entries.flatMap { listOf(it.title, it.summary, it.shortSummary) } +
             MarineConditionEvaluator.evaluate(conditions(waveHeightMeters = 0.2, windSpeedKmh = 3.0)).disclaimer
 
         texts.forEach { text ->
             assertFalse(text, text.contains("seguro", ignoreCase = true))
             assertFalse(text, text.contains("apto", ignoreCase = true))
         }
+    }
+
+    @Test
+    fun `el titular usa los motivos o la frase corta del nivel`() {
+        val moderate = MarineConditionEvaluator.evaluate(conditions(waveHeightMeters = 1.5, windSpeedKmh = 18.0))
+        val low = MarineConditionEvaluator.evaluate(conditions(waveHeightMeters = 0.4, windSpeedKmh = 8.0))
+
+        assertEquals("Oleaje moderado de 1.5 m · Viento moderado de 18.0 km/h", moderate.headline)
+        assertEquals(MarineConditionLevel.LOW.shortSummary, low.headline)
     }
 }

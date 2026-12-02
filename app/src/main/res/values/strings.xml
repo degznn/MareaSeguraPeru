@@ -167,4 +167,10 @@
     <string name="account_sign_out_title">¿Cerrar sesión?</string>
     <string name="account_sign_out_body">Tus datos quedan guardados en tu cuenta. En este teléfono seguirás usando la app sin cuenta.</string>
     <string name="account_sign_out_cancel">Cancelar</string>
+    <string name="see_more">Ver más</string>
+    <string name="see_more_about">Ver más sobre %1$s</string>
+    <string name="see_more_close">Cerrar</string>
+    <string name="reference_note_short">Referencial · revisa los avisos de DICAPI y DIHIDRONAV</string>
+    <string name="summary_how_title">Cómo se calcula</string>
+    <string name="summary_how_body">Precaución desde %1$s m de ola o %2$s km/h de viento; exigente desde %3$s m o %4$s km/h. Es una guía visual, no un aviso oficial.</string>
 </resources>

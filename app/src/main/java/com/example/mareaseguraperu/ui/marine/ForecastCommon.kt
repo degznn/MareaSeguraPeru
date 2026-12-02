@@ -31,9 +31,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.MarineConditionAssessment
+import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineConditionLevel
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.OfflineNotice
+import com.example.mareaseguraperu.ui.common.ReferenceNote
+import com.example.mareaseguraperu.ui.common.SeeMoreButton
 import com.example.mareaseguraperu.ui.common.asLiveStatus
 
 /**
@@ -108,6 +111,10 @@ internal fun ErrorContent(message: String, onRetry: () -> Unit) {
     }
 }
 
+/**
+ * Resumen del nivel: ícono, título y una línea con el motivo. La explicación completa y el aviso
+ * oficial están en "Ver más"; en la tarjeta queda el aviso referencial corto.
+ */
 @Composable
 internal fun MarineConditionSummaryCard(assessment: MarineConditionAssessment) {
     val containerColor = when (assessment.level) {
@@ -121,8 +128,8 @@ internal fun MarineConditionSummaryCard(assessment: MarineConditionAssessment) {
         colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 8.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Ícono informativo para niveles bajos o moderados y de advertencia para el nivel exigente.
@@ -132,15 +139,30 @@ internal fun MarineConditionSummaryCard(assessment: MarineConditionAssessment) {
                 )
                 Text(assessment.level.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
-            Text(assessment.level.summary, style = MaterialTheme.typography.bodyMedium)
-            if (assessment.reasons.isNotEmpty()) {
-                Text(
-                    assessment.reasons.joinToString(separator = " · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Medium,
-                )
+            Text(assessment.headline, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ReferenceNote(modifier = Modifier.weight(1f))
+                SeeMoreButton(sheetTitle = assessment.level.title) {
+                    Text(assessment.level.summary, style = MaterialTheme.typography.bodyLarge)
+                    assessment.reasons.forEach { reason -> Text("• $reason", style = MaterialTheme.typography.bodyMedium) }
+                    Text(
+                        stringResource(R.string.summary_how_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        stringResource(
+                            R.string.summary_how_body,
+                            MarineConditionEvaluator.MODERATE_WAVE_HEIGHT.toString(),
+                            MarineConditionEvaluator.MODERATE_WIND_SPEED.toInt().toString(),
+                            MarineConditionEvaluator.HIGH_WAVE_HEIGHT.toString(),
+                            MarineConditionEvaluator.HIGH_WIND_SPEED.toInt().toString(),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(assessment.disclaimer, style = MaterialTheme.typography.bodyMedium)
+                }
             }
-            Text(assessment.disclaimer, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
