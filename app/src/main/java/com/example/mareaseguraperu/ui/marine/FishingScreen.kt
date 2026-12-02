@@ -21,7 +21,6 @@ import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineForecast
-import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.ui.common.PhotoHeader
 import com.example.mareaseguraperu.ui.common.paddedItem
 
@@ -50,7 +49,7 @@ internal fun FishingScreen(
                     photo = R.drawable.photo_fishing_boat,
                     photoAlignment = Alignment.BottomCenter,
                     title = stringResource(R.string.fishing_title),
-                    subtitle = UserAudience.FISHER.description,
+                    subtitle = stringResource(R.string.fishing_subtitle),
                     eyebrow = state.selectedZone.name,
                 )
             }

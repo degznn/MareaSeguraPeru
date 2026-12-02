@@ -51,6 +51,8 @@ import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecastPoint
 import com.example.mareaseguraperu.domain.model.UnitFormatter
+import com.example.mareaseguraperu.ui.common.ReferenceNote
+import com.example.mareaseguraperu.ui.common.SeeMoreButton
 import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.theme.SeaIntensityHigh
 import com.example.mareaseguraperu.ui.theme.SeaIntensityLow
@@ -148,11 +150,12 @@ private fun TableCard(columns: List<MarineForecastPoint>, modifier: Modifier) {
                 }
             }
 
-            Text(
-                stringResource(R.string.table_legend),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 12.dp),
-            )
+            Row(modifier = Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                ReferenceNote(modifier = Modifier.weight(1f))
+                SeeMoreButton(sheetTitle = stringResource(R.string.table_help), label = stringResource(R.string.table_help)) {
+                    Text(stringResource(R.string.table_legend), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
         }
     }
 }

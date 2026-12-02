@@ -10,6 +10,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -22,6 +23,8 @@ import com.example.mareaseguraperu.domain.model.MarineForecastPoint
 import com.example.mareaseguraperu.domain.model.TideEvent
 import com.example.mareaseguraperu.domain.model.TideExtremes
 import com.example.mareaseguraperu.domain.model.TideType
+import com.example.mareaseguraperu.ui.common.ReferenceNote
+import com.example.mareaseguraperu.ui.common.SeeMoreButton
 import com.example.mareaseguraperu.ui.common.asHeading
 import java.util.Locale
 
@@ -56,10 +59,13 @@ fun FishingTidesCard(points: List<MarineForecastPoint>, modifier: Modifier = Mod
                 }
             }
 
-            Text(
-                stringResource(R.string.tides_estimated_note),
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ReferenceNote(text = stringResource(R.string.tides_estimated_short), modifier = Modifier.weight(1f))
+                SeeMoreButton(sheetTitle = stringResource(R.string.tides_estimated_title)) {
+                    Text(stringResource(R.string.tides_estimated_note), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.tides_official_body), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         }
     }
 }

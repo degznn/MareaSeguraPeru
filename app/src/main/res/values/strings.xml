@@ -55,6 +55,7 @@
 
     <!-- Pesca -->
     <string name="fishing_title">Planifica tu faena</string>
+    <string name="fishing_subtitle">Viento, oleaje y mareas para tu salida.</string>
     <string name="fishing_windows_title">Mejores ventanas para salir</string>
     <string name="fishing_windows_description">Franjas con menos viento y oleaje en los próximos días.</string>
     <string name="fishing_windows_action">Buscar ventanas</string>
@@ -67,6 +68,8 @@
 
     <!-- Mareas oficiales -->
     <string name="tides_official_title">Mareas oficiales</string>
+    <string name="tides_official_short">Tabla oficial de DIHIDRONAV, la fuente para zarpar.</string>
+    <string name="tides_estimated_short">Estimación del modelo, no oficial</string>
     <string name="tides_official_body">Las horas y alturas de marea las publica la Dirección de Hidrografía y Navegación (DIHIDRONAV). Esta app no las calcula: consúltalas en su sitio oficial antes de zarpar.</string>
     <string name="tides_official_action">Ver mareas en DIHIDRONAV</string>
 
@@ -120,7 +123,8 @@
 
     <!-- Tabla de Pesca -->
     <string name="table_title">Viento y oleaje por días</string>
-    <string name="table_subtitle">Cada 3 horas. Desliza la tabla para ver los próximos días.</string>
+    <string name="table_subtitle">Cada 3 horas · desliza para ver más días</string>
+    <string name="table_help">Cómo leer la tabla</string>
     <string name="table_no_data">No hay datos horarios disponibles para este puerto.</string>
     <string name="table_legend">Barra clara: ráfaga; barra intensa: viento promedio. Las flechas indican hacia dónde avanza el viento o el oleaje y la letra de dónde viene. Datos referenciales de Open-Meteo: verifica los avisos oficiales de la Capitanía antes de zarpar.</string>
     <string name="table_day">Día</string>
