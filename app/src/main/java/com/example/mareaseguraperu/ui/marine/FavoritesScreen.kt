@@ -55,6 +55,7 @@ import com.example.mareaseguraperu.ui.common.paddedItem
 internal fun FavoritesScreen(
     favoriteZoneIds: Set<String>,
     cloudSync: CloudSyncStatus,
+    signedIn: Boolean = false,
     alertZoneIds: Set<String> = emptySet(),
     onZoneSelected: (CoastalZone) -> Unit,
     onRetryCloudSync: () -> Unit,
@@ -81,7 +82,7 @@ internal fun FavoritesScreen(
             paddedItem {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        cloudSync.message,
+                        cloudSync.messageFor(signedIn),
                         modifier = Modifier.asLiveStatus(),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (cloudSync == CloudSyncStatus.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,

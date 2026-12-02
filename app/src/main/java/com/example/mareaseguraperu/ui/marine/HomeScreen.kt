@@ -153,7 +153,7 @@ private fun FavoriteToggle(state: MarineUiState, onToggleFavorite: () -> Unit) {
         }
         if (state.cloudSync != CloudSyncStatus.IDLE) {
             Text(
-                state.cloudSync.message,
+                state.cloudSync.messageFor(signedIn = state.account != null),
                 modifier = Modifier.asLiveStatus(),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (state.cloudSync == CloudSyncStatus.ERROR) {
