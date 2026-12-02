@@ -58,6 +58,7 @@ object PortQuestionPrompt {
             appendLine("- Responde en español sencillo, máximo 80 palabras, texto simple sin Markdown.")
             appendLine("- Usa solo los datos anteriores. Si la pregunta no trata de este pronóstico, dilo con amabilidad.")
             appendLine("- No afirmes que el mar es seguro o apto, ni recomiendes ir o no ir.")
+            appendLine(ForbiddenPhrases.promptRule)
             appendLine("- Si hablas de salir al mar o bañarse, recuerda revisar los avisos oficiales de DICAPI y DIHIDRONAV.")
         }
     }

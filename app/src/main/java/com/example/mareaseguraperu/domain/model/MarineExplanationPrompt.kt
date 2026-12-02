@@ -61,6 +61,7 @@ object MarineExplanationPrompt {
             appendLine("- Responde en un máximo de 120 palabras, en texto simple sin Markdown.")
             appendLine("- Usa solo los datos anteriores; no inventes valores.")
             appendLine("- No afirmes que el mar es seguro o apto, ni recomiendes ir o no ir.")
+            appendLine(ForbiddenPhrases.promptRule)
             appendLine(
                 "- Termina recordando que la información es referencial y que se deben revisar los avisos " +
                     "oficiales de la Capitanía de Puerto (DICAPI) y de DIHIDRONAV.",

@@ -170,7 +170,7 @@
     <string name="account_continue_without">Continuar sin cuenta</string>
     <string name="account_without_short">Sin cuenta, todo se guarda solo aquí.</string>
     <string name="account_why_title">¿Para qué una cuenta?</string>
-    <string name="account_why_body">Con una cuenta, tus favoritos, alertas, público y puerto habitual se guardan en la nube y vuelven al iniciar sesión en otro teléfono. Puedes ingresar con correo y contraseña o con Google, y cerrar sesión cuando quieras desde Ajustes.</string>
+    <string name="account_why_body">Con una cuenta, tus favoritos, alertas, público y puerto habitual se guardan en la nube y vuelven al iniciar sesión en otro teléfono. Inicia sesión con correo y contraseña o con Google, y ciérrala cuando quieras desde Ajustes.</string>
     <string name="account_without_note">Sin cuenta puedes usar toda la app; tus favoritos y alertas se guardan solo para este teléfono. Puedes crear una cuenta después desde Ajustes.</string>
     <string name="settings_account_title">Mi cuenta</string>
     <string name="account_section_signed_out_title">Usas la app sin cuenta</string>

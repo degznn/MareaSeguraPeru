@@ -29,6 +29,7 @@ object FishingWindowPrompt {
             appendLine("- Para cada franja indica día, horas y los valores del pronóstico que la respaldan.")
             appendLine("- Usa solo los datos anteriores; no inventes valores. Texto simple sin Markdown, máximo 120 palabras.")
             appendLine("- No afirmes que alguna franja es segura o apta, ni recomiendes zarpar o no zarpar.")
+            appendLine(ForbiddenPhrases.promptRule)
             appendLine(
                 "- Termina recordando que es una comparación referencial y que se deben revisar los avisos " +
                     "oficiales de la Capitanía de Puerto (DICAPI) y de DIHIDRONAV antes de salir.",
