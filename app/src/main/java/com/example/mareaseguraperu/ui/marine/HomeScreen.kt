@@ -2,6 +2,7 @@ package com.example.mareaseguraperu.ui.marine
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,9 +40,10 @@ import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UnitFormatter
 import com.example.mareaseguraperu.domain.model.ZoneMapLink
-import com.example.mareaseguraperu.ui.common.asHeading
+import com.example.mareaseguraperu.ui.common.PhotoHeader
 import com.example.mareaseguraperu.ui.common.asLiveStatus
 import com.example.mareaseguraperu.ui.common.openMap
+import com.example.mareaseguraperu.ui.common.paddedItem
 import com.example.mareaseguraperu.ui.common.shareText
 import java.util.Locale
 
@@ -63,24 +65,25 @@ internal fun HomeScreen(
 ) {
     RefreshableContent(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = modifier) {
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
-                    Text(stringResource(R.string.home_subtitle))
-                }
+                PhotoHeader(
+                    photo = R.drawable.photo_header_ocean,
+                    title = stringResource(R.string.home_title),
+                    subtitle = stringResource(R.string.home_subtitle),
+                    eyebrow = stringResource(R.string.app_name),
+                )
             }
-            item {
+            paddedItem {
                 ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected, showSearch = true)
             }
-            item {
+            paddedItem {
                 FavoriteToggle(state = state, onToggleFavorite = onToggleFavorite)
             }
-            item {
+            paddedItem {
                 AlertEditorCard(
                     zoneId = state.selectedZone.id,
                     zoneName = state.selectedZone.name,
@@ -91,7 +94,7 @@ internal fun HomeScreen(
                     onRemove = onRemoveAlert,
                 )
             }
-            item {
+            paddedItem {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
                     HomeSummary(
                         state = state,
