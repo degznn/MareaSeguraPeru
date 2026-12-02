@@ -69,6 +69,7 @@ internal fun HomeScreen(
     onSaveAlert: (maxWaveMeters: Double?, maxWindKmh: Double?) -> Unit,
     onRemoveAlert: () -> Unit,
     modifier: Modifier = Modifier,
+    onRetryNotices: () -> Unit = {},
 ) {
     RefreshableContent(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = modifier) {
         LazyColumn(
@@ -110,6 +111,9 @@ internal fun HomeScreen(
                         onOpenBeach = onOpenBeach,
                     )
                 }
+            }
+            paddedItem {
+                PortNoticesCard(zoneName = state.selectedZone.name, state = state.notices, onRetry = onRetryNotices)
             }
             paddedItem {
                 FavoriteToggle(state = state, onToggleFavorite = onToggleFavorite)

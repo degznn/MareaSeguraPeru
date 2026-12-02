@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -48,6 +49,7 @@ fun SettingsScreen(
     account: UserAccount? = null,
     onOpenAccount: () -> Unit = {},
     onSignOut: () -> Unit = {},
+    onSeedTestNotices: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -87,6 +89,12 @@ fun SettingsScreen(
 
             SettingTitle(stringResource(R.string.settings_theme))
             ChoiceRow(ThemeMode.entries, selected = settings.themeMode, label = { it.label }, onSelected = onThemeModeSelected)
+
+            onSeedTestNotices?.let { seed ->
+                SettingTitle(stringResource(R.string.settings_demo_title))
+                Text(stringResource(R.string.settings_demo_note), style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(onClick = seed) { Text(stringResource(R.string.settings_demo_seed)) }
+            }
 
             SettingTitle(stringResource(R.string.settings_about_title))
             Text(

@@ -6,6 +6,7 @@ import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.MarineConditions
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.PortAlert
+import com.example.mareaseguraperu.domain.model.PortNotice
 import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
@@ -16,6 +17,7 @@ import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
 import com.example.mareaseguraperu.domain.repository.PortAlertRepository
+import com.example.mareaseguraperu.domain.repository.PortNoticeRepository
 import com.example.mareaseguraperu.domain.repository.ProfileRepository
 import com.example.mareaseguraperu.domain.repository.SettingsRepository
 import com.example.mareaseguraperu.domain.repository.UserAccount
@@ -196,5 +198,21 @@ class FakeProfileRepository : ProfileRepository {
 
     override suspend fun savePreferences(uid: String, audience: UserAudience, homeZoneId: String) {
         profiles[uid] = (profiles[uid] ?: UserProfile()).copy(audience = audience, homeZoneId = homeZoneId)
+    }
+}
+
+class FakeNoticeRepository : PortNoticeRepository {
+    val stored = mutableListOf<PortNotice>()
+    var failing = false
+
+    override suspend fun fetch(zoneId: String): List<PortNotice> {
+        check(!failing) { "Nube no disponible" }
+        return PortNotice.newestFirst(stored.filter { it.zoneId == zoneId })
+    }
+
+    override suspend fun seed(notices: List<PortNotice>) {
+        check(!failing) { "Nube no disponible" }
+        stored.removeAll { notice -> notices.any { it.id == notice.id } }
+        stored += notices
     }
 }

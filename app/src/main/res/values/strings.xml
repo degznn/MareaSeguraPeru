@@ -191,4 +191,13 @@
     <string name="offline_body">La app muestra el último pronóstico guardado de este puerto. Desliza hacia abajo para actualizar cuando vuelva la conexión.</string>
     <string name="ai_offline">Sin conexión: la IA necesita internet.</string>
     <string name="ai_note_short">IA · referencial, revisa los avisos de DICAPI</string>
+    <string name="notices_title">Avisos para %1$s</string>
+    <string name="notices_loading">Cargando avisos…</string>
+    <string name="notices_empty">No hay avisos publicados para este puerto.</string>
+    <string name="notices_test_label">Aviso de prueba</string>
+    <string name="notices_date">Publicado: %1$s</string>
+    <string name="notices_source">Fuente: %1$s</string>
+    <string name="settings_demo_title">Demostración</string>
+    <string name="settings_demo_seed">Cargar avisos de prueba</string>
+    <string name="settings_demo_note">Guarda en Firestore avisos marcados como «Aviso de prueba» para Mollendo, Callao y Paita. Requiere sesión iniciada.</string>
 </resources>

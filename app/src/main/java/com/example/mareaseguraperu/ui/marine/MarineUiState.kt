@@ -25,6 +25,8 @@ data class MarineUiState(
     val alerts: Map<String, PortAlert> = emptyMap(),
     val alertError: String? = null,
     val cloudSync: CloudSyncStatus = CloudSyncStatus.IDLE,
+    /** Avisos del puerto seleccionado leídos de Firestore. */
+    val notices: PortNoticesState = PortNoticesState.Loading,
     /** Cuenta con sesión iniciada; null si se usa la app sin cuenta. */
     val account: UserAccount? = null,
 )

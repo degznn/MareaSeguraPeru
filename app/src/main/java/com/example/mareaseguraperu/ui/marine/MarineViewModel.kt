@@ -11,6 +11,7 @@ import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.PortAlert
+import com.example.mareaseguraperu.domain.model.TestPortNotices
 import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
@@ -20,6 +21,7 @@ import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
 import com.example.mareaseguraperu.domain.repository.PortAlertRepository
+import com.example.mareaseguraperu.domain.repository.PortNoticeRepository
 import com.example.mareaseguraperu.domain.repository.ProfileRepository
 import com.example.mareaseguraperu.domain.repository.SettingsRepository
 import com.example.mareaseguraperu.domain.repository.UserAccount
@@ -40,6 +42,7 @@ class MarineViewModel @JvmOverloads constructor(
     private val alertRepository: PortAlertRepository = containerOf(application).alertRepository,
     private val authRepository: AuthRepository = containerOf(application).authRepository,
     private val profileRepository: ProfileRepository = containerOf(application).profileRepository,
+    private val noticeRepository: PortNoticeRepository = containerOf(application).noticeRepository,
 ) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(MarineUiState())
     val uiState: StateFlow<MarineUiState> = _uiState.asStateFlow()
@@ -369,8 +372,44 @@ class MarineViewModel @JvmOverloads constructor(
         }
     }
 
+    /** Lee los avisos del puerto actual; si el usuario cambia de puerto antes de la respuesta, se descarta. */
+    private fun loadNotices() {
+        val zoneId = _uiState.value.selectedZone.id
+        _uiState.update { it.copy(notices = PortNoticesState.Loading) }
+        viewModelScope.launch {
+            val result = runCatching { withTimeout(CLOUD_TIMEOUT_MS) { noticeRepository.fetch(zoneId) } }
+            result.exceptionOrNull()?.let { Log.e("MarineViewModel", "No se pudieron leer los avisos de Firestore", it) }
+            if (_uiState.value.selectedZone.id != zoneId) return@launch
+            _uiState.update {
+                it.copy(
+                    notices = result.fold(
+                        onSuccess = { notices -> if (notices.isEmpty()) PortNoticesState.Empty else PortNoticesState.Loaded(notices) },
+                        onFailure = { PortNoticesState.Error(NOTICES_ERROR) },
+                    ),
+                )
+            }
+        }
+    }
+
+    fun retryNotices() {
+        loadNotices()
+    }
+
+    /** Solo para la demostración: guarda en Firestore los avisos marcados como "Aviso de prueba". */
+    fun seedTestNotices() {
+        viewModelScope.launch {
+            runCatching { withTimeout(CLOUD_TIMEOUT_MS) { noticeRepository.seed(TestPortNotices.all(System.currentTimeMillis())) } }
+                .onSuccess { loadNotices() }
+                .onFailure { error ->
+                    Log.e("MarineViewModel", "No se pudieron cargar los avisos de prueba", error)
+                    _uiState.update { it.copy(notices = PortNoticesState.Error(SEED_ERROR)) }
+                }
+        }
+    }
+
     private fun loadForecast(refreshing: Boolean = false) {
         val zone = _uiState.value.selectedZone
+        loadNotices()
         viewModelScope.launch {
             _uiState.update {
                 if (refreshing) it.copy(isRefreshing = true) else it.copy(isLoading = true, errorMessage = null)
@@ -404,6 +443,8 @@ class MarineViewModel @JvmOverloads constructor(
 
     private companion object {
         const val CLOUD_TIMEOUT_MS = 10_000L
+        const val NOTICES_ERROR = "No se pudieron cargar los avisos. Revisa tu conexión."
+        const val SEED_ERROR = "No se pudieron guardar los avisos de prueba. Inicia sesión y publica las reglas de firestore.rules."
     }
 }
 

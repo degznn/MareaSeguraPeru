@@ -7,6 +7,7 @@ import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.PortAlert
+import com.example.mareaseguraperu.domain.model.TestPortNotices
 import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
@@ -32,6 +33,7 @@ class MarineViewModelTest {
     private val alertRepository = FakeAlertRepository()
     private val authRepository = FakeAuthRepository()
     private val profileRepository = FakeProfileRepository()
+    private val noticeRepository = FakeNoticeRepository()
 
     private fun createViewModel() = MarineViewModel(
         Application(),
@@ -42,6 +44,7 @@ class MarineViewModelTest {
         alertRepository,
         authRepository,
         profileRepository,
+        noticeRepository,
     )
 
     @Test
@@ -497,5 +500,47 @@ class MarineViewModelTest {
 
         assertNull(authRepository.account.value)
         assertNull(viewModel.uiState.value.account)
+    }
+
+    @Test
+    fun `sin avisos para el puerto muestra el estado vacio`() {
+        val viewModel = createViewModel()
+
+        assertEquals(PortNoticesState.Empty, viewModel.uiState.value.notices)
+    }
+
+    @Test
+    fun `muestra solo los avisos del puerto seleccionado`() {
+        noticeRepository.stored += TestPortNotices.all(nowMillis = 1_000_000L)
+        val viewModel = createViewModel()
+
+        val notices = (viewModel.uiState.value.notices as PortNoticesState.Loaded).notices
+        assertEquals(listOf("mollendo"), notices.map { it.zoneId }.distinct())
+
+        viewModel.selectZone(CoastalZones.callao)
+        val callao = (viewModel.uiState.value.notices as PortNoticesState.Loaded).notices
+        assertEquals(listOf("callao"), callao.map { it.zoneId })
+    }
+
+    @Test
+    fun `si la nube falla los avisos muestran error y se pueden reintentar`() {
+        noticeRepository.failing = true
+        val viewModel = createViewModel()
+        assertTrue(viewModel.uiState.value.notices is PortNoticesState.Error)
+
+        noticeRepository.failing = false
+        viewModel.retryNotices()
+
+        assertEquals(PortNoticesState.Empty, viewModel.uiState.value.notices)
+    }
+
+    @Test
+    fun `cargar los avisos de prueba los muestra marcados como prueba`() {
+        val viewModel = createViewModel()
+
+        viewModel.seedTestNotices()
+
+        val notices = (viewModel.uiState.value.notices as PortNoticesState.Loaded).notices
+        assertTrue(notices.all { it.isTest && it.title.startsWith("Aviso de prueba") })
     }
 }

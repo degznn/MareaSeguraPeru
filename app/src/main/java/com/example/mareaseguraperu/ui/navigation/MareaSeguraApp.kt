@@ -32,6 +32,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.mareaseguraperu.BuildConfig
 import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AlertEvaluator
 import com.example.mareaseguraperu.domain.model.UserAudience
@@ -133,6 +134,7 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
                     onOpenFavorites = { navController.navigateTo(AppDestination.FAVORITES) },
                     onSaveAlert = viewModel::saveAlert,
                     onRemoveAlert = viewModel::removeAlert,
+                    onRetryNotices = viewModel::retryNotices,
                     modifier = contentModifier,
                 )
             }
@@ -195,6 +197,8 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
                     account = state.account,
                     onOpenAccount = { navController.navigate(ACCOUNT_ROUTE) },
                     onSignOut = viewModel::signOut,
+                    // Solo en depuración: carga los avisos de prueba para la demostración.
+                    onSeedTestNotices = if (BuildConfig.DEBUG) viewModel::seedTestNotices else null,
                     modifier = contentModifier,
                 )
             }
