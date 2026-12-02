@@ -487,4 +487,15 @@ class MarineViewModelTest {
 
         assertTrue(viewModel.uiState.value.settings.accountPromptSeen)
     }
+
+    @Test
+    fun `cerrar sesion desde ajustes deja la app sin cuenta`() {
+        authRepository.account.value = UserAccount("u1", "rosa@mar.pe", "Rosa")
+        val viewModel = createViewModel()
+
+        viewModel.signOut()
+
+        assertNull(authRepository.account.value)
+        assertNull(viewModel.uiState.value.account)
+    }
 }

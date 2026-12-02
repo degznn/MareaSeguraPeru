@@ -157,4 +157,13 @@
     <string name="account_forgot_password">¿Olvidaste tu contraseña?</string>
     <string name="account_continue_without">Continuar sin cuenta</string>
     <string name="account_without_note">Sin cuenta puedes usar toda la app; tus favoritos y alertas se guardan solo para este teléfono. Puedes crear una cuenta después desde Ajustes.</string>
+    <string name="settings_account_title">Mi cuenta</string>
+    <string name="account_section_signed_out_title">Usas la app sin cuenta</string>
+    <string name="account_section_signed_out_body">Tus favoritos y alertas se guardan solo en este teléfono.</string>
+    <string name="account_section_signed_in_body">Tus favoritos, alertas y preferencias se guardan en tu cuenta.</string>
+    <string name="account_section_open">Iniciar sesión o crear cuenta</string>
+    <string name="account_section_sign_out">Cerrar sesión</string>
+    <string name="account_sign_out_title">¿Cerrar sesión?</string>
+    <string name="account_sign_out_body">Tus datos quedan guardados en tu cuenta. En este teléfono seguirás usando la app sin cuenta.</string>
+    <string name="account_sign_out_cancel">Cancelar</string>
 </resources>

@@ -191,6 +191,9 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
                     onDefaultZoneSelected = viewModel::setDefaultZone,
                     onDefaultAudienceSelected = viewModel::setDefaultAudience,
                     onThemeModeSelected = viewModel::setThemeMode,
+                    account = state.account,
+                    onOpenAccount = { navController.navigate(ACCOUNT_ROUTE) },
+                    onSignOut = viewModel::signOut,
                     modifier = contentModifier,
                 )
             }

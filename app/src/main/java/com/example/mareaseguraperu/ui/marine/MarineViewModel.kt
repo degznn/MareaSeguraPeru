@@ -187,6 +187,11 @@ class MarineViewModel @JvmOverloads constructor(
         viewModelScope.launch { settingsRepository.setThemeMode(mode) }
     }
 
+    /** Cierra la sesión; los datos quedan en la cuenta y el equipo vuelve a sus propios favoritos y umbrales. */
+    fun signOut() {
+        authRepository.signOut()
+    }
+
     fun markAccountPromptSeen() {
         viewModelScope.launch { settingsRepository.markAccountPromptSeen() }
     }

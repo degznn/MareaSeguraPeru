@@ -26,11 +26,12 @@ import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
+import com.example.mareaseguraperu.domain.repository.UserAccount
 import com.example.mareaseguraperu.ui.common.PhotoHeader
 import com.example.mareaseguraperu.ui.common.asHeading
 
 /**
- * Pestaña Ajustes: unidades, puerto y perfil por defecto (guardados con DataStore) y fuentes de datos.
+ * Pestaña Ajustes: cuenta, unidades, puerto y perfil por defecto (guardados con DataStore) y fuentes de datos.
  */
 @Composable
 fun SettingsScreen(
@@ -40,6 +41,9 @@ fun SettingsScreen(
     onDefaultZoneSelected: (CoastalZone) -> Unit,
     onDefaultAudienceSelected: (UserAudience) -> Unit,
     onThemeModeSelected: (ThemeMode) -> Unit = {},
+    account: UserAccount? = null,
+    onOpenAccount: () -> Unit = {},
+    onSignOut: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -57,6 +61,8 @@ fun SettingsScreen(
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            SettingTitle(stringResource(R.string.settings_account_title))
+            AccountSection(account = account, onOpenAccount = onOpenAccount, onSignOut = onSignOut)
 
             SettingTitle(stringResource(R.string.settings_wind_unit))
             ChoiceRow(WindUnit.entries, selected = settings.windUnit, label = { it.label }, onSelected = onWindUnitSelected)
