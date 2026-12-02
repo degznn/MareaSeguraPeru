@@ -57,7 +57,7 @@ internal fun FishingScreen(
                 ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
             }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
-                item { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
+                paddedItem { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
                 paddedItem {
                     AiExplanationCard(
                         state = state.fishingWindows,
@@ -78,7 +78,7 @@ internal fun FishingScreen(
                 }
             }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
-                item { PortChatCard(state = state.portChat, onAsk = onAskPort) }
+                paddedItem { PortChatCard(state = state.portChat, onAsk = onAskPort) }
             }
         }
     }

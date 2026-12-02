@@ -50,7 +50,7 @@ internal fun BeachScreen(
                 ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
             }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
-                item { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
+                paddedItem { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
             }
             paddedItem {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
@@ -58,7 +58,7 @@ internal fun BeachScreen(
                 }
             }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
-                item { PortChatCard(state = state.portChat, onAsk = onAskPort) }
+                paddedItem { PortChatCard(state = state.portChat, onAsk = onAskPort) }
             }
         }
     }
