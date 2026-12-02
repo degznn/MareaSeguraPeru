@@ -15,7 +15,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.CoastalZone
-import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.ui.common.PhotoHeader
 import com.example.mareaseguraperu.ui.common.paddedItem
 
@@ -42,7 +41,7 @@ internal fun BeachScreen(
                 PhotoHeader(
                     photo = R.drawable.photo_beach_aerial,
                     title = stringResource(R.string.beach_title),
-                    subtitle = UserAudience.BEACH_VISITOR.description,
+                    subtitle = stringResource(R.string.beach_subtitle),
                     eyebrow = state.selectedZone.name,
                 )
             }

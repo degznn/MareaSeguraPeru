@@ -14,6 +14,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -29,6 +30,8 @@ import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.MarineForecastPoint
 import com.example.mareaseguraperu.domain.model.UnitFormatter
+import com.example.mareaseguraperu.ui.common.ReferenceNote
+import com.example.mareaseguraperu.ui.common.SeeMoreButton
 import com.example.mareaseguraperu.ui.common.asHeading
 
 /**
@@ -78,8 +81,18 @@ private fun BeachAdviceCard(advice: List<String>) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(stringResource(R.string.beach_advice_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
-            advice.forEach { message ->
-                Text("• $message", style = MaterialTheme.typography.bodyMedium)
+            // La primera recomendación a la vista; todas en "Ver más".
+            advice.firstOrNull()?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ReferenceNote(modifier = Modifier.weight(1f))
+                if (advice.size > 1) {
+                    SeeMoreButton(
+                        sheetTitle = stringResource(R.string.beach_advice_title),
+                        label = stringResource(R.string.beach_advice_more, advice.size),
+                    ) {
+                        advice.forEach { message -> Text("• $message", style = MaterialTheme.typography.bodyLarge) }
+                    }
+                }
             }
         }
     }

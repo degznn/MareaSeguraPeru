@@ -75,6 +75,8 @@
 
     <!-- Playa -->
     <string name="beach_title">Planifica tu visita a la playa</string>
+    <string name="beach_subtitle">Revisa el mar antes de ir.</string>
+    <string name="beach_advice_more">Ver las %1$d recomendaciones</string>
 
     <!-- Playa: resumen -->
     <string name="beach_zone_title">Playas de %1$s, %2$s</string>
