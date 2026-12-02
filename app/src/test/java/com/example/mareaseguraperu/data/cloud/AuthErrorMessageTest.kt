@@ -30,4 +30,9 @@ class AuthErrorMessageTest {
         assertEquals(AuthErrorMessage.GENERIC, AuthErrorMessage.fromCode(null))
         assertEquals(AuthErrorMessage.GENERIC, AuthErrorMessage.from(IllegalStateException()))
     }
+
+    @Test
+    fun `avisa si el correo ya se registro con otro metodo`() {
+        assertEquals(AuthErrorMessage.OTHER_PROVIDER, AuthErrorMessage.fromCode("ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL"))
+    }
 }

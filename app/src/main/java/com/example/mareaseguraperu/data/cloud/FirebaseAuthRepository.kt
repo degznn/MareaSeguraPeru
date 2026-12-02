@@ -5,13 +5,14 @@ import com.example.mareaseguraperu.domain.repository.AuthRepository
 import com.example.mareaseguraperu.domain.repository.UserAccount
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Cuentas con correo y contraseña de Firebase Authentication. La sesión queda guardada en el equipo.
+ * Cuentas de Firebase Authentication con correo y contraseña o con Google. La sesión queda guardada en el equipo.
  */
 class FirebaseAuthRepository(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
@@ -36,6 +37,10 @@ class FirebaseAuthRepository(
             // El listener avisó antes de guardar el nombre: se publica de nuevo con el nombre ya puesto.
             _account.value = user.toAccount()
         }
+    }
+
+    override suspend fun signInWithGoogle(idToken: String) {
+        authCall { auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).awaitResult() }
     }
 
     override suspend fun sendPasswordReset(email: String) {

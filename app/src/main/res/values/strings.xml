@@ -155,6 +155,7 @@
     <string name="account_submit_sign_in">Ingresar</string>
     <string name="account_submit_sign_up">Crear mi cuenta</string>
     <string name="account_forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="account_google">Continuar con Google</string>
     <string name="account_continue_without">Continuar sin cuenta</string>
     <string name="account_without_note">Sin cuenta puedes usar toda la app; tus favoritos y alertas se guardan solo para este teléfono. Puedes crear una cuenta después desde Ajustes.</string>
     <string name="settings_account_title">Mi cuenta</string>

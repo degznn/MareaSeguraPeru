@@ -2,6 +2,8 @@ package com.example.mareaseguraperu.ui.account
 
 import android.app.Application
 import com.example.mareaseguraperu.domain.model.AccountFieldError
+import com.example.mareaseguraperu.domain.repository.AuthCancelledException
+import com.example.mareaseguraperu.domain.repository.AuthException
 import com.example.mareaseguraperu.ui.marine.FakeAuthRepository
 import com.example.mareaseguraperu.ui.marine.MainDispatcherRule
 import org.junit.Assert.assertEquals
@@ -115,5 +117,31 @@ class AccountViewModelTest {
 
         assertEquals(AccountFieldError.EMAIL_EMPTY.message, viewModel.uiState.value.emailError)
         assertTrue(authRepository.resetEmails.isEmpty())
+    }
+
+    @Test
+    fun `ingresar con Google usa el token del selector`() {
+        viewModel.signInWithGoogle { "token-de-google" }
+
+        assertEquals("token-de-google", authRepository.googleTokens.single())
+        assertTrue(viewModel.uiState.value.completed)
+    }
+
+    @Test
+    fun `cerrar el selector de Google no muestra error`() {
+        viewModel.signInWithGoogle { throw AuthCancelledException() }
+
+        val state = viewModel.uiState.value
+        assertNull(state.errorMessage)
+        assertFalse(state.isBusy)
+        assertFalse(state.completed)
+    }
+
+    @Test
+    fun `sin cuenta de Google en el telefono se explica el problema`() {
+        viewModel.signInWithGoogle { throw AuthException("No hay ninguna cuenta de Google en este teléfono.") }
+
+        assertEquals("No hay ninguna cuenta de Google en este teléfono.", viewModel.uiState.value.errorMessage)
+        assertTrue(authRepository.googleTokens.isEmpty())
     }
 }

@@ -157,6 +157,7 @@ class FakeAuthRepository : AuthRepository {
     override val account = MutableStateFlow<UserAccount?>(null)
     var failure: String? = null
     val resetEmails = mutableListOf<String>()
+    val googleTokens = mutableListOf<String>()
 
     override suspend fun signIn(email: String, password: String) {
         failure?.let { throw AuthException(it) }
@@ -166,6 +167,12 @@ class FakeAuthRepository : AuthRepository {
     override suspend fun signUp(name: String, email: String, password: String) {
         failure?.let { throw AuthException(it) }
         account.value = UserAccount(uid = "uid-$email", email = email, displayName = name)
+    }
+
+    override suspend fun signInWithGoogle(idToken: String) {
+        failure?.let { throw AuthException(it) }
+        googleTokens += idToken
+        account.value = UserAccount(uid = "google-$idToken", email = "rosa@gmail.com", displayName = "Rosa")
     }
 
     override suspend fun sendPasswordReset(email: String) {

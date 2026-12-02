@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mareaseguraperu.MareaSeguraApplication
 import com.example.mareaseguraperu.domain.model.AccountValidation
+import com.example.mareaseguraperu.domain.repository.AuthCancelledException
 import com.example.mareaseguraperu.domain.repository.AuthException
 import com.example.mareaseguraperu.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -84,6 +85,24 @@ class AccountViewModel @JvmOverloads constructor(
             }
                 .onSuccess { _uiState.update { it.copy(isBusy = false, completed = true, password = "", confirmation = "") } }
                 .onFailure { error -> _uiState.update { it.copy(isBusy = false, errorMessage = messageFor(error)) } }
+        }
+    }
+
+    /**
+     * Ingresa con Google. [requestIdToken] abre el selector de cuentas del sistema; si el usuario lo cierra,
+     * el formulario vuelve a su estado sin mostrar error.
+     */
+    fun signInWithGoogle(requestIdToken: suspend () -> String) {
+        if (_uiState.value.isBusy) return
+        _uiState.update { it.copy(isBusy = true, errorMessage = null, infoMessage = null) }
+        viewModelScope.launch {
+            runCatching { authRepository.signInWithGoogle(requestIdToken()) }
+                .onSuccess { _uiState.update { it.copy(isBusy = false, completed = true, password = "", confirmation = "") } }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(isBusy = false, errorMessage = if (error is AuthCancelledException) null else messageFor(error))
+                    }
+                }
         }
     }
 

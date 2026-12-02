@@ -14,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -26,6 +27,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -53,6 +55,7 @@ fun AccountScreen(
         if (state.completed) onDone()
     }
     val signUp = state.mode == AccountMode.SIGN_UP
+    val context = LocalContext.current
 
     Column(
         modifier = modifier
@@ -147,6 +150,13 @@ fun AccountScreen(
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            OutlinedButton(
+                onClick = { viewModel.signInWithGoogle { GoogleSignIn.requestIdToken(context) } },
+                enabled = !state.isBusy,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.account_google))
+            }
             TextButton(onClick = onContinueWithoutAccount, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text(stringResource(R.string.account_continue_without))
             }
