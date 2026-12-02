@@ -11,6 +11,7 @@ import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
+import com.example.mareaseguraperu.domain.repository.UserAccount
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -28,6 +29,7 @@ class MarineViewModelTest {
 
     private var settingsRepository = FakeSettingsRepository()
     private val alertRepository = FakeAlertRepository()
+    private val authRepository = FakeAuthRepository()
 
     private fun createViewModel() = MarineViewModel(
         Application(),
@@ -36,6 +38,7 @@ class MarineViewModelTest {
         explanationRepository,
         settingsRepository,
         alertRepository,
+        authRepository,
     )
 
     @Test
@@ -390,5 +393,44 @@ class MarineViewModelTest {
         viewModel.setThemeMode(ThemeMode.DARK)
 
         assertEquals(ThemeMode.DARK, viewModel.uiState.value.settings.themeMode)
+    }
+
+    @Test
+    fun `al iniciar sesion sincroniza favoritos y muestra la cuenta`() {
+        val viewModel = createViewModel()
+        val syncsBefore = favoriteRepository.syncCount
+
+        authRepository.account.value = UserAccount("u1", "rosa@mar.pe", "Rosa")
+
+        assertEquals(syncsBefore + 1, favoriteRepository.syncCount)
+        assertEquals("Rosa", viewModel.uiState.value.account?.displayName)
+    }
+
+    @Test
+    fun `al iniciar sesion copia a la cuenta los umbrales que tenia sin cuenta`() {
+        alertRepository.stored["mollendo"] = PortAlert("mollendo", maxWaveMeters = 1.5)
+        val viewModel = createViewModel()
+        // La cuenta nueva empieza sin umbrales en la nube, salvo uno propio para Ilo.
+        alertRepository.stored.clear()
+        alertRepository.stored["ilo"] = PortAlert("ilo", maxWindKmh = 25.0)
+
+        authRepository.account.value = UserAccount("u1", "rosa@mar.pe", null)
+
+        assertEquals(setOf("mollendo", "ilo"), viewModel.uiState.value.alerts.keys)
+        assertEquals(setOf("mollendo", "ilo"), alertRepository.stored.keys)
+    }
+
+    @Test
+    fun `al cerrar sesion vuelve a los umbrales del equipo sin copiar los de la cuenta`() {
+        authRepository.account.value = UserAccount("u1", "rosa@mar.pe", null)
+        alertRepository.stored["ilo"] = PortAlert("ilo", maxWindKmh = 25.0)
+        val viewModel = createViewModel()
+        alertRepository.stored.clear()
+
+        authRepository.signOut()
+
+        assertTrue(viewModel.uiState.value.alerts.isEmpty())
+        assertTrue(alertRepository.stored.isEmpty())
+        assertNull(viewModel.uiState.value.account)
     }
 }

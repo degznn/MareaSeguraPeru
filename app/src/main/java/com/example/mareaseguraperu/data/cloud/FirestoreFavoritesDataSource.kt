@@ -7,15 +7,15 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Source
 
 /**
- * Guarda los favoritos en Firestore: instalaciones/{id}/favoritos/{puerto}.
+ * Guarda los favoritos en Firestore: {dueño}/favoritos/{puerto}, donde el dueño es usuarios/{uid} o instalaciones/{id}.
  */
 class FirestoreFavoritesDataSource(
-    private val installationId: String,
+    private val ownerPath: () -> String,
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
 ) : CloudFavoritesDataSource {
 
     private val favorites
-        get() = firestore.collection(INSTALLATIONS).document(installationId).collection(FAVORITES)
+        get() = firestore.document(ownerPath()).collection(FAVORITES)
 
     override suspend fun save(zone: CoastalZone) {
         val data = mapOf(
@@ -35,7 +35,6 @@ class FirestoreFavoritesDataSource(
         favorites.get(Source.SERVER).awaitResult().documents.map { it.id }.toSet()
 
     private companion object {
-        const val INSTALLATIONS = "instalaciones"
         const val FAVORITES = "favoritos"
     }
 }

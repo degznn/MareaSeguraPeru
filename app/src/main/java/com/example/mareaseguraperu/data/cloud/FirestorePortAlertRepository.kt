@@ -6,15 +6,15 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 
 /**
- * Guarda los umbrales en Firestore: instalaciones/{id}/alertas/{puerto}.
+ * Guarda los umbrales en Firestore: {dueño}/alertas/{puerto}, donde el dueño es usuarios/{uid} o instalaciones/{id}.
  */
 class FirestorePortAlertRepository(
-    private val installationId: String,
+    private val ownerPath: () -> String,
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance(),
 ) : PortAlertRepository {
 
     private val alerts
-        get() = firestore.collection(INSTALLATIONS).document(installationId).collection(ALERTS)
+        get() = firestore.document(ownerPath()).collection(ALERTS)
 
     override suspend fun fetchAll(): List<PortAlert> =
         alerts.get().awaitResult().documents.map { document ->
@@ -39,7 +39,6 @@ class FirestorePortAlertRepository(
     }
 
     private companion object {
-        const val INSTALLATIONS = "instalaciones"
         const val ALERTS = "alertas"
         const val MAX_WAVE = "maxOlaMetros"
         const val MAX_WIND = "maxVientoKmh"

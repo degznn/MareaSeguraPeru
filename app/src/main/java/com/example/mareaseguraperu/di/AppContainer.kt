@@ -1,6 +1,7 @@
 package com.example.mareaseguraperu.di
 
 import android.content.Context
+import com.example.mareaseguraperu.data.cloud.CloudOwnerPath
 import com.example.mareaseguraperu.data.cloud.FirebaseAuthRepository
 import com.example.mareaseguraperu.data.cloud.FirestoreFavoritesDataSource
 import com.example.mareaseguraperu.data.cloud.FirestorePortAlertRepository
@@ -30,6 +31,9 @@ class AppContainer(context: Context) {
 
     val authRepository: AuthRepository by lazy { FirebaseAuthRepository() }
 
+    /** Con sesión, los datos en la nube siguen a la cuenta; sin sesión, a esta instalación. */
+    private val cloudOwner: () -> String = { CloudOwnerPath.of(authRepository.account.value?.uid, installationId) }
+
     val marineRepository: MarineRepository by lazy {
         CachedMarineRepository(remote = OpenMeteoMarineRepository(), dao = database.cachedForecastDao())
     }
@@ -37,7 +41,7 @@ class AppContainer(context: Context) {
     val favoriteRepository: FavoriteZoneRepository by lazy {
         SyncedFavoriteZoneRepository(
             local = RoomFavoriteZoneRepository(database.favoriteZoneDao()),
-            cloud = FirestoreFavoritesDataSource(installationId),
+            cloud = FirestoreFavoritesDataSource(cloudOwner),
         )
     }
 
@@ -45,5 +49,5 @@ class AppContainer(context: Context) {
 
     val settingsRepository: SettingsRepository by lazy { DataStoreSettingsRepository(appContext) }
 
-    val alertRepository: PortAlertRepository by lazy { FirestorePortAlertRepository(installationId) }
+    val alertRepository: PortAlertRepository by lazy { FirestorePortAlertRepository(cloudOwner) }
 }

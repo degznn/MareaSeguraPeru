@@ -14,6 +14,7 @@ import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
+import com.example.mareaseguraperu.domain.repository.AuthRepository
 import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
@@ -33,6 +34,7 @@ class MarineViewModel @JvmOverloads constructor(
     private val explanationRepository: MarineExplanationRepository = containerOf(application).explanationRepository,
     private val settingsRepository: SettingsRepository = containerOf(application).settingsRepository,
     private val alertRepository: PortAlertRepository = containerOf(application).alertRepository,
+    private val authRepository: AuthRepository = containerOf(application).authRepository,
 ) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(MarineUiState())
     val uiState: StateFlow<MarineUiState> = _uiState.asStateFlow()
@@ -42,6 +44,7 @@ class MarineViewModel @JvmOverloads constructor(
         syncFavorites()
         observeSettings()
         loadAlerts()
+        observeAccount()
     }
 
     /** Guarda el umbral personal del puerto actual; null en ambos valores lo desactiva. */
@@ -66,6 +69,41 @@ class MarineViewModel @JvmOverloads constructor(
             runCatching { withTimeout(CLOUD_TIMEOUT_MS) { alertRepository.fetchAll() } }
                 .onSuccess { alerts -> _uiState.update { state -> state.copy(alerts = alerts.associateBy { it.zoneId }) } }
                 .onFailure { Log.e("MarineViewModel", "No se pudieron leer los umbrales de Firestore", it) }
+        }
+    }
+
+    /** Al entrar o salir de una cuenta, favoritos y umbrales pasan a leerse del nuevo dueño en la nube. */
+    private fun observeAccount() {
+        viewModelScope.launch {
+            var previousUid = authRepository.account.value?.uid
+            authRepository.account.collect { account ->
+                _uiState.update { it.copy(account = account) }
+                if (account?.uid != previousUid) {
+                    previousUid = account?.uid
+                    onAccountChanged(signedIn = account != null)
+                }
+            }
+        }
+    }
+
+    /**
+     * Los favoritos del equipo se suben a la cuenta al sincronizar. Los umbrales que el usuario tenía sin cuenta
+     * se copian a su perfil si allí no existe uno para ese puerto, para no perder nada al iniciar sesión.
+     */
+    private fun onAccountChanged(signedIn: Boolean) {
+        val previousAlerts = _uiState.value.alerts.values.toList()
+        syncFavorites()
+        viewModelScope.launch {
+            runCatching {
+                withTimeout(CLOUD_TIMEOUT_MS) {
+                    val remote = alertRepository.fetchAll().associateBy { it.zoneId }
+                    val missing = if (signedIn) previousAlerts.filter { it.zoneId !in remote } else emptyList()
+                    missing.forEach { alertRepository.save(it) }
+                    remote + missing.associateBy { it.zoneId }
+                }
+            }
+                .onSuccess { alerts -> _uiState.update { it.copy(alerts = alerts) } }
+                .onFailure { Log.e("MarineViewModel", "No se pudieron leer los umbrales de la cuenta", it) }
         }
     }
 

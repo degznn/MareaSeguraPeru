@@ -10,11 +10,14 @@ import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
+import com.example.mareaseguraperu.domain.repository.AuthException
+import com.example.mareaseguraperu.domain.repository.AuthRepository
 import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
 import com.example.mareaseguraperu.domain.repository.PortAlertRepository
 import com.example.mareaseguraperu.domain.repository.SettingsRepository
+import com.example.mareaseguraperu.domain.repository.UserAccount
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -141,5 +144,30 @@ class FakeAlertRepository : PortAlertRepository {
     override suspend fun delete(zoneId: String) {
         check(!failing) { "Nube no disponible" }
         stored -= zoneId
+    }
+}
+
+class FakeAuthRepository : AuthRepository {
+    override val account = MutableStateFlow<UserAccount?>(null)
+    var failure: String? = null
+    val resetEmails = mutableListOf<String>()
+
+    override suspend fun signIn(email: String, password: String) {
+        failure?.let { throw AuthException(it) }
+        account.value = UserAccount(uid = "uid-$email", email = email, displayName = null)
+    }
+
+    override suspend fun signUp(name: String, email: String, password: String) {
+        failure?.let { throw AuthException(it) }
+        account.value = UserAccount(uid = "uid-$email", email = email, displayName = name)
+    }
+
+    override suspend fun sendPasswordReset(email: String) {
+        failure?.let { throw AuthException(it) }
+        resetEmails += email
+    }
+
+    override fun signOut() {
+        account.value = null
     }
 }

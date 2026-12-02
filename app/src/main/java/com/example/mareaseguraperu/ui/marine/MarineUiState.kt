@@ -6,6 +6,7 @@ import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.PortAlert
 import com.example.mareaseguraperu.domain.model.UserAudience
+import com.example.mareaseguraperu.domain.repository.UserAccount
 
 data class MarineUiState(
     val audience: UserAudience = UserAudience.FISHER,
@@ -22,4 +23,6 @@ data class MarineUiState(
     val alerts: Map<String, PortAlert> = emptyMap(),
     val alertError: String? = null,
     val cloudSync: CloudSyncStatus = CloudSyncStatus.IDLE,
+    /** Cuenta con sesión iniciada; null si se usa la app sin cuenta. */
+    val account: UserAccount? = null,
 )
