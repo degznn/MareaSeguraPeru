@@ -16,7 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.mareaseguraperu.BuildConfig
 import com.example.mareaseguraperu.R
+import com.example.mareaseguraperu.domain.model.AboutInfo
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CoastalZones
@@ -73,6 +75,17 @@ fun SettingsScreen(
             stringResource(R.string.settings_sources_body),
             style = MaterialTheme.typography.bodyMedium,
         )
+
+        SettingTitle(stringResource(R.string.settings_about_title))
+        Text(
+            stringResource(R.string.app_name) + " · " + AboutInfo.versionLabel(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+        AboutInfo.sources.forEach { source ->
+            Text("• $source", style = MaterialTheme.typography.bodySmall)
+        }
+        Text(stringResource(R.string.settings_about_disclaimer), style = MaterialTheme.typography.bodySmall)
     }
 }
 
