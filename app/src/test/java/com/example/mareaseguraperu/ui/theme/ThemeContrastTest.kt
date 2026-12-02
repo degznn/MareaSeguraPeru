@@ -20,6 +20,22 @@ class ThemeContrastTest {
         assertContrast(DarkColorScheme, "oscuro")
     }
 
+    @Test
+    fun `los contenedores mantienen el tono del mar y el contraste`() {
+        listOf(LightColorScheme to "claro", DarkColorScheme to "oscuro").forEach { (scheme, name) ->
+            listOf(
+                scheme.surfaceContainerLow,
+                scheme.surfaceContainer,
+                scheme.surfaceContainerHigh,
+                scheme.surfaceContainerHighest,
+            ).forEach { container ->
+                // Sin tinte lila: el azul domina sobre el rojo, como en el resto de la paleta.
+                assertTrue("Tema $name: contenedor $container sin tono marino", container.blue > container.red)
+                assertTrue("Tema $name: texto sobre $container", contrast(scheme.onSurface, container) >= MIN_CONTRAST)
+            }
+        }
+    }
+
     private fun assertContrast(scheme: ColorScheme, name: String) {
         val pairs = mapOf(
             "primary" to (scheme.onPrimary to scheme.primary),

@@ -27,6 +27,14 @@ internal val LightColorScheme = lightColorScheme(
     surfaceVariant = ShoreSurfaceVariant,
     onSurfaceVariant = Color(0xFF3F4B52),
     outline = Color(0xFF6F7C83),
+    // Contenedores en gris azulado: sin esto Material usa su tono lila por defecto en la barra inferior y las tarjetas.
+    surfaceDim = Color(0xFFD5DDE1),
+    surfaceBright = ShoreBackground,
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFEFF5F8),
+    surfaceContainer = Color(0xFFE9F0F3),
+    surfaceContainerHigh = Color(0xFFE3EBEF),
+    surfaceContainerHighest = ShoreSurfaceVariant,
 )
 
 internal val DarkColorScheme = darkColorScheme(
@@ -49,6 +57,13 @@ internal val DarkColorScheme = darkColorScheme(
     surfaceVariant = NightSurfaceVariant,
     onSurfaceVariant = Color(0xFFBFC9CF),
     outline = Color(0xFF89949A),
+    surfaceDim = NightSea,
+    surfaceBright = Color(0xFF31414A),
+    surfaceContainerLowest = Color(0xFF07141B),
+    surfaceContainerLow = Color(0xFF13222A),
+    surfaceContainer = Color(0xFF17262E),
+    surfaceContainerHigh = Color(0xFF1E2E36),
+    surfaceContainerHighest = NightSurfaceVariant,
 )
 
 /**
