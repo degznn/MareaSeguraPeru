@@ -12,6 +12,7 @@
 
     <!-- Ajustes -->
     <string name="settings_title">Ajustes</string>
+    <string name="settings_subtitle">Unidades, puerto inicial, tema y fuentes de datos.</string>
     <string name="settings_wind_unit">Velocidad del viento</string>
     <string name="settings_wave_unit">Altura de ola</string>
     <string name="settings_default_zone">Puerto al abrir la app</string>

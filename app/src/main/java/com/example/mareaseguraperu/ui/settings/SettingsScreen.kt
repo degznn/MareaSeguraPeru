@@ -26,6 +26,7 @@ import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
+import com.example.mareaseguraperu.ui.common.PhotoHeader
 import com.example.mareaseguraperu.ui.common.asHeading
 
 /**
@@ -44,52 +45,60 @@ fun SettingsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .verticalScroll(rememberScrollState()),
     ) {
-        Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
-
-        SettingTitle(stringResource(R.string.settings_wind_unit))
-        ChoiceRow(WindUnit.entries, selected = settings.windUnit, label = { it.label }, onSelected = onWindUnitSelected)
-
-        SettingTitle(stringResource(R.string.settings_wave_unit))
-        ChoiceRow(WaveUnit.entries, selected = settings.waveUnit, label = { it.label }, onSelected = onWaveUnitSelected)
-
-        SettingTitle(stringResource(R.string.settings_default_zone))
-        ChoiceRow(
-            CoastalZones.available,
-            selected = settings.defaultZone,
-            label = { it.name },
-            onSelected = onDefaultZoneSelected,
+        PhotoHeader(
+            photo = R.drawable.photo_big_wave,
+            title = stringResource(R.string.settings_title),
+            subtitle = stringResource(R.string.settings_subtitle),
+            height = 200.dp,
         )
+        Column(
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
 
-        SettingTitle(stringResource(R.string.settings_default_audience))
-        ChoiceRow(UserAudience.entries, selected = settings.defaultAudience, label = { it.label }, onSelected = onDefaultAudienceSelected)
+            SettingTitle(stringResource(R.string.settings_wind_unit))
+            ChoiceRow(WindUnit.entries, selected = settings.windUnit, label = { it.label }, onSelected = onWindUnitSelected)
 
-        SettingTitle(stringResource(R.string.settings_theme))
-        ChoiceRow(ThemeMode.entries, selected = settings.themeMode, label = { it.label }, onSelected = onThemeModeSelected)
+            SettingTitle(stringResource(R.string.settings_wave_unit))
+            ChoiceRow(WaveUnit.entries, selected = settings.waveUnit, label = { it.label }, onSelected = onWaveUnitSelected)
 
-        SettingTitle(stringResource(R.string.settings_sources_title))
-        Text(
-            stringResource(R.string.settings_sources_body),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+            SettingTitle(stringResource(R.string.settings_default_zone))
+            ChoiceRow(
+                CoastalZones.available,
+                selected = settings.defaultZone,
+                label = { it.name },
+                onSelected = onDefaultZoneSelected,
+            )
 
-        SettingTitle(stringResource(R.string.settings_about_title))
-        Text(
-            stringResource(R.string.app_name) + " · " + AboutInfo.versionLabel(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
-        AboutInfo.sources.forEach { source ->
-            Text("• $source", style = MaterialTheme.typography.bodySmall)
+            SettingTitle(stringResource(R.string.settings_default_audience))
+            ChoiceRow(UserAudience.entries, selected = settings.defaultAudience, label = { it.label }, onSelected = onDefaultAudienceSelected)
+
+            SettingTitle(stringResource(R.string.settings_theme))
+            ChoiceRow(ThemeMode.entries, selected = settings.themeMode, label = { it.label }, onSelected = onThemeModeSelected)
+
+            SettingTitle(stringResource(R.string.settings_sources_title))
+            Text(
+                stringResource(R.string.settings_sources_body),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+
+            SettingTitle(stringResource(R.string.settings_about_title))
+            Text(
+                stringResource(R.string.app_name) + " · " + AboutInfo.versionLabel(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            AboutInfo.sources.forEach { source ->
+                Text("• $source", style = MaterialTheme.typography.bodySmall)
+            }
+            Text(stringResource(R.string.settings_photo_credits), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            AboutInfo.photoCredits.forEach { credit ->
+                Text("• $credit", style = MaterialTheme.typography.bodySmall)
+            }
+            Text(stringResource(R.string.settings_about_disclaimer), style = MaterialTheme.typography.bodySmall)
         }
-        Text(stringResource(R.string.settings_photo_credits), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-        AboutInfo.photoCredits.forEach { credit ->
-            Text("• $credit", style = MaterialTheme.typography.bodySmall)
-        }
-        Text(stringResource(R.string.settings_about_disclaimer), style = MaterialTheme.typography.bodySmall)
     }
 }
 

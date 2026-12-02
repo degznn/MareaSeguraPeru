@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,7 +45,9 @@ import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.FavoriteOrder
+import com.example.mareaseguraperu.ui.common.PhotoHeader
 import com.example.mareaseguraperu.ui.common.asLiveStatus
+import com.example.mareaseguraperu.ui.common.paddedItem
 
 /**
  * Lista de puertos guardados como favoritos, con el estado de su copia en la nube.
@@ -63,19 +66,20 @@ internal fun FavoritesScreen(
     val favorites = order.sort(CoastalZones.available.filter { it.id in favoriteZoneIds })
 
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp),
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text(
-                stringResource(R.string.favorites_intro),
-                modifier = Modifier.padding(top = 12.dp),
+            PhotoHeader(
+                photo = R.drawable.photo_lifeguard_tower,
+                title = stringResource(R.string.nav_favorites),
+                subtitle = stringResource(R.string.favorites_intro),
+                height = 200.dp,
             )
         }
         if (cloudSync != CloudSyncStatus.IDLE) {
-            item {
+            paddedItem {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         cloudSync.message,
@@ -93,7 +97,7 @@ internal fun FavoritesScreen(
             item { EmptyFavorites() }
         } else {
             if (favorites.size > 1) {
-                item {
+                paddedItem {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FavoriteOrder.entries.forEach { option ->
                             FilterChip(
@@ -106,6 +110,7 @@ internal fun FavoritesScreen(
                 }
             }
             items(favorites, key = { it.id }) { zone ->
+                Box(modifier = Modifier.padding(horizontal = 20.dp)) {
                 val openDescription = stringResource(R.string.favorites_open_description, zone.name)
                 val removeLabel = stringResource(R.string.favorites_remove)
                 val dismissState = rememberSwipeToDismissBoxState(
@@ -162,6 +167,7 @@ internal fun FavoritesScreen(
                             }
                         }
                     }
+                }
                 }
             }
         }
