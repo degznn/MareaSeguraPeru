@@ -6,6 +6,7 @@ import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.MarineConditions
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.PortAlert
+import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
@@ -116,6 +117,10 @@ class FakeSettingsRepository(initial: AppSettings = AppSettings()) : SettingsRep
 
     override suspend fun setDefaultAudience(audience: UserAudience) {
         state.value = state.value.copy(defaultAudience = audience)
+    }
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        state.value = state.value.copy(themeMode = mode)
     }
 }
 

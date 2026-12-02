@@ -10,6 +10,7 @@ import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.PortAlert
+import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
@@ -94,6 +95,10 @@ class MarineViewModel @JvmOverloads constructor(
 
     fun setDefaultAudience(audience: UserAudience) {
         viewModelScope.launch { settingsRepository.setDefaultAudience(audience) }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch { settingsRepository.setThemeMode(mode) }
     }
 
     /** Aplica el puerto y perfil por defecto al abrir la app y mantiene las unidades al día. */

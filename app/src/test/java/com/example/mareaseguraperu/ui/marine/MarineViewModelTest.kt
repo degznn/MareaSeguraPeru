@@ -7,6 +7,7 @@ import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.PortAlert
+import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
@@ -380,5 +381,14 @@ class MarineViewModelTest {
 
         assertEquals(setOf("paita"), viewModel.uiState.value.favoriteZoneIds)
         assertEquals(CoastalZones.mollendo.id, viewModel.uiState.value.selectedZone.id)
+    }
+
+    @Test
+    fun `cambiar el tema se guarda en los ajustes`() {
+        val viewModel = createViewModel()
+
+        viewModel.setThemeMode(ThemeMode.DARK)
+
+        assertEquals(ThemeMode.DARK, viewModel.uiState.value.settings.themeMode)
     }
 }

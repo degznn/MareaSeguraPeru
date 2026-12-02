@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.mareaseguraperu.domain.model.AppSettings
+import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
@@ -29,6 +30,7 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
             waveUnit = enumOrDefault(preferences[WAVE_UNIT], defaults.waveUnit),
             defaultZoneId = preferences[DEFAULT_ZONE] ?: defaults.defaultZoneId,
             defaultAudience = enumOrDefault(preferences[DEFAULT_AUDIENCE], defaults.defaultAudience),
+            themeMode = enumOrDefault(preferences[THEME_MODE], defaults.themeMode),
         )
     }
 
@@ -48,6 +50,10 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         dataStore.edit { it[DEFAULT_AUDIENCE] = audience.name }
     }
 
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { it[THEME_MODE] = mode.name }
+    }
+
     private inline fun <reified T : Enum<T>> enumOrDefault(name: String?, default: T): T =
         enumValues<T>().firstOrNull { it.name == name } ?: default
 
@@ -56,5 +62,6 @@ class DataStoreSettingsRepository(context: Context) : SettingsRepository {
         val WAVE_UNIT = stringPreferencesKey("wave_unit")
         val DEFAULT_ZONE = stringPreferencesKey("default_zone")
         val DEFAULT_AUDIENCE = stringPreferencesKey("default_audience")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
     }
 }
