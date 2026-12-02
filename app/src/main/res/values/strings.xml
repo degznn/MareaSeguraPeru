@@ -200,4 +200,10 @@
     <string name="settings_demo_title">Demostración</string>
     <string name="settings_demo_seed">Cargar avisos de prueba</string>
     <string name="settings_demo_note">Guarda en Firestore avisos marcados como «Aviso de prueba» para Mollendo, Callao y Paita. Requiere sesión iniciada.</string>
+    <string name="map_title">Mapa de puertos</string>
+    <string name="map_subtitle">Toca un puerto para ver sus condiciones.</string>
+    <string name="map_note">Mapa esquemático de referencia, no apto para navegación.</string>
+    <string name="map_list_title">Los 8 puertos</string>
+    <string name="map_canvas_description">Mapa del litoral peruano con los 8 puertos de la app. También están en la lista de abajo.</string>
+    <string name="map_open_conditions">ver condiciones</string>
 </resources>

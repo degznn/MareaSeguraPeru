@@ -37,6 +37,7 @@ import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AlertEvaluator
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.ui.account.AccountScreen
+import com.example.mareaseguraperu.ui.map.PortMapScreen
 import com.example.mareaseguraperu.ui.marine.BeachScreen
 import com.example.mareaseguraperu.ui.marine.FavoritesScreen
 import com.example.mareaseguraperu.ui.marine.FishingScreen
@@ -135,6 +136,7 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
                     onSaveAlert = viewModel::saveAlert,
                     onRemoveAlert = viewModel::removeAlert,
                     onRetryNotices = viewModel::retryNotices,
+                    onOpenMap = { navController.navigate(MAP_ROUTE) },
                     modifier = contentModifier,
                 )
             }
@@ -178,6 +180,16 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
                     modifier = contentModifier,
                 )
             }
+            composable(MAP_ROUTE) {
+                PortMapScreen(
+                    selectedZone = state.selectedZone,
+                    onZoneSelected = { zone ->
+                        viewModel.selectZone(zone)
+                        navController.popBackStack()
+                    },
+                    modifier = contentModifier,
+                )
+            }
             composable(ACCOUNT_ROUTE) {
                 LaunchedEffect(Unit) { viewModel.markAccountPromptSeen() }
                 AccountScreen(
@@ -218,3 +230,6 @@ private const val TAB_FADE_MS = 220
 
 /** Pantalla de cuenta: fuera de la barra inferior para no competir con las pestañas. */
 private const val ACCOUNT_ROUTE = "cuenta"
+
+/** Mapa interno de puertos, abierto desde Inicio. */
+private const val MAP_ROUTE = "mapa"

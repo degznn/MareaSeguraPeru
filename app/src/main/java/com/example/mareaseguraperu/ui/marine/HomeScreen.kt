@@ -70,6 +70,7 @@ internal fun HomeScreen(
     onRemoveAlert: () -> Unit,
     modifier: Modifier = Modifier,
     onRetryNotices: () -> Unit = {},
+    onOpenMap: () -> Unit = {},
 ) {
     RefreshableContent(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = modifier) {
         LazyColumn(
@@ -86,15 +87,13 @@ internal fun HomeScreen(
                 )
             }
             paddedItem {
-                val context = LocalContext.current
                 ExploreRow(
                     actions = listOf(
                         ExploreAction(Icons.AutoMirrored.Filled.List, stringResource(R.string.nav_fishing), onOpenFishing),
                         ExploreAction(MarineIcons.Beach, stringResource(R.string.nav_beach), onOpenBeach),
                         ExploreAction(Icons.Default.Favorite, stringResource(R.string.nav_favorites), onOpenFavorites),
-                        ExploreAction(Icons.Default.LocationOn, stringResource(R.string.open_map_short)) {
-                            context.openMap(ZoneMapLink.geoUri(state.selectedZone))
-                        },
+                        // Mapa interno con los 8 puertos; "Ver en el mapa" del resumen abre la app de mapas.
+                        ExploreAction(Icons.Default.LocationOn, stringResource(R.string.open_map_short), onOpenMap),
                     ),
                 )
             }
