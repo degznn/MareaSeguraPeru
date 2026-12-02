@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// Reglas de Firestore para MareaSegura Perú. Publícalas en la consola: Firestore Database → Reglas.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Perfil de cada cuenta (usuarios/{uid}) y sus favoritos y alertas: solo el dueño de la sesión.
+    match /usuarios/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Uso sin cuenta: datos por instalación con un identificador aleatorio que solo conoce ese teléfono.
+    match /instalaciones/{installationId}/{document=**} {
+      allow read, write: if true;
+    }
+  }
+}

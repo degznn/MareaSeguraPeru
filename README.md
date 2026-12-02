@@ -12,13 +12,14 @@ Aplicación Android (Kotlin + Jetpack Compose) para consultar **condiciones mar�
 | **Pesca** | Tabla deslizable por días cada 3 horas (viento, ráfaga, dirección, ola, período), columna «Ahora», mareas estimadas por día, enlace a la tabla oficial de DIHIDRONAV, «Mejores ventanas para salir» con IA, chat «Pregúntale al puerto» y botón para compartir. |
 | **Playa** | Resumen sencillo, recomendaciones preventivas, próximas horas, explicación con IA y chat. |
 | **Favoritos** | Puertos guardados (Room + Firestore), orden de norte a sur o A–Z, quitar deslizando, estado de la sincronización y puertos con alerta personal. |
-| **Ajustes** | Unidades de viento (km/h, nudos) y ola (metros, pies), puerto y perfil al abrir la app, tema claro/oscuro/según el sistema (DataStore) y «Acerca de» con versión y fuentes. |
+| **Ajustes** | «Mi cuenta» (iniciar sesión, crear cuenta o cerrar sesión), unidades de viento (km/h, nudos) y ola (metros, pies), puerto y perfil al abrir la app, tema claro/oscuro/según el sistema (DataStore) y «Acerca de» con versión y fuentes. |
 
 Además:
 
 - **Modo sin conexión:** el último pronóstico de cada puerto se guarda en Room y se muestra con el aviso «Datos guardados de las HH:mm (sin conexión)».
 - **Errores claros** según la causa (sin red, servidor, consulta) y **deslizar hacia abajo** para actualizar.
 - **Respuestas de IA copiables:** la explicación, las ventanas de salida y las respuestas del chat tienen botón «Copiar».
+- **Cuenta opcional:** al abrir la app por primera vez se ofrece iniciar sesión o crear una cuenta con correo y contraseña (Firebase Authentication), con «Continuar sin cuenta». Con sesión, los favoritos, las alertas y el perfil (nombre, público y puerto habitual) se guardan en la cuenta y vuelven en otro teléfono; al ingresar, lo que ya había en el equipo se copia a la cuenta. Incluye «¿Olvidaste tu contraseña?».
 - **Alertas personales:** umbral de ola y/o viento por puerto, guardado en Firestore; si las próximas 24 h lo superan, se muestra un aviso en Inicio y Pesca y una insignia en la pestaña.
 - **Accesibilidad:** descripciones para TalkBack en la tabla, mareas, chips y botones; encabezados de sección; mensajes de estado anunciados; textos escalables y contraste WCAG AA verificado por pruebas.
 
@@ -36,19 +37,20 @@ app/src/main/java/com/example/mareaseguraperu/
 ├── data/
 │   ├── remote/        Retrofit: Open-Meteo (marine + forecast) y Gemini
 │   ├── local/         Room (favoritos + caché de pronósticos, migración 1→2), DataStore, InstallationId
-│   ├── cloud/         Firestore: favoritos y alertas por instalación
+│   ├── cloud/         Firebase: cuentas (Auth), perfil, favoritos y alertas en Firestore
 │   └── repository/    Implementaciones (caché sin conexión, favoritos sincronizados, Gemini)
 ├── di/AppContainer    Contenedor simple de dependencias (una instancia por app)
 └── ui/
     ├── navigation/    NavHost, barra inferior, encabezado con degradado
     ├── marine/        Pantallas Inicio, Pesca, Playa, Favoritos, tarjetas y ViewModel
-    ├── settings/      Pantalla de ajustes
+    ├── account/       Pantalla de cuenta (ingresar, crear cuenta, recuperar contraseña)
+    ├── settings/      Pantalla de ajustes y sección «Mi cuenta»
     ├── common/        Utilidades de semántica (encabezados, regiones vivas)
     └── theme/         Paleta marítima, tipografía y formas (Material 3)
 ```
 
 - **Offline-first en favoritos:** Room es la fuente que observa la UI; cada cambio se copia a Firestore y, si la nube falla, el cambio local se conserva.
-- **Sin cuenta:** cada instalación tiene un identificador anónimo (`InstallationId`) para sus datos en Firestore.
+- **Dueño de los datos en la nube:** con sesión iniciada, `usuarios/{uid}`; sin cuenta, la instalación con su identificador anónimo (`InstallationId`). `CloudOwnerPath` elige la ruta y el ViewModel vuelve a sincronizar al entrar o salir de la cuenta.
 
 ## APIs y servicios
 
@@ -57,7 +59,8 @@ app/src/main/java/com/example/mareaseguraperu/
 | [Open-Meteo Marine](https://open-meteo.com/en/docs/marine-weather-api) `v1/marine` | `wave_height`, `wave_direction`, `wave_period`, `sea_level_height_msl` (4 días, hora de Lima). |
 | [Open-Meteo Forecast](https://open-meteo.com/en/docs) `v1/forecast` | `wind_speed_10m`, `wind_direction_10m`, `wind_gusts_10m`. |
 | Gemini API (`generateContent`) | Explicación del pronóstico, ventanas de salida y chat. Modelo por defecto: `gemini-3.5-flash-lite`. |
-| Firebase Firestore | `instalaciones/{id}/favoritos/{puerto}` y `instalaciones/{id}/alertas/{puerto}`. |
+| Firebase Authentication | Cuentas con correo y contraseña, recuperación de contraseña. |
+| Firebase Firestore | Perfil en `usuarios/{uid}` (`nombre`, `publico`, `puertoHabitual`) con `favoritos/{puerto}` y `alertas/{puerto}`; sin cuenta, las mismas subcolecciones en `instalaciones/{id}`. Reglas en [`firestore.rules`](firestore.rules). |
 | DIHIDRONAV | Enlace a la tabla oficial de mareas (la app no la descarga). |
 
 ## Configuración
@@ -67,7 +70,7 @@ app/src/main/java/com/example/mareaseguraperu/
    GEMINI_API_KEY=tu_clave
    ```
    Se expone como `BuildConfig.GEMINI_API_KEY`. Sin clave, la app funciona y solo las funciones de IA muestran error.
-2. **Firebase.** Descarga `google-services.json` de tu proyecto (paquete `com.example.mareaseguraperu`) y cópialo en `app/google-services.json` (está en `.gitignore`). En la consola, crea la base **Firestore (default)** en modo de prueba.
+2. **Firebase.** Descarga `google-services.json` de tu proyecto (paquete `com.example.mareaseguraperu`) y cópialo en `app/google-services.json` (está en `.gitignore`). En la consola, crea la base **Firestore (default)**, publica las reglas de [`firestore.rules`](firestore.rules) y, en **Authentication → Sign-in method**, activa «Correo electrónico/contraseña».
 3. **JDK.** Usa el JBR de Android Studio. Si Gradle elige otro JDK sin `jlink`, compila con:
    ```powershell
    .\gradlew.bat "-Porg.gradle.java.installations.auto-detect=false" "-Porg.gradle.java.installations.paths=C:\Program Files\Android\Android Studio\jbr" :app:assembleDebug
