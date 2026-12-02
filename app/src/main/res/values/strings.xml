@@ -70,7 +70,7 @@
     <!-- Mareas oficiales -->
     <string name="tides_official_title">Mareas oficiales</string>
     <string name="tides_official_short">Tabla oficial de DIHIDRONAV, la fuente para zarpar.</string>
-    <string name="tides_estimated_short">Estimación del modelo, no oficial</string>
+    <string name="tides_estimated_short">Estimadas (modelo Open-Meteo), no oficiales</string>
     <string name="tides_official_body">Las horas y alturas de marea las publica la Dirección de Hidrografía y Navegación (DIHIDRONAV). Esta app no las calcula: consúltalas en su sitio oficial antes de zarpar.</string>
     <string name="tides_official_action">Ver mareas en DIHIDRONAV</string>
 

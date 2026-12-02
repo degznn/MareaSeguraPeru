@@ -44,6 +44,14 @@ fun FishingTidesCard(points: List<MarineForecastPoint>, modifier: Modifier = Mod
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(stringResource(R.string.tides_estimated_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
+            // Rótulo visible antes de las horas: son estimaciones del modelo, la fuente oficial es DIHIDRONAV.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ReferenceNote(text = stringResource(R.string.tides_estimated_short), modifier = Modifier.weight(1f))
+                SeeMoreButton(sheetTitle = stringResource(R.string.tides_estimated_title)) {
+                    Text(stringResource(R.string.tides_estimated_note), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.tides_official_body), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
 
             if (events.isEmpty()) {
                 Text(stringResource(R.string.tides_no_data), style = MaterialTheme.typography.bodyMedium)
@@ -56,14 +64,6 @@ fun FishingTidesCard(points: List<MarineForecastPoint>, modifier: Modifier = Mod
                         color = MaterialTheme.colorScheme.primary,
                     )
                     dayEvents.forEach { event -> TideRow(event) }
-                }
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ReferenceNote(text = stringResource(R.string.tides_estimated_short), modifier = Modifier.weight(1f))
-                SeeMoreButton(sheetTitle = stringResource(R.string.tides_estimated_title)) {
-                    Text(stringResource(R.string.tides_estimated_note), style = MaterialTheme.typography.bodyLarge)
-                    Text(stringResource(R.string.tides_official_body), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
