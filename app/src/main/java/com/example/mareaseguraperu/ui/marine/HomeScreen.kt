@@ -101,6 +101,17 @@ internal fun HomeScreen(
                 ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected, showSearch = true)
             }
             paddedItem {
+                ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
+                    HomeSummary(
+                        state = state,
+                        forecast = forecast,
+                        settings = state.settings,
+                        onOpenFishing = onOpenFishing,
+                        onOpenBeach = onOpenBeach,
+                    )
+                }
+            }
+            paddedItem {
                 FavoriteToggle(state = state, onToggleFavorite = onToggleFavorite)
             }
             paddedItem {
@@ -113,17 +124,6 @@ internal fun HomeScreen(
                     onSave = onSaveAlert,
                     onRemove = onRemoveAlert,
                 )
-            }
-            paddedItem {
-                ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
-                    HomeSummary(
-                        state = state,
-                        forecast = forecast,
-                        settings = state.settings,
-                        onOpenFishing = onOpenFishing,
-                        onOpenBeach = onOpenBeach,
-                    )
-                }
             }
         }
     }
