@@ -16,6 +16,7 @@
     <string name="settings_wave_unit">Altura de ola</string>
     <string name="settings_default_zone">Puerto al abrir la app</string>
     <string name="settings_default_audience">Perfil al abrir la app</string>
+    <string name="settings_theme">Tema de la app</string>
     <string name="settings_sources_title">Fuentes de datos</string>
     <string name="settings_sources_body">Oleaje, viento y nivel del mar: Open-Meteo. Explicaciones: Gemini. Favoritos y alertas: Firebase Firestore. La información es referencial; revisa siempre los avisos oficiales de DICAPI y DIHIDRONAV.</string>
 

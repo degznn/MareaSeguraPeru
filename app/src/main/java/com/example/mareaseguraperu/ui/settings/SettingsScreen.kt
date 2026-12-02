@@ -20,6 +20,7 @@ import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CoastalZones
+import com.example.mareaseguraperu.domain.model.ThemeMode
 import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
@@ -35,6 +36,7 @@ fun SettingsScreen(
     onWaveUnitSelected: (WaveUnit) -> Unit,
     onDefaultZoneSelected: (CoastalZone) -> Unit,
     onDefaultAudienceSelected: (UserAudience) -> Unit,
+    onThemeModeSelected: (ThemeMode) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -62,6 +64,9 @@ fun SettingsScreen(
 
         SettingTitle(stringResource(R.string.settings_default_audience))
         ChoiceRow(UserAudience.entries, selected = settings.defaultAudience, label = { it.label }, onSelected = onDefaultAudienceSelected)
+
+        SettingTitle(stringResource(R.string.settings_theme))
+        ChoiceRow(ThemeMode.entries, selected = settings.themeMode, label = { it.label }, onSelected = onThemeModeSelected)
 
         SettingTitle(stringResource(R.string.settings_sources_title))
         Text(

@@ -157,6 +157,7 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
                     onWaveUnitSelected = viewModel::setWaveUnit,
                     onDefaultZoneSelected = viewModel::setDefaultZone,
                     onDefaultAudienceSelected = viewModel::setDefaultAudience,
+                    onThemeModeSelected = viewModel::setThemeMode,
                     modifier = contentModifier,
                 )
             }
