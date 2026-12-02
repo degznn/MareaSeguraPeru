@@ -41,7 +41,9 @@ import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UnitFormatter
 import com.example.mareaseguraperu.domain.model.ZoneMapLink
 import com.example.mareaseguraperu.ui.common.ImageCard
+import com.example.mareaseguraperu.ui.common.MarineIcons
 import com.example.mareaseguraperu.ui.common.PhotoHeader
+import com.example.mareaseguraperu.ui.common.StatTile
 import com.example.mareaseguraperu.ui.common.asLiveStatus
 import com.example.mareaseguraperu.ui.common.openMap
 import com.example.mareaseguraperu.ui.common.paddedItem
@@ -160,22 +162,26 @@ private fun HomeSummary(
         Text("${forecast.zone.name}, ${forecast.zone.region}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         AlertBanner(state = state, forecast = forecast)
         MarineConditionSummaryCard(MarineConditionEvaluator.evaluate(conditions))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            DataCard(
-                label = stringResource(R.string.home_wave),
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatTile(
+                icon = MarineIcons.Wave,
                 value = UnitFormatter.waveText(conditions.waveHeightMeters, settings.waveUnit),
+                label = stringResource(R.string.home_wave),
                 modifier = Modifier.weight(1f),
             )
-            DataCard(
-                label = stringResource(R.string.home_period),
+            StatTile(
+                icon = MarineIcons.Period,
                 value = "${conditions.wavePeriodSeconds.oneDecimal()} s",
+                label = stringResource(R.string.home_period),
+                modifier = Modifier.weight(1f),
+            )
+            StatTile(
+                icon = MarineIcons.Wind,
+                value = UnitFormatter.windText(conditions.windSpeedKmh, settings.windUnit),
+                label = stringResource(R.string.home_wind_from, CompassDirection.fromDegrees(conditions.windDirectionDegrees)),
                 modifier = Modifier.weight(1f),
             )
         }
-        DataCard(
-            label = stringResource(R.string.home_wind_from, CompassDirection.fromDegrees(conditions.windDirectionDegrees)),
-            value = UnitFormatter.windText(conditions.windSpeedKmh, settings.windUnit),
-        )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ShareForecastButton(forecast = forecast, settings = settings)
             MapButton(zone = forecast.zone)
