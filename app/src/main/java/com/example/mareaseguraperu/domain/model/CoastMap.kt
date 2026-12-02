@@ -64,15 +64,39 @@ object CoastMap {
     fun project(zone: CoastalZone, width: Float, height: Float): MapPoint =
         project(GeoPoint(zone.latitude, zone.longitude), width, height)
 
-    /** Puerto más cercano al toque, si está dentro de [maxDistance] píxeles. */
+    /**
+     * Posición de cada marcador. Los puertos muy cercanos (Mollendo y Matarani) se separan hacia el sur
+     * al menos [minGap] píxeles para que se puedan ver y tocar por separado.
+     */
+    fun markerPositions(
+        width: Float,
+        height: Float,
+        minGap: Float,
+        zones: List<CoastalZone> = CoastalZones.available,
+    ): Map<CoastalZone, MapPoint> {
+        val placed = linkedMapOf<CoastalZone, MapPoint>()
+        zones.map { it to project(it, width, height) }
+            .sortedBy { (_, point) -> point.y }
+            .forEach { (zone, point) ->
+                var position = point
+                while (placed.values.any { hypot(it.x - position.x, it.y - position.y) < minGap }) {
+                    position = position.copy(y = position.y + minGap / 2)
+                }
+                placed[zone] = position
+            }
+        return placed
+    }
+
+    /** Puerto cuyo marcador está más cerca del toque, si está dentro de [maxDistance] píxeles. */
     fun zoneAt(
         tap: MapPoint,
         width: Float,
         height: Float,
         maxDistance: Float,
+        minGap: Float = maxDistance,
         zones: List<CoastalZone> = CoastalZones.available,
-    ): CoastalZone? = zones
-        .map { zone -> zone to project(zone, width, height).let { hypot(it.x - tap.x, it.y - tap.y) } }
+    ): CoastalZone? = markerPositions(width, height, minGap, zones)
+        .map { (zone, point) -> zone to hypot(point.x - tap.x, point.y - tap.y) }
         .filter { (_, distance) -> distance <= maxDistance }
         .minByOrNull { (_, distance) -> distance }
         ?.first

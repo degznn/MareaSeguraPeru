@@ -117,7 +117,8 @@ private fun CoastCanvas(selectedZone: CoastalZone, onZoneSelected: (CoastalZone)
                         MapPoint(offset.x, offset.y),
                         size.width.toFloat(),
                         size.height.toFloat(),
-                        touchRadius,
+                        maxDistance = touchRadius,
+                        minGap = touchRadius,
                     )
                     zone?.let(onZoneSelected)
                 }
@@ -145,8 +146,8 @@ private fun CoastCanvas(selectedZone: CoastalZone, onZoneSelected: (CoastalZone)
         }
         drawPath(coastLine, colors.outline, style = Stroke(width = 2.dp.toPx()))
 
-        CoastalZones.available.forEach { zone ->
-            val point = CoastMap.project(zone, width, height).let { Offset(it.x, it.y) }
+        CoastMap.markerPositions(width, height, touchRadius).forEach { (zone, marker) ->
+            val point = Offset(marker.x, marker.y)
             val selected = zone == selectedZone
             drawCircle(colors.surface, radius = (if (selected) 11 else 8).dp.toPx(), center = point)
             drawCircle(
@@ -154,7 +155,7 @@ private fun CoastCanvas(selectedZone: CoastalZone, onZoneSelected: (CoastalZone)
                 radius = (if (selected) 8 else 6).dp.toPx(),
                 center = point,
             )
-            // Etiqueta hacia tierra (este) para no tapar el mar.
+            // Etiqueta hacia tierra (este); cerca del borde derecho va hacia el mar para no cortarse.
             val label = textMeasurer.measure(
                 zone.name,
                 style = TextStyle(
@@ -163,10 +164,9 @@ private fun CoastCanvas(selectedZone: CoastalZone, onZoneSelected: (CoastalZone)
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 ),
             )
-            drawText(
-                label,
-                topLeft = Offset(point.x + 12.dp.toPx(), point.y - label.size.height / 2f),
-            )
+            val gap = 12.dp.toPx()
+            val labelX = if (point.x + gap + label.size.width > width) point.x - gap - label.size.width else point.x + gap
+            drawText(label, topLeft = Offset(labelX, point.y - label.size.height / 2f))
         }
     }
 }

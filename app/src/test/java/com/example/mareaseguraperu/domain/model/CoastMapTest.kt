@@ -46,4 +46,16 @@ class CoastMapTest {
         val latitudes = CoastMap.coastline.map { it.latitude }
         assertEquals(latitudes.sortedDescending(), latitudes)
     }
+
+    @Test
+    fun `Mollendo y Matarani quedan separados y se pueden tocar por separado`() {
+        val gap = 40f
+        val positions = CoastMap.markerPositions(width, height, gap)
+        val mollendo = positions.getValue(CoastalZones.mollendo)
+        val matarani = positions.getValue(CoastalZones.matarani)
+
+        assertTrue(kotlin.math.hypot(mollendo.x - matarani.x, mollendo.y - matarani.y) >= gap)
+        assertEquals(CoastalZones.mollendo, CoastMap.zoneAt(mollendo, width, height, maxDistance = gap))
+        assertEquals(CoastalZones.matarani, CoastMap.zoneAt(matarani, width, height, maxDistance = gap))
+    }
 }
