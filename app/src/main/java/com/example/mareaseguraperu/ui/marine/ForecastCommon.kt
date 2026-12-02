@@ -61,7 +61,7 @@ internal fun ForecastStateContent(
             ForecastPhase.ERROR -> state.errorMessage?.let { ErrorContent(it, onRetry) }
             ForecastPhase.CONTENT -> state.forecast?.let { forecast ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    forecast.cachedAt?.let { savedAt -> OfflineBanner(OfflineNotice.message(savedAt)) }
+                    forecast.cachedAt?.let { savedAt -> OfflineBanner(OfflineNotice.short(savedAt), OfflineNotice.message(savedAt)) }
                     content(forecast)
                 }
             }
@@ -72,18 +72,28 @@ internal fun ForecastStateContent(
 
 private enum class ForecastPhase { LOADING, ERROR, CONTENT, EMPTY }
 
+/** Aviso de datos guardados: una línea con la hora y el detalle en "Ver más". */
 @Composable
-internal fun OfflineBanner(message: String) {
+internal fun OfflineBanner(shortMessage: String, fullMessage: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
-        Text(
-            message,
-            modifier = Modifier.padding(12.dp).asLiveStatus(),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Row(
+            modifier = Modifier.padding(start = 12.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                shortMessage,
+                modifier = Modifier.weight(1f).asLiveStatus(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SeeMoreButton(sheetTitle = stringResource(R.string.offline_title)) {
+                Text(fullMessage, style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.offline_body), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
     }
 }
 

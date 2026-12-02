@@ -12,4 +12,11 @@ class OfflineNoticeTest {
 
         assertTrue(message, message.startsWith("Datos guardados de las 10:30 (sin conexión)"))
     }
+
+    @Test
+    fun `la version corta cabe en una linea con la hora`() {
+        val short = OfflineNotice.short(1_796_139_000_000L, TimeZone.getTimeZone("America/Lima"))
+
+        assertTrue(short, short == "Sin conexión · datos de las 10:30")
+    }
 }

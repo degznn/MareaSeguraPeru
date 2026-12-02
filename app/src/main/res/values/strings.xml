@@ -173,4 +173,6 @@
     <string name="reference_note_short">Referencial · revisa los avisos de DICAPI y DIHIDRONAV</string>
     <string name="summary_how_title">Cómo se calcula</string>
     <string name="summary_how_body">Precaución desde %1$s m de ola o %2$s km/h de viento; exigente desde %3$s m o %4$s km/h. Es una guía visual, no un aviso oficial.</string>
+    <string name="offline_title">Datos sin conexión</string>
+    <string name="offline_body">La app muestra el último pronóstico guardado de este puerto. Desliza hacia abajo para actualizar cuando vuelva la conexión.</string>
 </resources>
