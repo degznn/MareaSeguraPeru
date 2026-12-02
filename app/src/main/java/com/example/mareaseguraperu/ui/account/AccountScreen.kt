@@ -2,6 +2,7 @@ package com.example.mareaseguraperu.ui.account
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.ui.common.PhotoHeader
+import com.example.mareaseguraperu.ui.common.SeeMoreButton
 import com.example.mareaseguraperu.ui.common.asLiveStatus
 
 /**
@@ -160,11 +162,18 @@ fun AccountScreen(
             TextButton(onClick = onContinueWithoutAccount, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text(stringResource(R.string.account_continue_without))
             }
-            Text(
-                stringResource(R.string.account_without_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.account_without_short),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                SeeMoreButton(sheetTitle = stringResource(R.string.account_why_title)) {
+                    Text(stringResource(R.string.account_why_body), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.account_without_note), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         }
     }
 }

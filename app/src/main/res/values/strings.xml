@@ -156,7 +156,7 @@
     <string name="zone_search_empty">No hay puertos que coincidan con “%1$s”.</string>
     <string name="zone_chip_description">Puerto de %1$s, %2$s</string>
     <string name="account_title">Tu cuenta</string>
-    <string name="account_subtitle">Guarda tus puertos, alertas y preferencias para usarlos en cualquier teléfono.</string>
+    <string name="account_subtitle">Tus puertos y alertas en cualquier teléfono.</string>
     <string name="account_mode_sign_in">Iniciar sesión</string>
     <string name="account_mode_sign_up">Crear cuenta</string>
     <string name="account_name">Nombre</string>
@@ -168,6 +168,9 @@
     <string name="account_forgot_password">¿Olvidaste tu contraseña?</string>
     <string name="account_google">Continuar con Google</string>
     <string name="account_continue_without">Continuar sin cuenta</string>
+    <string name="account_without_short">Sin cuenta, todo se guarda solo aquí.</string>
+    <string name="account_why_title">¿Para qué una cuenta?</string>
+    <string name="account_why_body">Con una cuenta, tus favoritos, alertas, público y puerto habitual se guardan en la nube y vuelven al iniciar sesión en otro teléfono. Puedes ingresar con correo y contraseña o con Google, y cerrar sesión cuando quieras desde Ajustes.</string>
     <string name="account_without_note">Sin cuenta puedes usar toda la app; tus favoritos y alertas se guardan solo para este teléfono. Puedes crear una cuenta después desde Ajustes.</string>
     <string name="settings_account_title">Mi cuenta</string>
     <string name="account_section_signed_out_title">Usas la app sin cuenta</string>
