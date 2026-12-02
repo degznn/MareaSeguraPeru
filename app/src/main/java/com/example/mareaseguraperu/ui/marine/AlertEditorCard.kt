@@ -30,6 +30,7 @@ import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.PortAlert
 import com.example.mareaseguraperu.domain.model.UnitFormatter
+import com.example.mareaseguraperu.ui.common.SeeMoreButton
 import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.common.asLiveStatus
 import kotlin.math.roundToInt
@@ -66,10 +67,17 @@ internal fun AlertEditorCard(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.asHeading(),
             )
-            Text(
-                stringResource(R.string.alert_description),
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.alert_short),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f),
+                )
+                SeeMoreButton(sheetTitle = stringResource(R.string.alert_help_title)) {
+                    Text(stringResource(R.string.alert_description), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.alert_help_body), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
 
             ThresholdRow(
                 label = stringResource(R.string.alert_wave_above, UnitFormatter.waveText(wave.toDouble(), settings.waveUnit)),

@@ -39,7 +39,7 @@
 
     <!-- Inicio -->
     <string name="home_title">Condiciones del mar</string>
-    <string name="home_subtitle">Elige un puerto para ver oleaje, viento y mareas referenciales.</string>
+    <string name="home_subtitle">Oleaje, viento y mareas por puerto.</string>
     <string name="home_favorite_add">Guardar como favorito</string>
     <string name="home_favorite_remove">Quitar de favoritos</string>
     <string name="home_favorite_saved">Guardado en favoritos</string>
@@ -112,6 +112,9 @@
     <string name="alert_save">Guardar alerta</string>
     <string name="alert_remove">Quitar</string>
     <string name="alert_saved_cloud">Alerta guardada en la nube (Firebase).</string>
+    <string name="alert_short">Aviso en la app si se superan.</string>
+    <string name="alert_help_title">Cómo funciona la alerta</string>
+    <string name="alert_help_body">Activa la ola, el viento o ambos y elige el valor máximo. Si el pronóstico de las próximas 24 horas lo supera, verás un aviso en Inicio y Pesca y un punto en la pestaña Inicio. Las alertas se guardan en la nube y no reemplazan los avisos oficiales de DICAPI.</string>
     <string name="alert_watching">Vigilando</string>
     <string name="alert_not_watching">Sin vigilar</string>
 
