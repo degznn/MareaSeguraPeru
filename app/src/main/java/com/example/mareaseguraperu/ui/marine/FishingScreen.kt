@@ -57,7 +57,7 @@ internal fun FishingScreen(
                 ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
             }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
-                paddedItem { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
+                paddedItem { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi, offline = state.forecast?.cachedAt != null) }
                 paddedItem {
                     AiExplanationCard(
                         state = state.fishingWindows,
@@ -66,6 +66,7 @@ internal fun FishingScreen(
                         description = stringResource(R.string.fishing_windows_description),
                         actionLabel = stringResource(R.string.fishing_windows_action),
                         loadingText = stringResource(R.string.fishing_windows_loading),
+                        offline = state.forecast?.cachedAt != null,
                     )
                 }
             }

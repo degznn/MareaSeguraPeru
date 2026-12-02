@@ -44,6 +44,7 @@ fun AiExplanationCard(
     description: String = stringResource(R.string.ai_explain_description),
     actionLabel: String = stringResource(R.string.ai_explain_action),
     loadingText: String = stringResource(R.string.ai_explain_loading),
+    offline: Boolean = false,
 ) {
     // La tarjeta crece con suavidad cuando llega la respuesta de la IA.
     OutlinedCard(modifier = modifier.fillMaxWidth().animateContentSize()) {
@@ -56,6 +57,14 @@ fun AiExplanationCard(
             when (state) {
                 AiExplanationState.Idle -> {
                     Text(description, style = MaterialTheme.typography.bodyMedium)
+                    // Con datos guardados (sin red) se avisa antes de intentar; el botón sigue disponible para reintentar.
+                    if (offline) {
+                        Text(
+                            stringResource(R.string.ai_offline),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                     Button(onClick = onExplain) { Text(actionLabel) }
                 }
 

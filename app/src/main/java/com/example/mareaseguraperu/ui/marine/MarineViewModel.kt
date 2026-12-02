@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mareaseguraperu.MareaSeguraApplication
+import com.example.mareaseguraperu.data.remote.AiErrorMessage
 import com.example.mareaseguraperu.data.remote.ForecastErrorMessage
 import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
@@ -255,11 +256,7 @@ class MarineViewModel @JvmOverloads constructor(
                     current.copy(
                         aiExplanation = result.fold(
                             onSuccess = { AiExplanationState.Success(it) },
-                            onFailure = {
-                                AiExplanationState.Error(
-                                    "No se pudo generar la explicación con IA. Revisa tu conexión e inténtalo nuevamente.",
-                                )
-                            },
+                            onFailure = { AiExplanationState.Error(AiErrorMessage.from(it)) },
                         ),
                     )
                 }
@@ -281,11 +278,7 @@ class MarineViewModel @JvmOverloads constructor(
                     current.copy(
                         fishingWindows = result.fold(
                             onSuccess = { AiExplanationState.Success(it) },
-                            onFailure = {
-                                AiExplanationState.Error(
-                                    "No se pudieron analizar los próximos días con IA. Revisa tu conexión e inténtalo nuevamente.",
-                                )
-                            },
+                            onFailure = { AiExplanationState.Error(AiErrorMessage.from(it)) },
                         ),
                     )
                 }
@@ -324,10 +317,10 @@ class MarineViewModel @JvmOverloads constructor(
                                     isWaiting = false,
                                 )
                             },
-                            onFailure = {
+                            onFailure = { error ->
                                 current.portChat.copy(
                                     isWaiting = false,
-                                    errorMessage = "No se pudo obtener respuesta. Revisa tu conexión e inténtalo nuevamente.",
+                                    errorMessage = AiErrorMessage.from(error),
                                 )
                             },
                         ),

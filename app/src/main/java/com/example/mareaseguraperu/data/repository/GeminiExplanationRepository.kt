@@ -1,6 +1,7 @@
 package com.example.mareaseguraperu.data.repository
 
 import com.example.mareaseguraperu.BuildConfig
+import com.example.mareaseguraperu.data.remote.AiNotConfiguredException
 import com.example.mareaseguraperu.data.remote.GeminiClient
 import com.example.mareaseguraperu.data.remote.GeminiContent
 import com.example.mareaseguraperu.data.remote.GeminiGenerationConfig
@@ -35,7 +36,7 @@ class GeminiExplanationRepository(
     ): String = generate(PortQuestionPrompt.build(forecast, audience, history, question))
 
     private suspend fun generate(prompt: String): String {
-        check(apiKey.isNotBlank()) { "Falta GEMINI_API_KEY en local.properties." }
+        if (apiKey.isBlank()) throw AiNotConfiguredException()
 
         val request = GeminiRequest(
             contents = listOf(GeminiContent(parts = listOf(GeminiPart(prompt)))),

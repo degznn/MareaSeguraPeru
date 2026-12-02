@@ -91,7 +91,7 @@
     <string name="ai_explain_title">Explicación con IA</string>
     <string name="ai_explain_description">Resumen sencillo del viento, el oleaje y las mareas.</string>
     <string name="ai_explain_action">Explicar con IA</string>
-    <string name="ai_explain_loading">Gemini está analizando los datos…</string>
+    <string name="ai_explain_loading">Preparando los datos del puerto y consultando a Gemini…</string>
     <string name="ai_regenerate">Volver a generar</string>
     <string name="ai_copy">Copiar</string>
     <string name="ai_copied">Copiado</string>
@@ -189,5 +189,6 @@
     <string name="summary_how_body">Precaución desde %1$s m de ola o %2$s km/h de viento; exigente desde %3$s m o %4$s km/h. Es una guía visual, no un aviso oficial.</string>
     <string name="offline_title">Datos sin conexión</string>
     <string name="offline_body">La app muestra el último pronóstico guardado de este puerto. Desliza hacia abajo para actualizar cuando vuelva la conexión.</string>
+    <string name="ai_offline">Sin conexión: la IA necesita internet.</string>
     <string name="ai_note_short">IA · referencial, revisa los avisos de DICAPI</string>
 </resources>

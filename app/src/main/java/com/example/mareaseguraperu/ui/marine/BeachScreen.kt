@@ -49,7 +49,7 @@ internal fun BeachScreen(
                 ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
             }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
-                paddedItem { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
+                paddedItem { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi, offline = state.forecast?.cachedAt != null) }
             }
             paddedItem {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
