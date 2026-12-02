@@ -3,9 +3,14 @@ package com.example.mareaseguraperu.ui.navigation
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -18,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -46,7 +52,16 @@ fun MareaSeguraApp(viewModel: MarineViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsState()
     // El tema sigue el ajuste del usuario: según el sistema, claro u oscuro.
     MareaSeguraPeruTheme(darkTheme = state.settings.themeMode.useDarkTheme(isSystemInDarkTheme())) {
-        AppScaffold(viewModel = viewModel, state = state)
+        Box {
+            AppScaffold(viewModel = viewModel, state = state)
+            // Franja oscura bajo la barra de estado: mantiene legibles la hora y los íconos al desplazar el contenido.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsTopHeight(WindowInsets.statusBars)
+                    .background(Color.Black.copy(alpha = 0.45f)),
+            )
+        }
     }
 }
 
