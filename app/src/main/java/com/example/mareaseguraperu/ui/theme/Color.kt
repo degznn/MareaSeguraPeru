@@ -11,6 +11,10 @@ val CoastalTeal = Color(0xFF1F7A8C)
 val CoastalTealLight = Color(0xFF8ED3DD)
 val CoastalMist = Color(0xFFCFEFF3)
 val CoastalDark = Color(0xFF0F5C69)
+
+// Acento turquesa para botones y elementos de acción (contraste AA con texto blanco).
+val TurquoiseAccent = Color(0xFF00707C)
+val TurquoiseAccentLight = Color(0xFF5FD4DE)
 val SandSunset = Color(0xFFC8813A)
 val SandLight = Color(0xFFF2BA82)
 val SandFoam = Color(0xFFFCE3C8)
