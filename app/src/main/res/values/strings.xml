@@ -47,8 +47,10 @@
     <string name="home_wave">Oleaje</string>
     <string name="home_period">Período</string>
     <string name="home_wind_from">Viento del %1$s</string>
-    <string name="home_open_fishing">Ver Pesca</string>
-    <string name="home_open_beach">Ver Playa</string>
+    <string name="home_open_fishing">Pesca</string>
+    <string name="home_open_beach">Playa</string>
+    <string name="home_open_fishing_hint">Tabla por días y mareas</string>
+    <string name="home_open_beach_hint">Recomendaciones para la playa</string>
     <string name="forecast_updated">Actualizado: %1$s</string>
 
     <!-- Pesca -->

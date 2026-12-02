@@ -40,6 +40,7 @@ import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UnitFormatter
 import com.example.mareaseguraperu.domain.model.ZoneMapLink
+import com.example.mareaseguraperu.ui.common.ImageCard
 import com.example.mareaseguraperu.ui.common.PhotoHeader
 import com.example.mareaseguraperu.ui.common.asLiveStatus
 import com.example.mareaseguraperu.ui.common.openMap
@@ -180,8 +181,20 @@ private fun HomeSummary(
             MapButton(zone = forecast.zone)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = onOpenFishing, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.home_open_fishing)) }
-            OutlinedButton(onClick = onOpenBeach, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.home_open_beach)) }
+            ImageCard(
+                photo = R.drawable.photo_fishing_boat,
+                title = stringResource(R.string.home_open_fishing),
+                subtitle = stringResource(R.string.home_open_fishing_hint),
+                onClick = onOpenFishing,
+                modifier = Modifier.weight(1f),
+            )
+            ImageCard(
+                photo = R.drawable.photo_beach_aerial,
+                title = stringResource(R.string.home_open_beach),
+                subtitle = stringResource(R.string.home_open_beach_hint),
+                onClick = onOpenBeach,
+                modifier = Modifier.weight(1f),
+            )
         }
         Text(stringResource(R.string.forecast_updated, ForecastTime.readable(conditions.observedAt)), style = MaterialTheme.typography.bodySmall)
     }
