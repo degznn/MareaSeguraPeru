@@ -8,7 +8,7 @@ Aplicación Android (Kotlin + Jetpack Compose) para consultar **condiciones mar�
 
 | Pestaña | Qué muestra |
 |---|---|
-| **Inicio** | Búsqueda y selector de puerto, favorito, alerta personal, resumen del nivel (bajo / precaución / exigente), oleaje, período y viento actuales; compartir el pronóstico y ver el puerto en el mapa. |
+| **Inicio** | Búsqueda y selector de puerto, avisos del puerto (Firestore), mapa interno de los 8 puertos, favorito, alerta personal, resumen del nivel (bajo / precaución / exigente), oleaje, período y viento actuales; compartir el pronóstico y ver el puerto en el mapa. |
 | **Pesca** | Tabla deslizable por días cada 3 horas (viento, ráfaga, dirección, ola, período), columna «Ahora», mareas estimadas por día, enlace a la tabla oficial de DIHIDRONAV, «Mejores ventanas para salir» con IA, chat «Pregúntale al puerto» y botón para compartir. |
 | **Playa** | Resumen sencillo, recomendaciones preventivas, próximas horas, explicación con IA y chat. |
 | **Favoritos** | Puertos guardados (Room + Firestore), orden de norte a sur o A–Z, quitar deslizando, estado de la sincronización y puertos con alerta personal. |
@@ -20,6 +20,9 @@ Además:
 - **Errores claros** según la causa (sin red, servidor, consulta) y **deslizar hacia abajo** para actualizar.
 - **Respuestas de IA copiables:** la explicación, las ventanas de salida y las respuestas del chat tienen botón «Copiar».
 - **Cuenta opcional:** al abrir la app por primera vez se ofrece iniciar sesión o crear una cuenta con correo y contraseña o con Google (Firebase Authentication + Credential Manager), con «Continuar sin cuenta». Con sesión, los favoritos, las alertas y el perfil (nombre, público y puerto habitual) se guardan en la cuenta y vuelven en otro teléfono; al ingresar, lo que ya había en el equipo se copia a la cuenta. Incluye «¿Olvidaste tu contraseña?».
+- **Avisos por puerto:** colección `avisos` de Firestore con estados cargando / sin avisos / error con reintento, fecha y fuente. Los avisos de demostración se marcan «Aviso de prueba» y se cargan desde Ajustes → Demostración (solo en compilaciones de depuración, con sesión iniciada).
+- **Mapa interno:** litoral peruano dibujado con Canvas (sin servicios de mapas ni claves) con los 8 puertos tocables y una lista accesible; tocar un puerto abre sus condiciones en Inicio. Es esquemático, no apto para navegación.
+- **Gemini con mensajes por causa:** sin conexión, IA sin configurar (falta la clave), límite de uso o servidor; con datos sin conexión la tarjeta avisa antes de intentar. Los prompts prohíben frases como «playa segura» o «puedes ingresar», y una prueba revisa que la app tampoco las use.
 - **Alertas personales:** umbral de ola y/o viento por puerto, guardado en Firestore; si las próximas 24 h lo superan, se muestra un aviso en Inicio y Pesca y una insignia en la pestaña.
 - **Accesibilidad:** descripciones para TalkBack en la tabla, mareas, chips y botones; encabezados de sección; mensajes de estado anunciados; textos escalables y contraste WCAG AA verificado por pruebas.
 
@@ -43,6 +46,7 @@ app/src/main/java/com/example/mareaseguraperu/
 └── ui/
     ├── navigation/    NavHost, barra inferior, encabezado con degradado
     ├── marine/        Pantallas Inicio, Pesca, Playa, Favoritos, tarjetas y ViewModel
+    ├── map/           Mapa interno de puertos (Canvas)
     ├── account/       Pantalla de cuenta (ingresar, crear cuenta, recuperar contraseña)
     ├── settings/      Pantalla de ajustes y sección «Mi cuenta»
     ├── common/        Utilidades de semántica (encabezados, regiones vivas)
@@ -60,7 +64,7 @@ app/src/main/java/com/example/mareaseguraperu/
 | [Open-Meteo Forecast](https://open-meteo.com/en/docs) `v1/forecast` | `wind_speed_10m`, `wind_direction_10m`, `wind_gusts_10m`. |
 | Gemini API (`generateContent`) | Explicación del pronóstico, ventanas de salida y chat. Modelo por defecto: `gemini-3.5-flash-lite`. |
 | Firebase Authentication | Cuentas con correo y contraseña o Google (selector de cuentas de Credential Manager), recuperación de contraseña. |
-| Firebase Firestore | Perfil en `usuarios/{uid}` (`nombre`, `publico`, `puertoHabitual`) con `favoritos/{puerto}` y `alertas/{puerto}`; sin cuenta, las mismas subcolecciones en `instalaciones/{id}`. Reglas en [`firestore.rules`](firestore.rules). |
+| Firebase Firestore | Perfil en `usuarios/{uid}` (`nombre`, `publico`, `puertoHabitual`) con `favoritos/{puerto}` y `alertas/{puerto}`; sin cuenta, las mismas subcolecciones en `instalaciones/{id}`. Avisos por puerto en `avisos/{id}` (`puerto`, `titulo`, `detalle`, `fuente`, `fecha`, `prueba`). Reglas en [`firestore.rules`](firestore.rules). |
 | DIHIDRONAV | Enlace a la tabla oficial de mareas (la app no la descarga). |
 
 ## Configuración
