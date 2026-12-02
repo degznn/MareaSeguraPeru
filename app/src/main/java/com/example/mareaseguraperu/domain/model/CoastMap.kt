@@ -48,6 +48,7 @@ object CoastMap {
         GeoPoint(-17.02, -72.02), // Mollendo
         GeoPoint(-17.64, -71.34), // Ilo
         GeoPoint(-18.35, -70.38), // límite con Chile
+        GeoPoint(-19.80, -70.20), // costa de Chile hasta el borde del mapa
     )
 
     /** Ancho / alto del mapa, corrigiendo la longitud por la latitud media para no deformarlo. */
