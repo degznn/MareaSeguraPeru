@@ -14,7 +14,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -83,17 +82,16 @@ private fun BeachAdviceCard(advice: List<String>) {
             Text(stringResource(R.string.beach_advice_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
             // La primera recomendación a la vista; todas en "Ver más".
             advice.firstOrNull()?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ReferenceNote(modifier = Modifier.weight(1f))
-                if (advice.size > 1) {
-                    SeeMoreButton(
-                        sheetTitle = stringResource(R.string.beach_advice_title),
-                        label = stringResource(R.string.beach_advice_more, advice.size),
-                    ) {
-                        advice.forEach { message -> Text("• $message", style = MaterialTheme.typography.bodyLarge) }
-                    }
+            // El botón va en su propia línea para que el aviso no quede apretado en tres renglones.
+            if (advice.size > 1) {
+                SeeMoreButton(
+                    sheetTitle = stringResource(R.string.beach_advice_title),
+                    label = stringResource(R.string.beach_advice_more, advice.size),
+                ) {
+                    advice.forEach { message -> Text("• $message", style = MaterialTheme.typography.bodyLarge) }
                 }
             }
+            ReferenceNote()
         }
     }
 }
