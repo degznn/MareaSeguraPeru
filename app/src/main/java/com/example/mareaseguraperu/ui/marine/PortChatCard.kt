@@ -120,11 +120,13 @@ private fun ChatBubble(message: ChatMessage) {
             color = if (isUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier.widthIn(max = 300.dp),
         ) {
-            Text(
-                message.text,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                Text(message.text, style = MaterialTheme.typography.bodyMedium)
+                // Las respuestas del asistente se pueden copiar para pegarlas en un mensaje.
+                if (!isUser) {
+                    CopyTextButton(text = message.text, label = stringResource(R.string.chat_title))
+                }
+            }
         }
     }
 }
