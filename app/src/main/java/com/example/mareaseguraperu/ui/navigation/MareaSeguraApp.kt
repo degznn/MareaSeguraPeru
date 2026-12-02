@@ -4,6 +4,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -59,9 +60,8 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
     } == true
 
     Scaffold(
-        topBar = {
-            MarineHeader(portName = state.selectedZone.name)
-        },
+        // Sin barra superior: cada pestaña tiene su encabezado con foto que llega hasta la barra de estado.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             NavigationBar {
                 AppDestination.entries.forEach { destination ->

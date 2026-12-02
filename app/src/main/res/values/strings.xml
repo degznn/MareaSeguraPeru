@@ -129,8 +129,6 @@
     <string name="table_now">Ahora</string>
     <string name="table_hour_short">%1$dh</string>
 
-    <!-- Encabezado -->
-    <string name="header_port">Puerto: %1$s · datos referenciales</string>
 
     <!-- Compartir -->
     <string name="share_forecast">Compartir</string>
