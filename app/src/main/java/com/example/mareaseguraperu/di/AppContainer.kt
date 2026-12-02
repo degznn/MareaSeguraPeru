@@ -1,6 +1,7 @@
 package com.example.mareaseguraperu.di
 
 import android.content.Context
+import com.example.mareaseguraperu.data.cloud.FirebaseAuthRepository
 import com.example.mareaseguraperu.data.cloud.FirestoreFavoritesDataSource
 import com.example.mareaseguraperu.data.cloud.FirestorePortAlertRepository
 import com.example.mareaseguraperu.data.local.DataStoreSettingsRepository
@@ -11,6 +12,7 @@ import com.example.mareaseguraperu.data.repository.GeminiExplanationRepository
 import com.example.mareaseguraperu.data.repository.OpenMeteoMarineRepository
 import com.example.mareaseguraperu.data.repository.RoomFavoriteZoneRepository
 import com.example.mareaseguraperu.data.repository.SyncedFavoriteZoneRepository
+import com.example.mareaseguraperu.domain.repository.AuthRepository
 import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
@@ -25,6 +27,8 @@ class AppContainer(context: Context) {
     private val appContext = context.applicationContext
     private val database by lazy { MareaSeguraDatabaseProvider.get(appContext) }
     private val installationId by lazy { InstallationId.get(appContext) }
+
+    val authRepository: AuthRepository by lazy { FirebaseAuthRepository() }
 
     val marineRepository: MarineRepository by lazy {
         CachedMarineRepository(remote = OpenMeteoMarineRepository(), dao = database.cachedForecastDao())
