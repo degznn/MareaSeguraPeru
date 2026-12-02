@@ -91,7 +91,7 @@ Requisitos: Android 7.0 (API 24) o superior; `compileSdk`/`targetSdk` 37.
 
 ## Capturas
 
-Tomadas en un Samsung Galaxy S25 Ultra (Android 16) con datos reales de Mollendo.
+Tomadas en un Samsung Galaxy S25 Ultra (Android 16) con datos reales de Mollendo, tema oscuro según el sistema.
 
 | Inicio | Pesca: tabla por días | Pesca: ventanas con IA |
 |---|---|---|
@@ -101,7 +101,7 @@ Tomadas en un Samsung Galaxy S25 Ultra (Android 16) con datos reales de Mollendo
 |---|---|---|
 | ![Chat del puerto](docs/capturas/pesca_chat.jpg) | ![Playa](docs/capturas/playa.jpg) | ![Ajustes](docs/capturas/ajustes.jpg) |
 
-Más: [Pesca (inicio de la pestaña)](docs/capturas/pesca.jpg) · [Favoritos](docs/capturas/favoritos.jpg).
+Más: [Pesca (inicio de la pestaña)](docs/capturas/pesca.jpg) · [Favoritos](docs/capturas/favoritos.jpg) · [Tu cuenta (iniciar sesión o crear cuenta)](docs/capturas/cuenta.jpg).
 
 ## Créditos
 
