@@ -75,7 +75,7 @@ internal fun HomeScreen(
                 }
             }
             item {
-                ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
+                ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected, showSearch = true)
             }
             item {
                 FavoriteToggle(state = state, onToggleFavorite = onToggleFavorite)
