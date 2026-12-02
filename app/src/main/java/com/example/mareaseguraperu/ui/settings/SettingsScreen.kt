@@ -2,6 +2,7 @@ package com.example.mareaseguraperu.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
@@ -12,6 +13,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -28,10 +30,12 @@ import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
 import com.example.mareaseguraperu.domain.repository.UserAccount
 import com.example.mareaseguraperu.ui.common.PhotoHeader
+import com.example.mareaseguraperu.ui.common.ReferenceNote
+import com.example.mareaseguraperu.ui.common.SeeMoreButton
 import com.example.mareaseguraperu.ui.common.asHeading
 
 /**
- * Pestaña Ajustes: cuenta, unidades, puerto y perfil por defecto (guardados con DataStore) y fuentes de datos.
+ * Pestaña Ajustes: cuenta, unidades, puerto y perfil por defecto (guardados con DataStore); fuentes y créditos en "Ver más".
  */
 @Composable
 fun SettingsScreen(
@@ -84,26 +88,24 @@ fun SettingsScreen(
             SettingTitle(stringResource(R.string.settings_theme))
             ChoiceRow(ThemeMode.entries, selected = settings.themeMode, label = { it.label }, onSelected = onThemeModeSelected)
 
-            SettingTitle(stringResource(R.string.settings_sources_title))
-            Text(
-                stringResource(R.string.settings_sources_body),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-
             SettingTitle(stringResource(R.string.settings_about_title))
             Text(
                 stringResource(R.string.app_name) + " · " + AboutInfo.versionLabel(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
-            AboutInfo.sources.forEach { source ->
-                Text("• $source", style = MaterialTheme.typography.bodySmall)
+            // Fuentes, créditos y aviso completo en una hoja para no alargar la pantalla.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ReferenceNote(modifier = Modifier.weight(1f))
+                SeeMoreButton(sheetTitle = stringResource(R.string.settings_about_sheet)) {
+                    Text(stringResource(R.string.settings_sources_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.settings_sources_body), style = MaterialTheme.typography.bodyMedium)
+                    AboutInfo.sources.forEach { source -> Text("• $source", style = MaterialTheme.typography.bodySmall) }
+                    Text(stringResource(R.string.settings_photo_credits), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    AboutInfo.photoCredits.forEach { credit -> Text("• $credit", style = MaterialTheme.typography.bodySmall) }
+                    Text(stringResource(R.string.settings_about_disclaimer), style = MaterialTheme.typography.bodyMedium)
+                }
             }
-            Text(stringResource(R.string.settings_photo_credits), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            AboutInfo.photoCredits.forEach { credit ->
-                Text("• $credit", style = MaterialTheme.typography.bodySmall)
-            }
-            Text(stringResource(R.string.settings_about_disclaimer), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

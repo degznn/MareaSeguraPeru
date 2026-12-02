@@ -12,13 +12,14 @@
 
     <!-- Ajustes -->
     <string name="settings_title">Ajustes</string>
-    <string name="settings_subtitle">Unidades, puerto inicial, tema y fuentes de datos.</string>
+    <string name="settings_subtitle">Cuenta, unidades y tema.</string>
     <string name="settings_wind_unit">Velocidad del viento</string>
     <string name="settings_wave_unit">Altura de ola</string>
     <string name="settings_default_zone">Puerto al abrir la app</string>
     <string name="settings_default_audience">Perfil al abrir la app</string>
     <string name="settings_theme">Tema de la app</string>
     <string name="settings_about_title">Acerca de</string>
+    <string name="settings_about_sheet">Acerca de y fuentes</string>
     <string name="settings_photo_credits">Fotografías</string>
     <string name="settings_about_disclaimer">Proyecto académico. Toda la información es referencial y no reemplaza los avisos oficiales de la Capitanía de Puerto (DICAPI) ni las tablas de DIHIDRONAV.</string>
     <string name="settings_sources_title">Fuentes de datos</string>
@@ -170,8 +171,8 @@
     <string name="account_without_note">Sin cuenta puedes usar toda la app; tus favoritos y alertas se guardan solo para este teléfono. Puedes crear una cuenta después desde Ajustes.</string>
     <string name="settings_account_title">Mi cuenta</string>
     <string name="account_section_signed_out_title">Usas la app sin cuenta</string>
-    <string name="account_section_signed_out_body">Tus favoritos y alertas se guardan solo en este teléfono.</string>
-    <string name="account_section_signed_in_body">Tus favoritos, alertas y preferencias se guardan en tu cuenta.</string>
+    <string name="account_section_signed_out_body">Datos solo en este teléfono.</string>
+    <string name="account_section_signed_in_body">Datos guardados en tu cuenta.</string>
     <string name="account_section_open">Iniciar sesión o crear cuenta</string>
     <string name="account_section_sign_out">Cerrar sesión</string>
     <string name="account_sign_out_title">¿Cerrar sesión?</string>
