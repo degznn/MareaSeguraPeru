@@ -12,6 +12,7 @@ import com.example.mareaseguraperu.domain.model.UserAudience
 import com.example.mareaseguraperu.domain.model.WaveUnit
 import com.example.mareaseguraperu.domain.model.WindUnit
 import com.example.mareaseguraperu.domain.repository.UserAccount
+import com.example.mareaseguraperu.domain.repository.UserProfile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -30,6 +31,7 @@ class MarineViewModelTest {
     private var settingsRepository = FakeSettingsRepository()
     private val alertRepository = FakeAlertRepository()
     private val authRepository = FakeAuthRepository()
+    private val profileRepository = FakeProfileRepository()
 
     private fun createViewModel() = MarineViewModel(
         Application(),
@@ -39,6 +41,7 @@ class MarineViewModelTest {
         settingsRepository,
         alertRepository,
         authRepository,
+        profileRepository,
     )
 
     @Test
@@ -432,5 +435,45 @@ class MarineViewModelTest {
         assertTrue(viewModel.uiState.value.alerts.isEmpty())
         assertTrue(alertRepository.stored.isEmpty())
         assertNull(viewModel.uiState.value.account)
+    }
+
+    @Test
+    fun `al iniciar sesion aplica las preferencias guardadas en el perfil`() {
+        profileRepository.profiles["u1"] = UserProfile(name = "Rosa", audience = UserAudience.BEACH_VISITOR, homeZoneId = "ilo")
+        val viewModel = createViewModel()
+
+        authRepository.account.value = UserAccount("u1", "rosa@mar.pe", "Rosa")
+
+        assertEquals(UserAudience.BEACH_VISITOR, viewModel.uiState.value.settings.defaultAudience)
+        assertEquals("ilo", viewModel.uiState.value.settings.defaultZoneId)
+    }
+
+    @Test
+    fun `una cuenta nueva guarda en su perfil el nombre y las preferencias del equipo`() {
+        settingsRepository = FakeSettingsRepository(AppSettings(defaultZoneId = "paita"))
+        createViewModel()
+
+        authRepository.account.value = UserAccount("u2", "luis@mar.pe", "Luis")
+
+        assertEquals(UserProfile(name = "Luis", audience = UserAudience.FISHER, homeZoneId = "paita"), profileRepository.profiles["u2"])
+    }
+
+    @Test
+    fun `con sesion iniciada el puerto por defecto tambien se guarda en el perfil`() {
+        authRepository.account.value = UserAccount("u1", "rosa@mar.pe", null)
+        val viewModel = createViewModel()
+
+        viewModel.setDefaultZone(CoastalZones.callao)
+
+        assertEquals("callao", profileRepository.profiles["u1"]?.homeZoneId)
+    }
+
+    @Test
+    fun `sin sesion los ajustes no tocan ningun perfil`() {
+        val viewModel = createViewModel()
+
+        viewModel.setDefaultAudience(UserAudience.BEACH_VISITOR)
+
+        assertTrue(profileRepository.profiles.isEmpty())
     }
 }

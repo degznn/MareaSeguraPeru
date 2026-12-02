@@ -16,8 +16,10 @@ import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
 import com.example.mareaseguraperu.domain.repository.PortAlertRepository
+import com.example.mareaseguraperu.domain.repository.ProfileRepository
 import com.example.mareaseguraperu.domain.repository.SettingsRepository
 import com.example.mareaseguraperu.domain.repository.UserAccount
+import com.example.mareaseguraperu.domain.repository.UserProfile
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -169,5 +171,19 @@ class FakeAuthRepository : AuthRepository {
 
     override fun signOut() {
         account.value = null
+    }
+}
+
+class FakeProfileRepository : ProfileRepository {
+    val profiles = mutableMapOf<String, UserProfile>()
+
+    override suspend fun fetch(uid: String): UserProfile? = profiles[uid]
+
+    override suspend fun saveName(uid: String, name: String) {
+        profiles[uid] = (profiles[uid] ?: UserProfile()).copy(name = name)
+    }
+
+    override suspend fun savePreferences(uid: String, audience: UserAudience, homeZoneId: String) {
+        profiles[uid] = (profiles[uid] ?: UserProfile()).copy(audience = audience, homeZoneId = homeZoneId)
     }
 }

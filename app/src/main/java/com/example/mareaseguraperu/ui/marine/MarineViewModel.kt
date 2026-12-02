@@ -19,10 +19,13 @@ import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
 import com.example.mareaseguraperu.domain.repository.PortAlertRepository
+import com.example.mareaseguraperu.domain.repository.ProfileRepository
 import com.example.mareaseguraperu.domain.repository.SettingsRepository
+import com.example.mareaseguraperu.domain.repository.UserAccount
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -35,6 +38,7 @@ class MarineViewModel @JvmOverloads constructor(
     private val settingsRepository: SettingsRepository = containerOf(application).settingsRepository,
     private val alertRepository: PortAlertRepository = containerOf(application).alertRepository,
     private val authRepository: AuthRepository = containerOf(application).authRepository,
+    private val profileRepository: ProfileRepository = containerOf(application).profileRepository,
 ) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(MarineUiState())
     val uiState: StateFlow<MarineUiState> = _uiState.asStateFlow()
@@ -80,7 +84,7 @@ class MarineViewModel @JvmOverloads constructor(
                 _uiState.update { it.copy(account = account) }
                 if (account?.uid != previousUid) {
                     previousUid = account?.uid
-                    onAccountChanged(signedIn = account != null)
+                    onAccountChanged(account)
                 }
             }
         }
@@ -90,9 +94,11 @@ class MarineViewModel @JvmOverloads constructor(
      * Los favoritos del equipo se suben a la cuenta al sincronizar. Los umbrales que el usuario tenía sin cuenta
      * se copian a su perfil si allí no existe uno para ese puerto, para no perder nada al iniciar sesión.
      */
-    private fun onAccountChanged(signedIn: Boolean) {
+    private fun onAccountChanged(account: UserAccount?) {
+        val signedIn = account != null
         val previousAlerts = _uiState.value.alerts.values.toList()
         syncFavorites()
+        account?.let(::loadProfile)
         viewModelScope.launch {
             runCatching {
                 withTimeout(CLOUD_TIMEOUT_MS) {
@@ -104,6 +110,42 @@ class MarineViewModel @JvmOverloads constructor(
             }
                 .onSuccess { alerts -> _uiState.update { it.copy(alerts = alerts) } }
                 .onFailure { Log.e("MarineViewModel", "No se pudieron leer los umbrales de la cuenta", it) }
+        }
+    }
+
+    /**
+     * Si la cuenta ya tiene preferencias (por ejemplo, de otro teléfono), se aplican en este equipo.
+     * Si es nueva, se guardan en su perfil las que el usuario ya tenía elegidas.
+     */
+    private fun loadProfile(account: UserAccount) {
+        viewModelScope.launch {
+            runCatching {
+                withTimeout(CLOUD_TIMEOUT_MS) {
+                    val profile = profileRepository.fetch(account.uid)
+                    if (profile != null && profile.hasPreferences) {
+                        profile.audience?.let { settingsRepository.setDefaultAudience(it) }
+                        profile.homeZoneId?.let { settingsRepository.setDefaultZone(it) }
+                    } else {
+                        val settings = _uiState.value.settings
+                        profileRepository.savePreferences(account.uid, settings.defaultAudience, settings.defaultZoneId)
+                    }
+                    val name = account.displayName
+                    if (profile?.name == null && !name.isNullOrBlank()) profileRepository.saveName(account.uid, name)
+                }
+            }.onFailure { Log.e("MarineViewModel", "No se pudo leer el perfil de la cuenta", it) }
+        }
+    }
+
+    /** Con sesión iniciada, el público y el puerto por defecto también se guardan en el perfil. */
+    private fun saveProfilePreferences() {
+        val uid = authRepository.account.value?.uid ?: return
+        viewModelScope.launch {
+            runCatching {
+                withTimeout(CLOUD_TIMEOUT_MS) {
+                    val settings = settingsRepository.settings.first()
+                    profileRepository.savePreferences(uid, settings.defaultAudience, settings.defaultZoneId)
+                }
+            }.onFailure { Log.e("MarineViewModel", "No se pudo guardar el perfil", it) }
         }
     }
 
@@ -128,11 +170,17 @@ class MarineViewModel @JvmOverloads constructor(
     }
 
     fun setDefaultZone(zone: CoastalZone) {
-        viewModelScope.launch { settingsRepository.setDefaultZone(zone.id) }
+        viewModelScope.launch {
+            settingsRepository.setDefaultZone(zone.id)
+            saveProfilePreferences()
+        }
     }
 
     fun setDefaultAudience(audience: UserAudience) {
-        viewModelScope.launch { settingsRepository.setDefaultAudience(audience) }
+        viewModelScope.launch {
+            settingsRepository.setDefaultAudience(audience)
+            saveProfilePreferences()
+        }
     }
 
     fun setThemeMode(mode: ThemeMode) {

@@ -5,6 +5,7 @@ import com.example.mareaseguraperu.data.cloud.CloudOwnerPath
 import com.example.mareaseguraperu.data.cloud.FirebaseAuthRepository
 import com.example.mareaseguraperu.data.cloud.FirestoreFavoritesDataSource
 import com.example.mareaseguraperu.data.cloud.FirestorePortAlertRepository
+import com.example.mareaseguraperu.data.cloud.FirestoreProfileRepository
 import com.example.mareaseguraperu.data.local.DataStoreSettingsRepository
 import com.example.mareaseguraperu.data.local.InstallationId
 import com.example.mareaseguraperu.data.local.MareaSeguraDatabaseProvider
@@ -18,6 +19,7 @@ import com.example.mareaseguraperu.domain.repository.FavoriteZoneRepository
 import com.example.mareaseguraperu.domain.repository.MarineExplanationRepository
 import com.example.mareaseguraperu.domain.repository.MarineRepository
 import com.example.mareaseguraperu.domain.repository.PortAlertRepository
+import com.example.mareaseguraperu.domain.repository.ProfileRepository
 import com.example.mareaseguraperu.domain.repository.SettingsRepository
 
 /**
@@ -50,4 +52,6 @@ class AppContainer(context: Context) {
     val settingsRepository: SettingsRepository by lazy { DataStoreSettingsRepository(appContext) }
 
     val alertRepository: PortAlertRepository by lazy { FirestorePortAlertRepository(cloudOwner) }
+
+    val profileRepository: ProfileRepository by lazy { FirestoreProfileRepository() }
 }
