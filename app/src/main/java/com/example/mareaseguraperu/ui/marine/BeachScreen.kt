@@ -2,6 +2,7 @@ package com.example.mareaseguraperu.ui.marine
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,7 +16,8 @@ import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.UserAudience
-import com.example.mareaseguraperu.ui.common.asHeading
+import com.example.mareaseguraperu.ui.common.PhotoHeader
+import com.example.mareaseguraperu.ui.common.paddedItem
 
 /**
  * Pestaña Playa: resumen sencillo y recomendaciones preventivas para visitantes del puerto elegido.
@@ -32,24 +34,25 @@ internal fun BeachScreen(
 ) {
     RefreshableContent(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = modifier) {
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text(stringResource(R.string.beach_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
-                    Text(UserAudience.BEACH_VISITOR.description)
-                }
+                PhotoHeader(
+                    photo = R.drawable.photo_beach_aerial,
+                    title = stringResource(R.string.beach_title),
+                    subtitle = UserAudience.BEACH_VISITOR.description,
+                    eyebrow = state.selectedZone.name,
+                )
             }
-            item {
+            paddedItem {
                 ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
             }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
                 item { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
             }
-            item {
+            paddedItem {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
                     BeachForecastContent(forecast, state.settings)
                 }

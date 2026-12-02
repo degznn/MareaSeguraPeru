@@ -2,6 +2,7 @@ package com.example.mareaseguraperu.ui.marine
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +22,8 @@ import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UserAudience
-import com.example.mareaseguraperu.ui.common.asHeading
+import com.example.mareaseguraperu.ui.common.PhotoHeader
+import com.example.mareaseguraperu.ui.common.paddedItem
 
 /**
  * Pestaña Pesca: tabla por días, mareas estimadas y enlace a las mareas oficiales del puerto elegido.
@@ -39,23 +41,24 @@ internal fun FishingScreen(
 ) {
     RefreshableContent(isRefreshing = state.isRefreshing, onRefresh = onRefresh, modifier = modifier) {
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text(stringResource(R.string.fishing_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.asHeading())
-                    Text(UserAudience.FISHER.description)
-                }
+                PhotoHeader(
+                    photo = R.drawable.photo_fishing_boat,
+                    title = stringResource(R.string.fishing_title),
+                    subtitle = UserAudience.FISHER.description,
+                    eyebrow = state.selectedZone.name,
+                )
             }
-            item {
+            paddedItem {
                 ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
             }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
                 item { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi) }
-                item {
+                paddedItem {
                     AiExplanationCard(
                         state = state.fishingWindows,
                         onExplain = onSuggestWindows,
@@ -66,7 +69,7 @@ internal fun FishingScreen(
                     )
                 }
             }
-            item {
+            paddedItem {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         AlertBanner(state = state, forecast = forecast)
