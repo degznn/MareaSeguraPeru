@@ -1,13 +1,14 @@
 package com.example.mareaseguraperu.domain.model
 
 /**
- * Preferencias del usuario. Por defecto: km/h, metros, Mollendo y perfil Pesca.
+ * Preferencias del usuario. Por defecto: km/h, metros, Mollendo, perfil Pesca y tema según el sistema.
  */
 data class AppSettings(
     val windUnit: WindUnit = WindUnit.KMH,
     val waveUnit: WaveUnit = WaveUnit.METERS,
     val defaultZoneId: String = CoastalZones.mollendo.id,
     val defaultAudience: UserAudience = UserAudience.FISHER,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
 ) {
     /** Puerto por defecto del catálogo; si el id guardado ya no existe, vuelve a Mollendo. */
     val defaultZone: CoastalZone
