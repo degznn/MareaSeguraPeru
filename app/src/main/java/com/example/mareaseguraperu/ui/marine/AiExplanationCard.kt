@@ -23,8 +23,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.R
+import com.example.mareaseguraperu.ui.common.ReferenceNote
+import com.example.mareaseguraperu.ui.common.SeeMoreButton
 import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.common.asLiveStatus
 import com.example.mareaseguraperu.ui.common.copyText
@@ -67,9 +70,20 @@ fun AiExplanationCard(
                 }
 
                 is AiExplanationState.Success -> {
-                    Text(state.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.asLiveStatus())
+                    // Vista previa corta; la respuesta completa se lee y se copia en "Ver más".
+                    Text(
+                        state.text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = PREVIEW_LINES,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.asLiveStatus(),
+                    )
                     Row {
-                        CopyTextButton(text = state.text, label = title)
+                        SeeMoreButton(sheetTitle = title) {
+                            Text(state.text, style = MaterialTheme.typography.bodyLarge)
+                            CopyTextButton(text = state.text, label = title)
+                            Text(stringResource(R.string.ai_disclaimer), style = MaterialTheme.typography.bodySmall)
+                        }
                         TextButton(onClick = onExplain) { Text(stringResource(R.string.ai_regenerate)) }
                     }
                 }
@@ -85,13 +99,13 @@ fun AiExplanationCard(
                 }
             }
 
-            Text(
-                stringResource(R.string.ai_disclaimer),
-                style = MaterialTheme.typography.bodySmall,
-            )
+            ReferenceNote(text = stringResource(R.string.ai_note_short))
         }
     }
 }
+
+/** Líneas visibles de una respuesta de IA antes de "Ver más". */
+internal const val PREVIEW_LINES = 4
 
 /** Copia la respuesta de la IA y confirma con el texto del botón. */
 @Composable
