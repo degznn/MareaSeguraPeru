@@ -1,6 +1,8 @@
 package com.example.mareaseguraperu.ui.common
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -30,4 +32,11 @@ fun Context.openMap(geoUri: String) {
     } catch (error: ActivityNotFoundException) {
         Log.w("ExternalActions", "No hay una app de mapas instalada", error)
     }
+}
+
+/**
+ * Copia un texto al portapapeles, por ejemplo una respuesta de la IA para pegarla en un mensaje.
+ */
+fun Context.copyText(label: String, text: String) {
+    getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(label, text))
 }

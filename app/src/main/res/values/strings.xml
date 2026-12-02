@@ -83,6 +83,8 @@
     <string name="ai_explain_action">Explicar con IA</string>
     <string name="ai_explain_loading">Gemini está analizando los datos…</string>
     <string name="ai_regenerate">Volver a generar</string>
+    <string name="ai_copy">Copiar</string>
+    <string name="ai_copied">Copiado</string>
     <string name="ai_disclaimer">Generado por IA a partir de datos de Open-Meteo. Es referencial: confirma siempre los avisos oficiales de la Capitanía de Puerto.</string>
 
     <!-- Pregúntale al puerto -->
