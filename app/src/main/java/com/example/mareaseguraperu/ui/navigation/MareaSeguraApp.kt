@@ -106,6 +106,7 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
                     onRefresh = viewModel::refresh,
                     onOpenFishing = { navController.navigateTo(AppDestination.FISHING) },
                     onOpenBeach = { navController.navigateTo(AppDestination.BEACH) },
+                    onOpenFavorites = { navController.navigateTo(AppDestination.FAVORITES) },
                     onSaveAlert = viewModel::saveAlert,
                     onRemoveAlert = viewModel::removeAlert,
                     modifier = contentModifier,

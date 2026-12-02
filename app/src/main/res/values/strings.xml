@@ -136,6 +136,7 @@
     <string name="share_forecast">Compartir</string>
     <string name="share_forecast_title">Compartir pronóstico de %1$s</string>
     <string name="open_map">Ver en el mapa</string>
+    <string name="open_map_short">Mapa</string>
     <string name="favorites_remove">Quitar de favoritos</string>
 
     <!-- Selector de puertos -->

@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -40,6 +42,8 @@ import com.example.mareaseguraperu.domain.model.MarineConditionEvaluator
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.UnitFormatter
 import com.example.mareaseguraperu.domain.model.ZoneMapLink
+import com.example.mareaseguraperu.ui.common.ExploreAction
+import com.example.mareaseguraperu.ui.common.ExploreRow
 import com.example.mareaseguraperu.ui.common.ImageCard
 import com.example.mareaseguraperu.ui.common.MarineIcons
 import com.example.mareaseguraperu.ui.common.PhotoHeader
@@ -62,6 +66,7 @@ internal fun HomeScreen(
     onRefresh: () -> Unit,
     onOpenFishing: () -> Unit,
     onOpenBeach: () -> Unit,
+    onOpenFavorites: () -> Unit = {},
     onSaveAlert: (maxWaveMeters: Double?, maxWindKmh: Double?) -> Unit,
     onRemoveAlert: () -> Unit,
     modifier: Modifier = Modifier,
@@ -78,6 +83,19 @@ internal fun HomeScreen(
                     title = stringResource(R.string.home_title),
                     subtitle = stringResource(R.string.home_subtitle),
                     eyebrow = stringResource(R.string.app_name),
+                )
+            }
+            paddedItem {
+                val context = LocalContext.current
+                ExploreRow(
+                    actions = listOf(
+                        ExploreAction(Icons.AutoMirrored.Filled.List, stringResource(R.string.nav_fishing), onOpenFishing),
+                        ExploreAction(Icons.Default.Place, stringResource(R.string.nav_beach), onOpenBeach),
+                        ExploreAction(Icons.Default.Favorite, stringResource(R.string.nav_favorites), onOpenFavorites),
+                        ExploreAction(Icons.Default.LocationOn, stringResource(R.string.open_map_short)) {
+                            context.openMap(ZoneMapLink.geoUri(state.selectedZone))
+                        },
+                    ),
                 )
             }
             paddedItem {
