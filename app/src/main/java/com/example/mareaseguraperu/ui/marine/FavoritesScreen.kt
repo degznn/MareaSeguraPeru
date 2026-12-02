@@ -22,7 +22,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -113,16 +112,12 @@ internal fun FavoritesScreen(
                 Box(modifier = Modifier.padding(horizontal = 20.dp)) {
                 val openDescription = stringResource(R.string.favorites_open_description, zone.name)
                 val removeLabel = stringResource(R.string.favorites_remove)
-                val dismissState = rememberSwipeToDismissBoxState(
-                    confirmValueChange = { value ->
-                        if (value != SwipeToDismissBoxValue.Settled) onRemoveFavorite(zone.id)
-                        value != SwipeToDismissBoxValue.Settled
-                    },
-                )
+                val dismissState = rememberSwipeToDismissBoxState()
                 // Deslizar quita el favorito; TalkBack ofrece la misma acción en su menú de acciones.
                 SwipeToDismissBox(
                     state = dismissState,
                     backgroundContent = { RemoveBackground() },
+                    onDismiss = { onRemoveFavorite(zone.id) },
                     modifier = Modifier.semantics {
                         customActions = listOf(
                             CustomAccessibilityAction(removeLabel) {
