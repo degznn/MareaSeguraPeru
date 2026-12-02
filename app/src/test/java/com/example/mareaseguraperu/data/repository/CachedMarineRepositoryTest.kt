@@ -7,12 +7,14 @@ import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.MarineConditions
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.repository.MarineRepository
+import java.io.IOException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.fail
 import org.junit.Test
-import java.io.IOException
 
 class CachedMarineRepositoryTest {
     private val dao = FakeDao()
@@ -92,5 +94,25 @@ class CachedMarineRepositoryTest {
         } catch (error: IOException) {
             assertEquals("Sin red", error.message)
         }
+    }
+
+    @Test
+    fun `si la red no responde a tiempo usa la cache`() = runTest {
+        val slowRemote = object : MarineRepository {
+            override suspend fun getForecast(zone: CoastalZone): MarineForecast {
+                delay(60_000)
+                error("No debería llegar aquí")
+            }
+        }
+        dao.rows["callao"] = CachedForecastEntity(
+            "callao",
+            com.example.mareaseguraperu.data.local.ForecastCacheCodec.encode(FakeRemote().getForecast(CoastalZones.callao)),
+            700L,
+        )
+        val repository = CachedMarineRepository(slowRemote, dao, now = { 1_000L }, timeoutMillis = 25_000L)
+
+        val forecast = repository.getForecast(CoastalZones.callao)
+
+        assertEquals(700L, forecast.cachedAt)
     }
 }
