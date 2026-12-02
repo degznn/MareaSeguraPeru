@@ -7,10 +7,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /**
- * Jerarquía tipográfica: títulos de pantalla marcados, títulos de tarjeta medios y cuerpo cómodo de leer al sol.
+ * Jerarquía tipográfica: títulos grandes sobre fotos, títulos de pantalla marcados, títulos de tarjeta medios y cuerpo cómodo de leer al sol.
  * Todo se define en sp para respetar el tamaño de letra elegido en el teléfono.
  */
 val Typography = Typography(
+    // Títulos sobre fotos: más pesados y un poco más juntos para leerse bien sobre la imagen.
+    headlineMedium = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 30.sp,
+        lineHeight = 36.sp,
+        letterSpacing = (-0.5).sp,
+    ),
     headlineSmall = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
@@ -50,6 +58,13 @@ val Typography = Typography(
         fontSize = 13.sp,
         lineHeight = 18.sp,
         letterSpacing = 0.3.sp,
+    ),
+    labelLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 1.sp,
     ),
     labelMedium = TextStyle(
         fontFamily = FontFamily.Default,
