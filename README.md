@@ -8,16 +8,17 @@ Aplicación Android (Kotlin + Jetpack Compose) para consultar **condiciones mar�
 
 | Pestaña | Qué muestra |
 |---|---|
-| **Inicio** | Selector de puerto, favorito, alerta personal, resumen del nivel (bajo / precaución / exigente), oleaje, período y viento actuales. |
-| **Pesca** | Tabla deslizable por días cada 3 horas (viento, ráfaga, dirección, ola, período), columna «Ahora», mareas estimadas por día, enlace a la tabla oficial de DIHIDRONAV, «Mejores ventanas para salir» con IA y chat «Pregúntale al puerto». |
+| **Inicio** | Búsqueda y selector de puerto, favorito, alerta personal, resumen del nivel (bajo / precaución / exigente), oleaje, período y viento actuales; compartir el pronóstico y ver el puerto en el mapa. |
+| **Pesca** | Tabla deslizable por días cada 3 horas (viento, ráfaga, dirección, ola, período), columna «Ahora», mareas estimadas por día, enlace a la tabla oficial de DIHIDRONAV, «Mejores ventanas para salir» con IA, chat «Pregúntale al puerto» y botón para compartir. |
 | **Playa** | Resumen sencillo, recomendaciones preventivas, próximas horas, explicación con IA y chat. |
-| **Favoritos** | Puertos guardados (Room + Firestore), estado de la sincronización y puertos con alerta personal. |
-| **Ajustes** | Unidades de viento (km/h, nudos) y ola (metros, pies), puerto y perfil al abrir la app (DataStore). |
+| **Favoritos** | Puertos guardados (Room + Firestore), orden de norte a sur o A–Z, quitar deslizando, estado de la sincronización y puertos con alerta personal. |
+| **Ajustes** | Unidades de viento (km/h, nudos) y ola (metros, pies), puerto y perfil al abrir la app, tema claro/oscuro/según el sistema (DataStore) y «Acerca de» con versión y fuentes. |
 
 Además:
 
 - **Modo sin conexión:** el último pronóstico de cada puerto se guarda en Room y se muestra con el aviso «Datos guardados de las HH:mm (sin conexión)».
 - **Errores claros** según la causa (sin red, servidor, consulta) y **deslizar hacia abajo** para actualizar.
+- **Respuestas de IA copiables:** la explicación, las ventanas de salida y las respuestas del chat tienen botón «Copiar».
 - **Alertas personales:** umbral de ola y/o viento por puerto, guardado en Firestore; si las próximas 24 h lo superan, se muestra un aviso en Inicio y Pesca y una insignia en la pestaña.
 - **Accesibilidad:** descripciones para TalkBack en la tabla, mareas, chips y botones; encabezados de sección; mensajes de estado anunciados; textos escalables y contraste WCAG AA verificado por pruebas.
 
@@ -81,7 +82,7 @@ app/src/main/java/com/example/mareaseguraperu/
 ```
 
 - **Pruebas unitarias (JVM):** dominio, repositorios con servicios falsos y `MarineViewModel` con `kotlinx-coroutines-test`.
-- **Pruebas instrumentadas:** DAOs de Room y migración 1→2 (`app/src/androidTest`).
+- **Pruebas instrumentadas:** DAOs de Room, migración 1→2 y ajustes en DataStore (`app/src/androidTest`).
 
 Requisitos: Android 7.0 (API 24) o superior; `compileSdk`/`targetSdk` 37.
 
