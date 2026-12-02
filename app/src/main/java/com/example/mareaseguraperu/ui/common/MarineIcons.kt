@@ -53,6 +53,27 @@ object MarineIcons {
         }
     }
 
+    /** Sol sobre el horizonte del mar: distingue Playa del ícono de ubicación del mapa. */
+    val Beach: ImageVector by lazy {
+        icon("Playa") {
+            moveTo(7f, 14f)
+            arcTo(5f, 5f, 0f, isMoreThanHalf = false, isPositiveArc = true, x1 = 17f, y1 = 14f)
+            moveTo(12f, 3f)
+            lineTo(12f, 5f)
+            moveTo(4.5f, 6.5f)
+            lineTo(6f, 8f)
+            moveTo(19.5f, 6.5f)
+            lineTo(18f, 8f)
+            moveTo(2f, 14f)
+            lineTo(22f, 14f)
+            moveTo(3f, 18f)
+            curveTo(5f, 18f, 5f, 16.5f, 7.5f, 16.5f)
+            curveTo(10f, 16.5f, 10f, 18f, 12f, 18f)
+            curveTo(14f, 18f, 14f, 16.5f, 16.5f, 16.5f)
+            curveTo(19f, 16.5f, 19f, 18f, 21f, 18f)
+        }
+    }
+
     private fun icon(name: String, block: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit): ImageVector =
         ImageVector.Builder(
             name = name,

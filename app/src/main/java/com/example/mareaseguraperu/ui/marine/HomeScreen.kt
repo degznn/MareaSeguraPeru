@@ -16,7 +16,6 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -90,7 +89,7 @@ internal fun HomeScreen(
                 ExploreRow(
                     actions = listOf(
                         ExploreAction(Icons.AutoMirrored.Filled.List, stringResource(R.string.nav_fishing), onOpenFishing),
-                        ExploreAction(Icons.Default.Place, stringResource(R.string.nav_beach), onOpenBeach),
+                        ExploreAction(MarineIcons.Beach, stringResource(R.string.nav_beach), onOpenBeach),
                         ExploreAction(Icons.Default.Favorite, stringResource(R.string.nav_favorites), onOpenFavorites),
                         ExploreAction(Icons.Default.LocationOn, stringResource(R.string.open_map_short)) {
                             context.openMap(ZoneMapLink.geoUri(state.selectedZone))

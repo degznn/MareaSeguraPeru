@@ -5,10 +5,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.mareaseguraperu.R
+import com.example.mareaseguraperu.ui.common.MarineIcons
 
 /**
  * Destinos de la barra de navegación inferior.
@@ -20,7 +20,7 @@ enum class AppDestination(
 ) {
     HOME(route = "inicio", labelRes = R.string.nav_home, icon = Icons.Default.Home),
     FISHING(route = "pesca", labelRes = R.string.nav_fishing, icon = Icons.AutoMirrored.Filled.List),
-    BEACH(route = "playa", labelRes = R.string.nav_beach, icon = Icons.Default.Place),
+    BEACH(route = "playa", labelRes = R.string.nav_beach, icon = MarineIcons.Beach),
     FAVORITES(route = "favoritos", labelRes = R.string.nav_favorites, icon = Icons.Default.Favorite),
     SETTINGS(route = "ajustes", labelRes = R.string.nav_settings, icon = Icons.Default.Settings),
     ;
