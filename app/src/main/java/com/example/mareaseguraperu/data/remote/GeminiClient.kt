@@ -9,6 +9,7 @@ object GeminiClient {
     val service: GeminiService by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
+            .client(HttpClients.ai)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(GeminiService::class.java)

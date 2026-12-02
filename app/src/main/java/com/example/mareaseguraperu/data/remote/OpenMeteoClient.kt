@@ -9,6 +9,7 @@ object OpenMeteoClient {
 
     private fun retrofit(baseUrl: String): Retrofit = Retrofit.Builder()
         .baseUrl(baseUrl)
+        .client(HttpClients.forecast)
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
