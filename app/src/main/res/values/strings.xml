@@ -21,9 +21,9 @@
     <string name="settings_about_title">Acerca de</string>
     <string name="settings_about_sheet">Acerca de y fuentes</string>
     <string name="settings_photo_credits">Fotografías</string>
-    <string name="settings_about_disclaimer">Proyecto académico. Toda la información es referencial y no reemplaza los avisos oficiales de la Capitanía de Puerto (DICAPI) ni las tablas de DIHIDRONAV.</string>
+    <string name="settings_about_disclaimer">Proyecto académico. Información referencial: no reemplaza los avisos de DICAPI ni DIHIDRONAV.</string>
     <string name="settings_sources_title">Fuentes de datos</string>
-    <string name="settings_sources_body">Oleaje, viento y nivel del mar: Open-Meteo. Explicaciones: Gemini. Favoritos y alertas: Firebase Firestore. La información es referencial; revisa siempre los avisos oficiales de DICAPI y DIHIDRONAV.</string>
+    <string name="settings_sources_body">Mar: Open-Meteo. IA: Gemini. Nube: Firebase. Información referencial.</string>
 
     <!-- Favoritos -->
     <string name="favorites_intro">Tus puertos a un toque.</string>
@@ -31,7 +31,7 @@
     <string name="favorites_open">Ver</string>
     <string name="favorites_open_description">Ver el pronóstico de %1$s</string>
     <string name="favorites_empty_title">Aún no tienes puertos favoritos</string>
-    <string name="favorites_empty_body">Guárdalos desde Inicio con “Guardar como favorito”.</string>
+    <string name="favorites_empty_body">Toca el corazón en Inicio para guardar uno.</string>
     <string name="favorites_with_alert">" Con alerta personal"</string>
 
     <!-- Estados del pronóstico -->
@@ -40,7 +40,7 @@
 
     <!-- Inicio -->
     <string name="home_title">Condiciones del mar</string>
-    <string name="home_subtitle">Oleaje, viento y mareas por puerto.</string>
+    <string name="home_subtitle">Oleaje, viento y mareas.</string>
     <string name="home_favorite_add">Guardar como favorito</string>
     <string name="home_favorite_remove">Quitar de favoritos</string>
     <string name="home_favorite_saved">Guardado en favoritos</string>
@@ -50,61 +50,63 @@
     <string name="home_wind_from">Viento del %1$s</string>
     <string name="home_open_fishing">Pesca</string>
     <string name="home_open_beach">Playa</string>
-    <string name="home_open_fishing_hint">Tabla por días y mareas</string>
-    <string name="home_open_beach_hint">Recomendaciones para la playa</string>
+    <string name="home_open_fishing_hint">Tabla y mareas</string>
+    <string name="home_open_beach_hint">Para bañistas</string>
     <string name="forecast_updated">Actualizado: %1$s</string>
 
     <!-- Pesca -->
     <string name="fishing_title">Planifica tu faena</string>
-    <string name="fishing_subtitle">Viento, oleaje y mareas para tu salida.</string>
+    <string name="fishing_subtitle">Viento, oleaje y mareas.</string>
     <string name="fishing_windows_title">Mejores ventanas para salir</string>
-    <string name="fishing_windows_description">Franjas con menos viento y oleaje en los próximos días.</string>
+    <string name="fishing_windows_description">Horas con menos viento y oleaje.</string>
     <string name="fishing_windows_action">Buscar ventanas</string>
-    <string name="fishing_windows_loading">Gemini está comparando los próximos días…</string>
+    <string name="fishing_windows_loading">Buscando las mejores horas…</string>
 
     <!-- Mareas -->
     <string name="tides_estimated_title">Mareas estimadas</string>
     <string name="tides_no_data">No hay datos de nivel del mar del modelo para este puerto.</string>
-    <string name="tides_estimated_note">Estimación del modelo Open-Meteo: nivel del mar respecto al nivel medio y hora aproximada. Puede diferir de la tabla oficial de DIHIDRONAV.</string>
+    <string name="tides_estimated_note">Estimación de Open-Meteo. Puede diferir de la tabla oficial.</string>
 
     <!-- Mareas oficiales -->
     <string name="tides_official_title">Mareas oficiales</string>
-    <string name="tides_official_short">Tabla oficial de DIHIDRONAV, la fuente para zarpar.</string>
+    <string name="tides_official_short">La fuente oficial para zarpar.</string>
     <string name="tides_estimated_short">Estimadas (modelo Open-Meteo), no oficiales</string>
-    <string name="tides_official_body">Las horas y alturas de marea las publica la Dirección de Hidrografía y Navegación (DIHIDRONAV). Esta app no las calcula: consúltalas en su sitio oficial antes de zarpar.</string>
+    <string name="tides_official_body">Las mareas oficiales las publica DIHIDRONAV. Consúltalas antes de zarpar.</string>
     <string name="tides_official_action">Ver mareas en DIHIDRONAV</string>
 
     <!-- Playa -->
-    <string name="beach_title">Planifica tu visita a la playa</string>
-    <string name="beach_subtitle">Revisa el mar antes de ir.</string>
+    <string name="beach_title">¿Vamos a la playa?</string>
+    <string name="beach_subtitle">Cómo está el mar hoy.</string>
     <string name="beach_advice_more">Ver las %1$d recomendaciones</string>
 
     <!-- Playa: resumen -->
     <string name="beach_zone_title">Playas de %1$s, %2$s</string>
     <string name="beach_wind">Viento %1$s</string>
-    <string name="beach_next_hours">Próximas horas</string>
-    <string name="beach_advice_title">Antes de entrar al mar</string>
+    <string name="beach_next_hours">Cómo sigue el mar</string>
+    <string name="beach_advice_title">Antes de entrar</string>
     <string name="beach_hour_wave">Ola %1$s</string>
+    <string name="beach_waves">Olas</string>
+    <string name="beach_wind_label">Viento</string>
     <string name="beach_hour_wind">Viento %1$s</string>
 
     <!-- Tarjetas de IA -->
     <string name="ai_explain_title">Explicación con IA</string>
-    <string name="ai_explain_description">Resumen sencillo del viento, el oleaje y las mareas.</string>
+    <string name="ai_explain_description">El mar de hoy, en palabras simples.</string>
     <string name="ai_explain_action">Explicar con IA</string>
-    <string name="ai_explain_loading">Preparando los datos del puerto y consultando a Gemini…</string>
+    <string name="ai_explain_loading">Consultando a Gemini…</string>
     <string name="ai_regenerate">Volver a generar</string>
     <string name="ai_copy">Copiar</string>
     <string name="ai_copied">Copiado</string>
-    <string name="ai_disclaimer">Generado por IA a partir de datos de Open-Meteo. Es referencial: confirma siempre los avisos oficiales de la Capitanía de Puerto.</string>
+    <string name="ai_disclaimer">Generado por IA. Es referencial: revisa los avisos oficiales.</string>
 
     <!-- Pregúntale al puerto -->
     <string name="chat_title">Pregúntale al puerto</string>
-    <string name="chat_intro">Pregunta por viento, oleaje o mareas.</string>
+    <string name="chat_intro">Pregunta por viento, olas o mareas.</string>
     <string name="chat_answer_title">Respuesta del puerto</string>
-    <string name="chat_waiting">Gemini está revisando el pronóstico…</string>
+    <string name="chat_waiting">Revisando el pronóstico…</string>
     <string name="chat_input_label">Tu pregunta</string>
     <string name="chat_send">Preguntar</string>
-    <string name="chat_disclaimer">Respuestas generadas por IA con datos de Open-Meteo. Son referenciales: confirma siempre los avisos oficiales de la Capitanía de Puerto.</string>
+    <string name="chat_disclaimer">Respuestas de IA, referenciales.</string>
     <string-array name="chat_suggestions">
         <item>¿A qué hora habrá menos viento hoy?</item>
         <item>¿Cómo cambia el oleaje mañana?</item>
@@ -113,7 +115,7 @@
 
     <!-- Alerta personal -->
     <string name="alert_title">Mi alerta para %1$s</string>
-    <string name="alert_description">Te avisamos en la app si en las próximas 24 horas el pronóstico supera estos valores.</string>
+    <string name="alert_description">Te avisamos si el pronóstico supera estos valores.</string>
     <string name="alert_wave_above">Ola mayor a %1$s</string>
     <string name="alert_wind_above">Viento mayor a %1$s</string>
     <string name="alert_save">Guardar alerta</string>
@@ -121,16 +123,16 @@
     <string name="alert_saved_cloud">Alerta guardada en la nube (Firebase).</string>
     <string name="alert_short">Aviso en la app si se superan.</string>
     <string name="alert_help_title">Cómo funciona la alerta</string>
-    <string name="alert_help_body">Activa la ola, el viento o ambos y elige el valor máximo. Si el pronóstico de las próximas 24 horas lo supera, verás un aviso en Inicio y Pesca y un punto en la pestaña Inicio. Las alertas se guardan en la nube y no reemplazan los avisos oficiales de DICAPI.</string>
+    <string name="alert_help_body">Elige el oleaje o viento máximo. Si el pronóstico de 24 horas lo supera, verás un aviso en Inicio. No reemplaza los avisos oficiales.</string>
     <string name="alert_watching">Vigilando</string>
     <string name="alert_not_watching">Sin vigilar</string>
 
     <!-- Tabla de Pesca -->
     <string name="table_title">Viento y oleaje por días</string>
-    <string name="table_subtitle">Cada 3 horas · desliza para ver más días</string>
+    <string name="table_subtitle">Cada 3 horas · desliza →</string>
     <string name="table_help">Cómo leer la tabla</string>
     <string name="table_no_data">No hay datos horarios disponibles para este puerto.</string>
-    <string name="table_legend">Barra clara: ráfaga; barra intensa: viento promedio. Las flechas indican hacia dónde avanza el viento o el oleaje y la letra de dónde viene. Datos referenciales de Open-Meteo: verifica los avisos oficiales de la Capitanía antes de zarpar.</string>
+    <string name="table_legend">Barra clara: ráfaga. Barra intensa: viento promedio. La flecha indica hacia dónde va; la letra, de dónde viene.</string>
     <string name="table_day">Día</string>
     <string name="table_hour">Hora</string>
     <string name="table_wind">Viento\n%1$s</string>
@@ -156,7 +158,7 @@
     <string name="zone_search_empty">No hay puertos que coincidan con “%1$s”.</string>
     <string name="zone_chip_description">Puerto de %1$s, %2$s</string>
     <string name="account_title">Tu cuenta</string>
-    <string name="account_subtitle">Tus puertos y alertas en cualquier teléfono.</string>
+    <string name="account_subtitle">Tus puertos y alertas en la nube.</string>
     <string name="account_mode_sign_in">Iniciar sesión</string>
     <string name="account_mode_sign_up">Crear cuenta</string>
     <string name="account_name">Nombre</string>
@@ -170,8 +172,8 @@
     <string name="account_continue_without">Continuar sin cuenta</string>
     <string name="account_without_short">Sin cuenta, todo se guarda solo aquí.</string>
     <string name="account_why_title">¿Para qué una cuenta?</string>
-    <string name="account_why_body">Con una cuenta, tus favoritos, alertas, público y puerto habitual se guardan en la nube y vuelven al iniciar sesión en otro teléfono. Inicia sesión con correo y contraseña o con Google, y ciérrala cuando quieras desde Ajustes.</string>
-    <string name="account_without_note">Sin cuenta puedes usar toda la app; tus favoritos y alertas se guardan solo para este teléfono. Puedes crear una cuenta después desde Ajustes.</string>
+    <string name="account_why_body">Tus favoritos y alertas se guardan en la nube y los recuperas en otro teléfono.</string>
+    <string name="account_without_note">Sin cuenta puedes usar toda la app; tus datos quedan solo en este teléfono.</string>
     <string name="settings_account_title">Mi cuenta</string>
     <string name="account_section_signed_out_title">Usas la app sin cuenta</string>
     <string name="account_section_signed_out_body">Datos solo en este teléfono.</string>
@@ -179,16 +181,16 @@
     <string name="account_section_open">Iniciar sesión o crear cuenta</string>
     <string name="account_section_sign_out">Cerrar sesión</string>
     <string name="account_sign_out_title">¿Cerrar sesión?</string>
-    <string name="account_sign_out_body">Tus datos quedan guardados en tu cuenta. En este teléfono seguirás usando la app sin cuenta.</string>
+    <string name="account_sign_out_body">Tus datos siguen guardados en tu cuenta.</string>
     <string name="account_sign_out_cancel">Cancelar</string>
     <string name="see_more">Ver más</string>
     <string name="see_more_about">Ver más sobre %1$s</string>
     <string name="see_more_close">Cerrar</string>
     <string name="reference_note_short">Referencial · revisa los avisos de DICAPI y DIHIDRONAV</string>
     <string name="summary_how_title">Cómo se calcula</string>
-    <string name="summary_how_body">Precaución desde %1$s m de ola o %2$s km/h de viento; exigente desde %3$s m o %4$s km/h. Es una guía visual, no un aviso oficial.</string>
+    <string name="summary_how_body">Precaución desde %1$s m de ola o %2$s km/h de viento; exigente desde %3$s m o %4$s km/h. Guía visual, no aviso oficial.</string>
     <string name="offline_title">Datos sin conexión</string>
-    <string name="offline_body">La app muestra el último pronóstico guardado de este puerto. Desliza hacia abajo para actualizar cuando vuelva la conexión.</string>
+    <string name="offline_body">Es el último pronóstico guardado. Desliza hacia abajo para actualizar.</string>
     <string name="ai_offline">Sin conexión: la IA necesita internet.</string>
     <string name="ai_note_short">IA · referencial, revisa los avisos de DICAPI</string>
     <string name="notices_title">Avisos para %1$s</string>
@@ -201,7 +203,7 @@
     <string name="settings_demo_seed">Cargar avisos de prueba</string>
     <string name="settings_demo_note">Guarda en Firestore avisos marcados como «Aviso de prueba» para Mollendo, Callao y Paita. Requiere sesión iniciada.</string>
     <string name="map_title">Mapa de puertos</string>
-    <string name="map_subtitle">Toca un puerto para ver sus condiciones.</string>
+    <string name="map_subtitle">Toca un puerto.</string>
     <string name="map_note">Mapa esquemático de referencia, no apto para navegación.</string>
     <string name="map_list_title">Los 8 puertos</string>
     <string name="map_canvas_description">Mapa del litoral peruano con los 8 puertos de la app. También están en la lista de abajo.</string>

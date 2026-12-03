@@ -48,15 +48,14 @@ internal fun BeachScreen(
             paddedItem {
                 ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
             }
-            if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
-                paddedItem { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi, offline = state.forecast?.cachedAt != null) }
-            }
             paddedItem {
                 ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
                     BeachForecastContent(forecast, state.settings)
                 }
             }
+            // La IA y el chat quedan al final: primero lo que un turista necesita ver de un vistazo.
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
+                paddedItem { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi, offline = state.forecast?.cachedAt != null) }
                 paddedItem { PortChatCard(state = state.portChat, onAsk = onAskPort) }
             }
         }
