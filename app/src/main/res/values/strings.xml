@@ -176,6 +176,7 @@
     <string name="account_forgot_password">¿Olvidaste tu contraseña?</string>
     <string name="account_google">Continuar con Google</string>
     <string name="account_continue_without">Continuar sin cuenta</string>
+    <string name="account_or_sign_in">o guarda tus puertos con una cuenta</string>
     <string name="account_without_short">Sin cuenta, todo se guarda solo aquí.</string>
     <string name="account_why_title">¿Para qué una cuenta?</string>
     <string name="account_why_body">Tus favoritos y alertas se guardan en la nube y los recuperas en otro teléfono.</string>

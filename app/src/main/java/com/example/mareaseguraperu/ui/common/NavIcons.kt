@@ -47,6 +47,29 @@ object NavIcons {
         }
     }
 
+    /** Casa sin el banderín, para animar el banderín por separado. */
+    val HomeBase: ImageVector by lazy { build("Inicio") { stroke { houseBody(); houseDoor() } } }
+
+    val HomeBaseFilled: ImageVector by lazy {
+        build("Inicio activo") {
+            fill(evenOdd = true) {
+                houseBody()
+                moveTo(10f, 20f); lineTo(10f, 15f); lineTo(14f, 15f); lineTo(14f, 20f); close()
+            }
+            stroke { houseBody() }
+        }
+    }
+
+    /** Banderín del techo. Gira desde la base del mástil: (16.5, 7.4) en la cuadrícula de 24. */
+    val RoofFlag: ImageVector by lazy { build("Banderín") { stroke { roofFlag() } } }
+
+    val RoofFlagFilled: ImageVector by lazy {
+        build("Banderín activo") {
+            stroke { moveTo(16.5f, 7.4f); lineTo(16.5f, 1.8f) }
+            fill { moveTo(16.5f, 1.8f); lineTo(20.5f, 3.2f); lineTo(16.5f, 4.6f); close() }
+        }
+    }
+
     val HomeFilled: ImageVector by lazy {
         build("Inicio activo") {
             // La puerta queda hueca gracias a EvenOdd.
@@ -157,6 +180,16 @@ object NavIcons {
             stroke { sliderLines(); knob(9f, 7f); knob(15f, 17f) }
         }
     }
+
+    /** Solo las líneas de los deslizadores, para mover las perillas aparte. */
+    val SliderLines: ImageVector by lazy {
+        build("Ajustes") { stroke { moveTo(4f, 7f); lineTo(20f, 7f); moveTo(4f, 17f); lineTo(20f, 17f) } }
+    }
+
+    val KnobTop: ImageVector by lazy { build("Perilla") { stroke { knob(9f, 7f) } } }
+    val KnobTopFilled: ImageVector by lazy { build("Perilla") { fill { knob(9f, 7f) }; stroke { knob(9f, 7f) } } }
+    val KnobBottom: ImageVector by lazy { build("Perilla") { stroke { knob(15f, 17f) } } }
+    val KnobBottomFilled: ImageVector by lazy { build("Perilla") { fill { knob(15f, 17f) }; stroke { knob(15f, 17f) } } }
 
     // ---------- Construcción ----------
     private class Layers(val builder: ImageVector.Builder) {

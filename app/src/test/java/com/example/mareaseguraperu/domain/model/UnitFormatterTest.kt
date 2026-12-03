@@ -29,4 +29,15 @@ class UnitFormatterTest {
         assertEquals("13", UnitFormatter.windShort(25.0, WindUnit.KNOTS))
         assertEquals("6.6", UnitFormatter.waveShort(2.0, WaveUnit.FEET))
     }
+
+    @Test
+    fun `la ola no se redondea hasta cruzar un umbral`() {
+        // 1.96 m es oleaje moderado: mostrar "2.0" haría pensar que ya es alto.
+        assertEquals("1.96 m", UnitFormatter.waveText(1.96, WaveUnit.METERS))
+        assertEquals("0.97", UnitFormatter.waveShort(0.97, WaveUnit.METERS))
+        // Lejos de los umbrales sigue con un decimal.
+        assertEquals("1.7 m", UnitFormatter.waveText(1.74, WaveUnit.METERS))
+        assertEquals("2.0 m", UnitFormatter.waveText(2.0, WaveUnit.METERS))
+        assertEquals("2.1 m", UnitFormatter.waveText(2.06, WaveUnit.METERS))
+    }
 }

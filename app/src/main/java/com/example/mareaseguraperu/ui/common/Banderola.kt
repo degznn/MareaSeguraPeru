@@ -19,7 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.mareaseguraperu.ui.theme.InkMuted
 import java.util.Locale
 
 /**
@@ -35,6 +34,8 @@ fun Banderola(
     showLabel: Boolean = true,
     width: Dp = 44.dp,
 ) {
+    // Mástil gris que se ve tanto sobre papel como sobre tinta.
+    val poleColor = MaterialTheme.colorScheme.outline
     Column(
         modifier = modifier.clearAndSetSemantics { contentDescription = stateWord },
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -43,7 +44,7 @@ fun Banderola(
             val sx = size.width / 44f
             val sy = size.height / 40f
             drawRoundRect(
-                color = InkMuted,
+                color = poleColor,
                 topLeft = Offset.Zero,
                 size = Size(3f * sx, size.height),
                 cornerRadius = CornerRadius(1.5f * sx),

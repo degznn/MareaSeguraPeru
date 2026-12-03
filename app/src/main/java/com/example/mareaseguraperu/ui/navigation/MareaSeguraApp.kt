@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import com.example.mareaseguraperu.ui.theme.Ink
@@ -94,7 +96,11 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
         // Sin barra superior: cada pestaña tiene su encabezado con foto que llega hasta la barra de estado.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            if (!onAccountScreen) NavigationBar(containerColor = Ink, contentColor = Paper) {
+            if (!onAccountScreen) NavigationBar(
+                // De día barra tinta; de noche un tono más claro que el fondo para que no se pierda.
+                containerColor = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) MaterialTheme.colorScheme.surfaceContainerHighest else Ink,
+                contentColor = Paper,
+            ) {
                 AppDestination.entries.forEach { destination ->
                     NavigationBarItem(
                         selected = current == destination,
@@ -110,10 +116,10 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
                         icon = {
                             if (destination == AppDestination.HOME && hasAlertHits) {
                                 // Punto de aviso cuando el pronóstico del puerto supera la alerta personal.
-                                BadgedBox(badge = { Badge() }) { Icon(if (current == destination) destination.selectedIcon else destination.icon, contentDescription = stringResource(R.string.nav_alert_active)) }
+                                BadgedBox(badge = { Badge() }) { AnimatedNavIcon(destination, current == destination, stringResource(R.string.nav_alert_active)) }
                             } else {
-                                // Relleno cuando está activa, contorno cuando no.
-                                Icon(if (current == destination) destination.selectedIcon else destination.icon, contentDescription = null)
+                                // Relleno cuando está activa, contorno cuando no, con un gesto al tocar.
+                                AnimatedNavIcon(destination, current == destination, contentDescription = null)
                             }
                         },
                         label = {

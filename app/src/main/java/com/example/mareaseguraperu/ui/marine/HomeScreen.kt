@@ -209,8 +209,8 @@ private fun HomeSummary(
             modifier = Modifier.fillMaxWidth().enterAnimation(1),
         ) {
             BigStat(
-                value = UnitFormatter.waveText(conditions.waveHeightMeters, settings.waveUnit).substringBefore(" "),
-                unit = stringResource(R.string.home_wave_big_unit, UnitFormatter.waveText(conditions.waveHeightMeters, settings.waveUnit).substringAfter(" ")),
+                value = UnitFormatter.waveNumber(conditions.waveHeightMeters, settings.waveUnit),
+                unit = stringResource(R.string.home_wave_big_unit, settings.waveUnit.symbol),
             )
             Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 6.dp)) {
                 SmallStat("${conditions.wavePeriodSeconds.oneDecimal()} s", stringResource(R.string.home_period))

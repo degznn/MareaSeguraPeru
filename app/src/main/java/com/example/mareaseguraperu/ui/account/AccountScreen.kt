@@ -76,6 +76,19 @@ fun AccountScreen(
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // Primero la salida sin cuenta: quien prueba la app (o la abre en un emulador) entra en un toque.
+            Button(
+                onClick = onContinueWithoutAccount,
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            ) {
+                Text(stringResource(R.string.account_continue_without))
+            }
+            Text(
+                stringResource(R.string.account_or_sign_in),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 4.dp),
+            )
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 AccountMode.entries.forEachIndexed { index, mode ->
                     SegmentedButton(
@@ -134,7 +147,7 @@ fun AccountScreen(
                 Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.asLiveStatus())
             }
 
-            Button(
+            OutlinedButton(
                 onClick = viewModel::submit,
                 enabled = !state.isBusy,
                 modifier = Modifier.fillMaxWidth(),
@@ -158,9 +171,6 @@ fun AccountScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(R.string.account_google))
-            }
-            TextButton(onClick = onContinueWithoutAccount, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text(stringResource(R.string.account_continue_without))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

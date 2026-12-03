@@ -38,11 +38,27 @@ object UnitFormatter {
     /** Viento redondeado sin símbolo, para celdas pequeñas de la tabla. */
     fun windShort(kmh: Double, unit: WindUnit): String = wind(kmh, unit).roundToInt().toString()
 
-    /** Ola con un decimal y su símbolo, por ejemplo "4.9 ft". */
-    fun waveText(meters: Double, unit: WaveUnit): String = "${oneDecimal(wave(meters, unit))} ${unit.symbol}"
+    /** Ola con un decimal y su símbolo, por ejemplo "4.9 ft". Ver [waveNumber]. */
+    fun waveText(meters: Double, unit: WaveUnit): String = "${waveNumber(meters, unit)} ${unit.symbol}"
 
-    /** Ola con un decimal sin símbolo, para celdas pequeñas de la tabla. */
-    fun waveShort(meters: Double, unit: WaveUnit): String = oneDecimal(wave(meters, unit))
+    /** Ola sin símbolo, para celdas pequeñas de la tabla. Ver [waveNumber]. */
+    fun waveShort(meters: Double, unit: WaveUnit): String = waveNumber(meters, unit)
+
+    /**
+     * Ola con un decimal, salvo que redondear la haga cruzar un umbral de la app: 1.96 m no se muestra
+     * como "2.0" (eso ya sería oleaje alto) sino como "1.96", para que la cifra coincida con el estado del mar.
+     */
+    fun waveNumber(meters: Double, unit: WaveUnit): String {
+        val rounded = (meters * 10).roundToInt() / 10.0
+        val crossesThreshold = WAVE_THRESHOLDS.any { (meters < it) != (rounded < it) }
+        val value = wave(meters, unit)
+        return if (crossesThreshold) String.format(Locale.US, "%.2f", value) else oneDecimal(value)
+    }
+
+    private val WAVE_THRESHOLDS = listOf(
+        MarineConditionEvaluator.MODERATE_WAVE_HEIGHT,
+        MarineConditionEvaluator.HIGH_WAVE_HEIGHT,
+    )
 
     private fun oneDecimal(value: Double): String = String.format(Locale.US, "%.1f", value)
 }
