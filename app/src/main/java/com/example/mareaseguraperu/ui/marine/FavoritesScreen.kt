@@ -1,5 +1,7 @@
 package com.example.mareaseguraperu.ui.marine
 
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +24,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -117,7 +120,10 @@ internal fun FavoritesScreen(
                 // Deslizar quita el favorito; TalkBack ofrece la misma acción en su menú de acciones.
                 SwipeToDismissBox(
                     state = dismissState,
-                    backgroundContent = { RemoveBackground() },
+                    backgroundContent = {
+                        // Solo al deslizar: así el rojo no asoma por los bordes de la tarjeta en reposo.
+                        if (dismissState.dismissDirection != SwipeToDismissBoxValue.Settled) RemoveBackground()
+                    },
                     onDismiss = { onRemoveFavorite(zone.id) },
                     modifier = Modifier.semantics {
                         customActions = listOf(
@@ -128,7 +134,13 @@ internal fun FavoritesScreen(
                         )
                     },
                 ) {
-                    Card(modifier = Modifier.fillMaxWidth()) {
+                    // Toda la tarjeta abre el puerto; la flecha indica que se puede tocar.
+                    Card(
+                        onClick = { onZoneSelected(zone) },
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = openDescription },
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -155,12 +167,11 @@ internal fun FavoritesScreen(
                                     }
                                 }
                             }
-                            Button(
-                                onClick = { onZoneSelected(zone) },
-                                modifier = Modifier.semantics { contentDescription = openDescription },
-                            ) {
-                                Text(stringResource(R.string.favorites_open))
-                            }
+                            Icon(
+                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
                         }
                     }
                 }
@@ -199,7 +210,7 @@ private fun RemoveBackground() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.medium)
+            .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.large)
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.CenterEnd,
     ) {

@@ -25,6 +25,15 @@ val NightSea = Color(0xFF0B1A22)
 val NightSurfaceVariant = Color(0xFF24343D)
 
 // Intensidad de viento y oleaje en la tabla horaria
-val SeaIntensityLow = Color(0xFF2A9D8F)
-val SeaIntensityModerate = Color(0xFFE9A23B)
-val SeaIntensityHigh = Color(0xFFD1495B)
+// Colores de la banderola: el estado referencial del mar (tranquilo, movido, bravo). Siempre van con texto.
+val SeaIntensityLow = Color(0xFF2F8F4E)
+val SeaIntensityModerate = Color(0xFFE0A100)
+val SeaIntensityHigh = Color(0xFFC8372D)
+
+// Dirección "Banderola": tinta sobre papel, alto contraste para leer al sol.
+val Paper = Color(0xFFF4EFE6)
+val PaperDim = Color(0xFFEAE2D3)
+val PaperDeep = Color(0xFFDFD5C2)
+val Ink = Color(0xFF0E1B2B)
+val InkMuted = Color(0xFF5B6470)
+val NavInactive = Color(0xFF8C95A1)

@@ -16,6 +16,11 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import com.example.mareaseguraperu.ui.theme.Ink
+import com.example.mareaseguraperu.ui.theme.NavInactive
+import com.example.mareaseguraperu.ui.theme.Paper
+import com.example.mareaseguraperu.ui.theme.SeaIntensityModerate
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -89,10 +94,18 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
         // Sin barra superior: cada pestaña tiene su encabezado con foto que llega hasta la barra de estado.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            if (!onAccountScreen) NavigationBar {
+            if (!onAccountScreen) NavigationBar(containerColor = Ink, contentColor = Paper) {
                 AppDestination.entries.forEach { destination ->
                     NavigationBarItem(
                         selected = current == destination,
+                        // Barra tinta con la sección activa en una píldora ámbar, como la banderola.
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = Ink,
+                            selectedTextColor = Paper,
+                            indicatorColor = SeaIntensityModerate,
+                            unselectedIconColor = NavInactive,
+                            unselectedTextColor = NavInactive,
+                        ),
                         onClick = { navController.navigateTo(destination) },
                         icon = {
                             if (destination == AppDestination.HOME && hasAlertHits) {

@@ -24,6 +24,7 @@ import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.ui.common.PhotoHeader
+import com.example.mareaseguraperu.ui.common.enterAnimation
 import com.example.mareaseguraperu.ui.common.paddedItem
 
 /**
@@ -109,7 +110,7 @@ internal fun FishingForecastContent(forecast: MarineForecast, settings: AppSetti
                 FishingGuide.Verdict.CAREFUL -> BeachGuide.Mood.ROUGH
                 FishingGuide.Verdict.STAY -> BeachGuide.Mood.WILD
             }
-            SeaVerdictCard(mood.color(), mood.icon(), verdict.title, verdict.line)
+            SeaVerdictCard(mood.color(), mood.word(), verdict.title, verdict.line, modifier = Modifier.enterAnimation(0))
         }
         FishingHourlyTable(forecast.hourly, settings = settings)
         FishingTidesCard(forecast.hourly)

@@ -1,5 +1,9 @@
 package com.example.mareaseguraperu.ui.settings
 
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Card
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -70,25 +74,28 @@ fun SettingsScreen(
             SettingTitle(stringResource(R.string.settings_account_title))
             AccountSection(account = account, onOpenAccount = onOpenAccount, onSignOut = onSignOut)
 
-            SettingTitle(stringResource(R.string.settings_wind_unit))
-            ChoiceRow(WindUnit.entries, selected = settings.windUnit, label = { it.label }, onSelected = onWindUnitSelected)
+            SettingsGroup(stringResource(R.string.settings_units_title)) {
+                SettingLabel(stringResource(R.string.settings_wind_unit))
+                ChoiceRow(WindUnit.entries, selected = settings.windUnit, label = { it.label }, onSelected = onWindUnitSelected)
+                SettingLabel(stringResource(R.string.settings_wave_unit))
+                ChoiceRow(WaveUnit.entries, selected = settings.waveUnit, label = { it.label }, onSelected = onWaveUnitSelected)
+            }
 
-            SettingTitle(stringResource(R.string.settings_wave_unit))
-            ChoiceRow(WaveUnit.entries, selected = settings.waveUnit, label = { it.label }, onSelected = onWaveUnitSelected)
+            SettingsGroup(stringResource(R.string.settings_preferences_title)) {
+                SettingLabel(stringResource(R.string.settings_default_zone))
+                ChoiceRow(
+                    CoastalZones.available,
+                    selected = settings.defaultZone,
+                    label = { it.name },
+                    onSelected = onDefaultZoneSelected,
+                )
+                SettingLabel(stringResource(R.string.settings_default_audience))
+                ChoiceRow(UserAudience.entries, selected = settings.defaultAudience, label = { it.label }, onSelected = onDefaultAudienceSelected)
+            }
 
-            SettingTitle(stringResource(R.string.settings_default_zone))
-            ChoiceRow(
-                CoastalZones.available,
-                selected = settings.defaultZone,
-                label = { it.name },
-                onSelected = onDefaultZoneSelected,
-            )
-
-            SettingTitle(stringResource(R.string.settings_default_audience))
-            ChoiceRow(UserAudience.entries, selected = settings.defaultAudience, label = { it.label }, onSelected = onDefaultAudienceSelected)
-
-            SettingTitle(stringResource(R.string.settings_theme))
-            ChoiceRow(ThemeMode.entries, selected = settings.themeMode, label = { it.label }, onSelected = onThemeModeSelected)
+            SettingsGroup(stringResource(R.string.settings_theme)) {
+                ChoiceRow(ThemeMode.entries, selected = settings.themeMode, label = { it.label }, onSelected = onThemeModeSelected)
+            }
 
             onSeedTestNotices?.let { seed ->
                 SettingTitle(stringResource(R.string.settings_demo_title))
@@ -116,6 +123,24 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+/** Grupo de ajustes en una tarjeta, como en el diseño: título fuera y opciones dentro. */
+@Composable
+private fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
+    SettingTitle(title)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    }
+}
+
+@Composable
+private fun SettingLabel(text: String) {
+    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

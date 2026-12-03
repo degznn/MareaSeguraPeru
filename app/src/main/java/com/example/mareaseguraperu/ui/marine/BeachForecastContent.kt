@@ -1,6 +1,5 @@
 package com.example.mareaseguraperu.ui.marine
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,16 +10,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.unit.sp
+import com.example.mareaseguraperu.ui.common.Banderola
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -44,6 +38,7 @@ import com.example.mareaseguraperu.ui.common.MarineIcons
 import com.example.mareaseguraperu.ui.common.ReferenceNote
 import com.example.mareaseguraperu.ui.common.asHeading
 import com.example.mareaseguraperu.ui.common.asLiveStatus
+import com.example.mareaseguraperu.ui.common.enterAnimation
 import com.example.mareaseguraperu.ui.theme.SeaIntensityHigh
 import com.example.mareaseguraperu.ui.theme.SeaIntensityLow
 import com.example.mareaseguraperu.ui.theme.SeaIntensityModerate
@@ -56,8 +51,13 @@ import com.example.mareaseguraperu.ui.theme.SeaIntensityModerate
 fun BeachForecastContent(forecast: MarineForecast, settings: AppSettings = AppSettings()) {
     val conditions = forecast.current
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        BeachGuide.mood(conditions).let { mood -> SeaVerdictCard(mood.color(), mood.icon(), mood.title, mood.line) }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        BeachGuide.mood(conditions).let { mood -> SeaVerdictCard(mood.color(), mood.word(), mood.title, mood.line, modifier = Modifier.enterAnimation(0)) }
+        Text(
+            stringResource(R.string.beach_flag_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.enterAnimation(1)) {
             PlainWordTile(
                 icon = MarineIcons.Wave,
                 label = stringResource(R.string.beach_waves),
@@ -73,14 +73,14 @@ fun BeachForecastContent(forecast: MarineForecast, settings: AppSettings = AppSe
                 modifier = Modifier.weight(1f),
             )
         }
-        BeachTipsCard(BeachGuide.tips(conditions))
+        Box(modifier = Modifier.enterAnimation(2)) { BeachTipsCard(BeachGuide.tips(conditions)) }
         Text(
             stringResource(R.string.beach_next_hours),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.asHeading(),
         )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             items(forecast.hourly.take(8)) { point -> BeachHourChip(point, conditions) }
         }
         Text(
@@ -97,95 +97,77 @@ internal fun BeachGuide.Mood.color(): Color = when (this) {
     BeachGuide.Mood.WILD -> SeaIntensityHigh
 }
 
-internal fun BeachGuide.Mood.icon(): ImageVector = when (this) {
-    BeachGuide.Mood.CALM -> Icons.Default.CheckCircle
-    BeachGuide.Mood.ROUGH -> Icons.Default.Info
-    BeachGuide.Mood.WILD -> Icons.Default.Warning
-}
+/** Palabra del estado para la banderola: Tranquilo, Movido o Bravo. */
+internal fun BeachGuide.Mood.word(): String = title.substringAfter(" ").replaceFirstChar { it.uppercase() }
 
-/** Veredicto grande: color de semáforo, título corto y una sola frase. Lo usan Playa y Pesca. */
+/**
+ * Veredicto con banderola: el banderín de color, un título grande y una sola frase. Lo usan Inicio, Pesca y Playa.
+ * Sin tarjeta: la jerarquía la da el tamaño de letra. La banderola oculta su etiqueta porque el título ya dice el estado.
+ */
 @Composable
-internal fun SeaVerdictCard(accent: Color, icon: ImageVector, title: String, line: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.16f)),
-        shape = MaterialTheme.shapes.large,
+internal fun SeaVerdictCard(accent: Color, stateWord: String, title: String, line: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(
-            modifier = Modifier.padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Box(
-                modifier = Modifier.size(56.dp).background(accent, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.asLiveStatus()) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.asHeading(),
-                )
-                Text(line, style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-    }
-}
-
-/** Olas o viento en una palabra; la cifra queda pequeña debajo para quien la quiera. */
-@Composable
-private fun PlainWordTile(icon: ImageVector, label: String, word: String, detail: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier.clearAndSetSemantics { contentDescription = "$label: $word, $detail" },
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text(word, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-/** Consejos de pocas palabras, uno por línea con un punto de color. */
-@Composable
-private fun BeachTipsCard(tips: List<BeachGuide.Tip>) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        shape = MaterialTheme.shapes.large,
-    ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Banderola(color = accent, stateWord = stateWord, showLabel = false, modifier = Modifier.padding(top = 4.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.asLiveStatus()) {
             Text(
-                stringResource(R.string.beach_advice_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                title,
+                style = MaterialTheme.typography.headlineMedium,
+                fontSize = 32.sp,
+                lineHeight = 36.sp,
                 modifier = Modifier.asHeading(),
             )
-            tips.forEach { tip ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Icon(
-                        Icons.Default.CheckCircle,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(tip.text, style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-            ReferenceNote()
+            Text(line, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
 
-/** Hora con un punto de color y una palabra: tranquilo, movido o bravo. */
+/** Olas o viento en una palabra grande; la cifra queda pequeña debajo para quien la quiera. */
+@Composable
+private fun PlainWordTile(icon: ImageVector, label: String, word: String, detail: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.clearAndSetSemantics { contentDescription = "$label: $word, $detail" },
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(word, style = MaterialTheme.typography.headlineMedium)
+        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Consejos numerados 01–04 en ámbar, sin tarjeta, separados del resto por un divisor. */
+@Composable
+private fun BeachTipsCard(tips: List<BeachGuide.Tip>) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Text(
+            stringResource(R.string.beach_advice_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.asHeading(),
+        )
+        tips.forEachIndexed { index, tip ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    "%02d".format(index + 1),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = SeaIntensityModerate,
+                    modifier = Modifier.clearAndSetSemantics { },
+                )
+                Text(tip.text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            }
+        }
+        ReferenceNote()
+    }
+}
+
+/** Hora con una banderola pequeña y la palabra del estado: tranquilo, movido o bravo. */
 @Composable
 private fun BeachHourChip(point: MarineForecastPoint, now: MarineConditions) {
     val mood = BeachGuide.mood(
@@ -196,22 +178,15 @@ private fun BeachHourChip(point: MarineForecastPoint, now: MarineConditions) {
         ),
     )
     val hour = point.time.substringAfter("T").take(5)
-    val word = mood.title.substringAfter(" ").replaceFirstChar { it.uppercase() }
-    Surface(
+    Column(
         modifier = Modifier
-            .widthIn(min = 88.dp)
+            .widthIn(min = 64.dp)
             .clearAndSetSemantics { contentDescription = "$hour: ${mood.title}" },
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(hour, fontWeight = FontWeight.Bold)
-            Box(modifier = Modifier.size(14.dp).background(mood.color(), CircleShape))
-            Text(word, style = MaterialTheme.typography.labelMedium)
-        }
+        Text(hour, style = MaterialTheme.typography.labelLarge)
+        Banderola(color = mood.color(), stateWord = mood.word(), showLabel = false, width = 24.dp)
+        Text(mood.word(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -35,6 +35,14 @@ val BodyFamily = variableFamily(
  * Todo se define en sp para respetar el tamaño de letra elegido en el teléfono.
  */
 val Typography = Typography(
+    // Cifra protagonista (la ola en Inicio). En sp: crece con el tamaño de letra del teléfono.
+    displayLarge = TextStyle(
+        fontFamily = HeadingFamily,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 72.sp,
+        lineHeight = 76.sp,
+        letterSpacing = (-2).sp,
+    ),
     // Títulos sobre fotos: más pesados y un poco más juntos para leerse bien sobre la imagen.
     headlineMedium = TextStyle(
         fontFamily = HeadingFamily,

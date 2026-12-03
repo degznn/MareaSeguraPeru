@@ -13,11 +13,13 @@
     <!-- Ajustes -->
     <string name="settings_title">Ajustes</string>
     <string name="settings_subtitle">Cuenta, unidades y tema.</string>
+    <string name="settings_units_title">Unidades</string>
+    <string name="settings_preferences_title">Al abrir la app</string>
     <string name="settings_wind_unit">Velocidad del viento</string>
     <string name="settings_wave_unit">Altura de ola</string>
-    <string name="settings_default_zone">Puerto al abrir la app</string>
-    <string name="settings_default_audience">Perfil al abrir la app</string>
-    <string name="settings_theme">Tema de la app</string>
+    <string name="settings_default_zone">Puerto</string>
+    <string name="settings_default_audience">Perfil</string>
+    <string name="settings_theme">Apariencia</string>
     <string name="settings_about_title">Acerca de</string>
     <string name="settings_about_sheet">Acerca de y fuentes</string>
     <string name="settings_photo_credits">Fotografías</string>
@@ -48,6 +50,8 @@
     <string name="home_favorite_saved">Guardado en favoritos</string>
     <string name="home_favorite_not_saved">No guardado en favoritos</string>
     <string name="home_wave">Oleaje</string>
+    <string name="home_wave_big_unit">%1$s de ola</string>
+    <string name="beach_flag_note">Indicador de la app, no reemplaza la bandera del salvavidas.</string>
     <string name="home_period">Período</string>
     <string name="home_wind_from">Viento del %1$s</string>
     <string name="home_open_fishing">Pesca</string>

@@ -21,7 +21,7 @@ class ThemeContrastTest {
     }
 
     @Test
-    fun `los contenedores mantienen el tono del mar y el contraste`() {
+    fun `los contenedores no toman el tono lila de Material y mantienen el contraste`() {
         listOf(LightColorScheme to "claro", DarkColorScheme to "oscuro").forEach { (scheme, name) ->
             listOf(
                 scheme.surfaceContainerLow,
@@ -29,8 +29,9 @@ class ThemeContrastTest {
                 scheme.surfaceContainerHigh,
                 scheme.surfaceContainerHighest,
             ).forEach { container ->
-                // Sin tinte lila: el azul domina sobre el rojo, como en el resto de la paleta.
-                assertTrue("Tema $name: contenedor $container sin tono marino", container.blue > container.red)
+                // Sin tinte lila (rojo y azul por encima del verde): papel cálido en claro, noche azulada en oscuro.
+                val lilac = container.red > container.green && container.blue > container.green
+                assertTrue("Tema $name: contenedor $container con tono lila", !lilac)
                 assertTrue("Tema $name: texto sobre $container", contrast(scheme.onSurface, container) >= MIN_CONTRAST)
             }
         }
