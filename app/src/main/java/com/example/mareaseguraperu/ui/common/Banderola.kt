@@ -24,7 +24,7 @@ import java.util.Locale
 
 /**
  * Banderola: identidad de MareaSegura. Muestra el estado REFERENCIAL del mar que ya calcula la app
- * (tranquilo, movido o bravo) con un banderín de color. No es una bandera oficial ni autoriza entrar al mar,
+ * (tranquilo, picado o bravo) con un banderín de color. No es una bandera oficial ni autoriza entrar al mar,
  * por eso siempre va acompañada de texto: su propia etiqueta o el título que tiene al lado.
  */
 @Composable

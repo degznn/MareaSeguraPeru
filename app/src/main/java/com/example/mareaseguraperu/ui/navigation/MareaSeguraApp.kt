@@ -110,9 +110,10 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
                         icon = {
                             if (destination == AppDestination.HOME && hasAlertHits) {
                                 // Punto de aviso cuando el pronóstico del puerto supera la alerta personal.
-                                BadgedBox(badge = { Badge() }) { Icon(destination.icon, contentDescription = stringResource(R.string.nav_alert_active)) }
+                                BadgedBox(badge = { Badge() }) { Icon(if (current == destination) destination.selectedIcon else destination.icon, contentDescription = stringResource(R.string.nav_alert_active)) }
                             } else {
-                                Icon(destination.icon, contentDescription = null)
+                                // Relleno cuando está activa, contorno cuando no.
+                                Icon(if (current == destination) destination.selectedIcon else destination.icon, contentDescription = null)
                             }
                         },
                         label = {

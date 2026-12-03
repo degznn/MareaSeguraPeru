@@ -26,7 +26,7 @@ object BeachGuide {
 
     enum class Mood(val title: String, val line: String) {
         CALM("Mar tranquilo", "Buen día para la playa. Báñate con salvavidas cerca."),
-        ROUGH("Mar movido", "Entra solo hasta la cintura y no te alejes de la orilla."),
+        ROUGH("Mar picado", "Entra solo hasta la cintura y no te alejes de la orilla."),
         WILD("Mar bravo", "Mejor disfruta desde la arena. No entres al mar."),
     }
 

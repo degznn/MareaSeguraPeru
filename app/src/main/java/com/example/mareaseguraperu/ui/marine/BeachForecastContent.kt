@@ -97,7 +97,7 @@ internal fun BeachGuide.Mood.color(): Color = when (this) {
     BeachGuide.Mood.WILD -> SeaIntensityHigh
 }
 
-/** Palabra del estado para la banderola: Tranquilo, Movido o Bravo. */
+/** Palabra del estado para la banderola: Tranquilo, Picado o Bravo. */
 internal fun BeachGuide.Mood.word(): String = title.substringAfter(" ").replaceFirstChar { it.uppercase() }
 
 /**
@@ -167,7 +167,7 @@ private fun BeachTipsCard(tips: List<BeachGuide.Tip>) {
     }
 }
 
-/** Hora con una banderola pequeña y la palabra del estado: tranquilo, movido o bravo. */
+/** Hora con una banderola pequeña y la palabra del estado: tranquilo, picado o bravo. */
 @Composable
 private fun BeachHourChip(point: MarineForecastPoint, now: MarineConditions) {
     val mood = BeachGuide.mood(
