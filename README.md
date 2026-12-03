@@ -8,9 +8,9 @@ Aplicación Android (Kotlin + Jetpack Compose) para consultar **condiciones mar�
 
 | Pestaña | Qué muestra |
 |---|---|
-| **Inicio** | Búsqueda y selector de puerto, avisos del puerto (Firestore), mapa interno de los 8 puertos, favorito, alerta personal, resumen del nivel (bajo / precaución / exigente), oleaje, período y viento actuales; compartir el pronóstico y ver el puerto en el mapa. |
-| **Pesca** | Tabla deslizable por días cada 3 horas (viento, ráfaga, dirección, ola, período), columna «Ahora», mareas estimadas por día, enlace a la tabla oficial de DIHIDRONAV, «Mejores ventanas para salir» con IA, chat «Pregúntale al puerto» y botón para compartir. |
-| **Playa** | Resumen sencillo, recomendaciones preventivas, próximas horas, explicación con IA y chat. |
+| **Inicio** | Búsqueda y selector de puerto (ordenados del más cercano al más lejano de Arequipa), avisos del puerto (Firestore), mapa interno de los 8 puertos, favorito, alerta personal, veredicto con banderola (Mar tranquilo / Mar picado / Mar bravo), la ola como cifra protagonista con período y viento al lado; compartir el pronóstico y ver el puerto en el mapa. |
+| **Pesca** | Veredicto para salir (Buen día para salir / Sal con precaución / Mejor no zarpar), tabla deslizable por días cada 3 horas (viento, ráfaga, dirección, ola, período), columna «Ahora», mareas estimadas por día, enlace a la tabla oficial de DIHIDRONAV, «Mejores ventanas para salir» con IA, chat «Pregúntale al puerto» y botón para compartir. |
+| **Playa** | Pensada para turistas: veredicto con banderola, olas y viento en una palabra (Pequeñas / Medianas / Grandes, Suave / Moderado / Fuerte), hasta cuatro consejos numerados, próximas horas con su banderola, explicación con IA y chat. |
 | **Favoritos** | Puertos guardados (Room + Firestore), orden de norte a sur o A–Z, quitar deslizando, estado de la sincronización y puertos con alerta personal. |
 | **Ajustes** | «Mi cuenta» (iniciar sesión, crear cuenta o cerrar sesión), unidades de viento (km/h, nudos) y ola (metros, pies), puerto y perfil al abrir la app, tema claro/oscuro/según el sistema (DataStore) y «Acerca de» con versión y fuentes. |
 
@@ -25,6 +25,24 @@ Además:
 - **Gemini con mensajes por causa:** sin conexión, IA sin configurar (falta la clave), límite de uso o servidor; con datos sin conexión la tarjeta avisa antes de intentar. Los prompts prohíben frases como «playa segura» o «puedes ingresar», y una prueba revisa que la app tampoco las use.
 - **Alertas personales:** umbral de ola y/o viento por puerto, guardado en Firestore; si las próximas 24 h lo superan, se muestra un aviso en Inicio y Pesca y una insignia en la pestaña.
 - **Accesibilidad:** descripciones para TalkBack en la tabla, mareas, chips y botones; encabezados de sección; mensajes de estado anunciados; textos escalables y contraste WCAG AA verificado por pruebas.
+
+## Diseño: identidad «Banderola»
+
+La interfaz no usa el azul ni las olas típicos de una app del mar. Se basa en tinta sobre papel y en un elemento propio, la **banderola**: un banderín de color que muestra el estado **referencial** del mar que ya calcula la app.
+
+| Estado | Color | Playa | Pesca |
+|---|---|---|---|
+| Bajo | Verde `#2F8F4E` | Mar tranquilo | Buen día para salir |
+| Moderado | Ámbar `#E0A100` | Mar picado | Sal con precaución |
+| Alto | Rojo `#C8372D` | Mar bravo | Mejor no zarpar |
+
+- **Siempre va con texto**, nunca solo color, y no es una bandera oficial: en Playa se aclara que no reemplaza la bandera del salvavidas.
+- **Paleta:** papel `#F4EFE6` de fondo y tinta `#0E1B2B` para texto, botón principal y barra inferior. El modo oscuro invierte la paleta (papel sobre tinta) con los mismos colores de estado.
+- **Tipografía:** Plus Jakarta Sans para títulos y cifras e Inter para el texto, ambas fuentes variables incluidas en `res/font`. Todo en `sp` para respetar el tamaño de letra del teléfono.
+- **Jerarquía sin tarjetas iguales:** veredicto grande, la ola en 72 sp y los detalles más pequeños, separados por divisores.
+- **Cifras coherentes con el estado:** la altura de ola no se redondea hasta cruzar un umbral (1.96 m se muestra «1.96», no «2.0»).
+- **Íconos propios:** la barra inferior usa íconos dibujados en código (`NavIcons`): de contorno cuando la sección no está activa y rellenos cuando sí, con un pequeño gesto al tocarlos (el banderín ondea, el bote se mece, la sombrilla se abre, el corazón late, las perillas se deslizan). Si el teléfono tiene las animaciones desactivadas, no se mueven.
+- El diseño, sus tres direcciones exploradas y los componentes están en Figma; la ficha para implementarlo en Compose está en [`design/FICHA_COMPOSE_BANDEROLA.md`](design/FICHA_COMPOSE_BANDEROLA.md).
 
 ## Arquitectura
 
@@ -44,13 +62,13 @@ app/src/main/java/com/example/mareaseguraperu/
 │   └── repository/    Implementaciones (caché sin conexión, favoritos sincronizados, Gemini)
 ├── di/AppContainer    Contenedor simple de dependencias (una instancia por app)
 └── ui/
-    ├── navigation/    NavHost, barra inferior, encabezado con degradado
+    ├── navigation/    NavHost, barra inferior e íconos animados
     ├── marine/        Pantallas Inicio, Pesca, Playa, Favoritos, tarjetas y ViewModel
     ├── map/           Mapa interno de puertos (Canvas)
     ├── account/       Pantalla de cuenta (ingresar, crear cuenta, recuperar contraseña)
     ├── settings/      Pantalla de ajustes y sección «Mi cuenta»
-    ├── common/        Utilidades de semántica (encabezados, regiones vivas)
-    └── theme/         Paleta marítima, tipografía y formas (Material 3)
+    ├── common/        Banderola, íconos de la barra, encabezado con foto, semántica
+    └── theme/         Paleta Banderola (claro y oscuro), tipografía y formas (Material 3)
 ```
 
 - **Offline-first en favoritos:** Room es la fuente que observa la UI; cada cambio se copia a Firestore y, si la nube falla, el cambio local se conserva.
@@ -95,7 +113,7 @@ Requisitos: Android 7.0 (API 24) o superior; `compileSdk`/`targetSdk` 37.
 
 ## Capturas
 
-Tomadas en un Samsung Galaxy S25 Ultra (Android 16) con datos reales de Mollendo, tema oscuro según el sistema.
+Tomadas en un Samsung Galaxy S25 Ultra (Android 16) con datos reales de Mollendo, tema claro.
 
 | Inicio | Pesca: tabla por días | Pesca: ventanas con IA |
 |---|---|---|
