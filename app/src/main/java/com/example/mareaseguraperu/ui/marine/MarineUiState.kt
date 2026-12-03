@@ -3,6 +3,7 @@ package com.example.mareaseguraperu.ui.marine
 import com.example.mareaseguraperu.domain.model.AppSettings
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CoastalZones
+import com.example.mareaseguraperu.domain.model.MarineConditions
 import com.example.mareaseguraperu.domain.model.MarineForecast
 import com.example.mareaseguraperu.domain.model.PortAlert
 import com.example.mareaseguraperu.domain.model.UserAudience
@@ -12,6 +13,8 @@ data class MarineUiState(
     val audience: UserAudience = UserAudience.FISHER,
     val selectedZone: CoastalZone = CoastalZones.mollendo,
     val favoriteZoneIds: Set<String> = emptySet(),
+    /** Estado actual de cada puerto favorito, para compararlos en la pestaña Favoritos. */
+    val favoriteConditions: Map<String, MarineConditions> = emptyMap(),
     val forecast: MarineForecast? = null,
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,

@@ -46,7 +46,16 @@ import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.CoastalZones
+import com.example.mareaseguraperu.domain.model.BeachGuide
 import com.example.mareaseguraperu.domain.model.FavoriteOrder
+import com.example.mareaseguraperu.domain.model.MarineConditions
+import com.example.mareaseguraperu.domain.model.UnitFormatter
+import com.example.mareaseguraperu.domain.model.WaveUnit
+import com.example.mareaseguraperu.ui.common.Banderola
+import com.example.mareaseguraperu.ui.theme.SeaIntensityLow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.sp
 import com.example.mareaseguraperu.ui.common.PhotoHeader
 import com.example.mareaseguraperu.ui.common.asLiveStatus
 import com.example.mareaseguraperu.ui.common.paddedItem
@@ -60,13 +69,17 @@ internal fun FavoritesScreen(
     cloudSync: CloudSyncStatus,
     signedIn: Boolean = false,
     alertZoneIds: Set<String> = emptySet(),
+    conditions: Map<String, MarineConditions> = emptyMap(),
+    waveUnit: WaveUnit = WaveUnit.METERS,
     onZoneSelected: (CoastalZone) -> Unit,
     onRetryCloudSync: () -> Unit,
     onRemoveFavorite: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var order by rememberSaveable { mutableStateOf(FavoriteOrder.NORTH_TO_SOUTH) }
-    val favorites = order.sort(CoastalZones.available.filter { it.id in favoriteZoneIds })
+    var order by rememberSaveable { mutableStateOf(FavoriteOrder.CALMEST) }
+    val favorites = order.sort(CoastalZones.available.filter { it.id in favoriteZoneIds }, conditions)
+    // "Mejor hoy" solo tiene sentido al comparar varios puertos ya cargados.
+    val bestId = favorites.firstOrNull()?.id?.takeIf { order == FavoriteOrder.CALMEST && favorites.count { it.id in conditions } > 1 && it in conditions }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -146,9 +159,24 @@ internal fun FavoritesScreen(
                                 .fillMaxWidth()
                                 .padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Column {
+                            val current = conditions[zone.id]
+                            val mood = current?.let { BeachGuide.mood(it) }
+                            if (mood != null) {
+                                Banderola(color = mood.color(), stateWord = mood.word(), showLabel = false, width = 30.dp)
+                                Spacer(Modifier.width(14.dp))
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                if (zone.id == bestId) {
+                                    Text(
+                                        stringResource(R.string.favorites_best_today).uppercase(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = SeaIntensityLow,
+                                        letterSpacing = 0.9.sp,
+                                    )
+                                }
                                 Text(zone.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text(zone.region, style = MaterialTheme.typography.bodyMedium)
                                 if (zone.id in alertZoneIds) {
@@ -166,6 +194,18 @@ internal fun FavoritesScreen(
                                         )
                                     }
                                 }
+                            }
+                            if (current != null && mood != null) {
+                                Column(horizontalAlignment = Alignment.End) {
+                                    Text(
+                                        UnitFormatter.waveText(current.waveHeightMeters, waveUnit),
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                    )
+                                    Text(mood.word(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            } else {
+                                Text("…", style = MaterialTheme.typography.titleLarge)
                             }
                             Icon(
                                 Icons.AutoMirrored.Filled.KeyboardArrowRight,

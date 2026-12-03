@@ -10,6 +10,7 @@ import com.example.mareaseguraperu.data.remote.ForecastErrorMessage
 import com.example.mareaseguraperu.domain.model.ChatMessage
 import com.example.mareaseguraperu.domain.model.ChatRole
 import com.example.mareaseguraperu.domain.model.CoastalZone
+import com.example.mareaseguraperu.domain.model.CoastalZones
 import com.example.mareaseguraperu.domain.model.PortAlert
 import com.example.mareaseguraperu.domain.model.TestPortNotices
 import com.example.mareaseguraperu.domain.model.ThemeMode
@@ -368,6 +369,21 @@ class MarineViewModel @JvmOverloads constructor(
         viewModelScope.launch {
             favoriteRepository.observeFavoriteIds().collect { favoriteIds ->
                 _uiState.update { it.copy(favoriteZoneIds = favoriteIds) }
+                loadFavoriteConditions(favoriteIds)
+            }
+        }
+    }
+
+    /** Consulta el estado de los favoritos que aún no lo tienen; el repositorio con caché evita llamadas repetidas. */
+    private fun loadFavoriteConditions(favoriteIds: Set<String>) {
+        val missing = CoastalZones.available.filter { it.id in favoriteIds && it.id !in _uiState.value.favoriteConditions }
+        missing.forEach { zone ->
+            viewModelScope.launch {
+                runCatching { repository.getForecast(zone) }
+                    .onSuccess { forecast ->
+                        _uiState.update { it.copy(favoriteConditions = it.favoriteConditions + (zone.id to forecast.current)) }
+                    }
+                    .onFailure { Log.e("MarineViewModel", "No se pudo leer el estado de ${zone.name} para Favoritos", it) }
             }
         }
     }
@@ -422,6 +438,8 @@ class MarineViewModel @JvmOverloads constructor(
                     _uiState.update {
                         it.copy(
                             forecast = forecast,
+                            // Favoritos muestra el mismo dato que Inicio.
+                            favoriteConditions = it.favoriteConditions + (zone.id to forecast.current),
                             isLoading = false,
                             isRefreshing = false,
                             errorMessage = null,

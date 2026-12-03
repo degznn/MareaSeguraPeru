@@ -191,6 +191,8 @@ private fun AppScaffold(viewModel: MarineViewModel, state: MarineUiState) {
                     cloudSync = state.cloudSync,
                     signedIn = state.account != null,
                     alertZoneIds = state.alerts.keys,
+                    conditions = state.favoriteConditions,
+                    waveUnit = state.settings.waveUnit,
                     onZoneSelected = { zone ->
                         viewModel.selectZone(zone)
                         navController.navigateTo(AppDestination.HOME)

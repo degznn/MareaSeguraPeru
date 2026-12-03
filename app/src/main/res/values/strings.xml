@@ -34,6 +34,7 @@
     <string name="favorites_open_description">Ver el pronóstico de %1$s</string>
     <string name="favorites_empty_title">Aún no tienes puertos favoritos</string>
     <string name="favorites_empty_body">Toca el corazón en Inicio para guardar uno.</string>
+    <string name="favorites_best_today">Mejor hoy</string>
     <string name="favorites_with_alert">" Con alerta personal"</string>
 
     <!-- Estados del pronóstico -->
