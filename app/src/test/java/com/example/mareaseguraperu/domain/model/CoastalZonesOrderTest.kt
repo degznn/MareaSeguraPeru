@@ -8,9 +8,9 @@ class CoastalZonesOrderTest {
     fun `los puertos van del mas cercano al mas lejano de Arequipa`() {
         val ids = CoastalZones.available.map { it.id }
 
-        assertEquals(setOf("mollendo", "matarani", "ilo"), ids.take(3).toSet())
-        assertEquals("pisco", ids[3])
-        assertEquals("paita", ids.last())
+        assertEquals(setOf("mollendo", "matarani"), ids.take(2).toSet())
+        assertEquals("zorritos", ids.last())
+        assertEquals(ids.size, ids.toSet().size)
         val distances = CoastalZones.available.map {
             CoastalZones.distanceKm(CoastalZones.ORIGIN_LATITUDE, CoastalZones.ORIGIN_LONGITUDE, it.latitude, it.longitude)
         }

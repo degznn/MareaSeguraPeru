@@ -213,7 +213,7 @@
     <string name="map_title">Mapa de puertos</string>
     <string name="map_subtitle">Toca un puerto.</string>
     <string name="map_note">Mapa esquemático de referencia, no apto para navegación.</string>
-    <string name="map_list_title">Los 8 puertos</string>
-    <string name="map_canvas_description">Mapa del litoral peruano con los 8 puertos de la app. También están en la lista de abajo.</string>
+    <string name="map_list_title">Todos los puertos</string>
+    <string name="map_canvas_description">Mapa del litoral peruano con los puertos de la app. También están en la lista de abajo.</string>
     <string name="map_open_conditions">ver condiciones</string>
 </resources>

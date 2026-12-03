@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -119,7 +121,8 @@ private fun CoastCanvas(selectedZone: CoastalZone, onZoneSelected: (CoastalZone)
                         size.width.toFloat(),
                         size.height.toFloat(),
                         maxDistance = touchRadius,
-                        minGap = touchRadius,
+                        // Con muchos puertos, cada punto va en su lugar real y se toca el más cercano.
+                        minGap = 0f,
                     )
                     zone?.let(onZoneSelected)
                 }
@@ -147,16 +150,26 @@ private fun CoastCanvas(selectedZone: CoastalZone, onZoneSelected: (CoastalZone)
         }
         drawPath(coastLine, colors.outline, style = Stroke(width = 2.dp.toPx()))
 
-        CoastMap.markerPositions(width, height, touchRadius).forEach { (zone, marker) ->
+        val markers = CoastMap.markerPositions(width, height, minGap = 0f)
+        markers.forEach { (zone, marker) ->
             val point = Offset(marker.x, marker.y)
             val selected = zone == selectedZone
-            drawCircle(colors.surface, radius = (if (selected) 11 else 8).dp.toPx(), center = point)
+            drawCircle(colors.surface, radius = (if (selected) 11 else 6).dp.toPx(), center = point)
             drawCircle(
                 if (selected) colors.tertiary else colors.primary,
-                radius = (if (selected) 8 else 6).dp.toPx(),
+                radius = (if (selected) 8 else 4).dp.toPx(),
                 center = point,
             )
-            // Etiqueta hacia tierra (este); cerca del borde derecho va hacia el mar para no cortarse.
+        }
+        // Nombres: primero el puerto elegido y luego del más cercano al más lejano de Arequipa.
+        // Un nombre que taparía a otro o a un punto no se dibuja; todos están en la lista de abajo.
+        val dotSize = 6.dp.toPx()
+        val taken = markers.values.map { Rect(Offset(it.x, it.y), dotSize) }.toMutableList()
+        val gap = 10.dp.toPx()
+        (listOf(selectedZone) + CoastalZones.available.filter { it != selectedZone }).forEach { zone ->
+            val marker = markers[zone] ?: return@forEach
+            val point = Offset(marker.x, marker.y)
+            val selected = zone == selectedZone
             val label = textMeasurer.measure(
                 zone.name,
                 style = TextStyle(
@@ -166,9 +179,19 @@ private fun CoastCanvas(selectedZone: CoastalZone, onZoneSelected: (CoastalZone)
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 ),
             )
-            val gap = 12.dp.toPx()
-            val labelX = if (point.x + gap + label.size.width > width) point.x - gap - label.size.width else point.x + gap
-            drawText(label, topLeft = Offset(labelX, point.y - label.size.height / 2f))
+            val w = label.size.width.toFloat()
+            val h = label.size.height.toFloat()
+            val top = point.y - h / 2f
+            val options = listOf(point.x + gap, point.x - gap - w)
+                .filter { it >= 0f && it + w <= width }
+                .map { Rect(Offset(it, top), Size(w, h)) }
+            val ownDot = Rect(point, dotSize)
+            val spot = options.firstOrNull { r -> taken.none { it != ownDot && it.overlaps(r) } }
+                ?: options.firstOrNull().takeIf { selected }
+            if (spot != null) {
+                drawText(label, topLeft = spot.topLeft)
+                taken += spot
+            }
         }
     }
 }

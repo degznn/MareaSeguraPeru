@@ -17,7 +17,7 @@ class ZoneSearchTest {
 
     @Test
     fun `busca por region`() {
-        assertEquals(listOf("mollendo", "matarani"), ZoneSearch.filter("arequipa").map { it.id })
+        assertEquals(setOf("mollendo", "matarani", "quilca", "camana", "atico", "chala"), ZoneSearch.filter("arequipa").map { it.id }.toSet())
     }
 
     @Test

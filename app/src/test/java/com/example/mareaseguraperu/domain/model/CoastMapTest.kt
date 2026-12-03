@@ -10,8 +10,7 @@ class CoastMapTest {
     private val height = 1000f
 
     @Test
-    fun `los ocho puertos caen dentro del mapa`() {
-        assertEquals(8, CoastalZones.available.size)
+    fun `todos los puertos caen dentro del mapa`() {
         CoastalZones.available.forEach { zone ->
             val point = CoastMap.project(zone, width, height)
             assertTrue(zone.name, point.x in 0f..width && point.y in 0f..height)
@@ -29,9 +28,9 @@ class CoastMapTest {
 
     @Test
     fun `tocar cerca de un puerto lo selecciona`() {
-        val callao = CoastMap.project(CoastalZones.callao, width, height)
+        val callao = CoastMap.markerPositions(width, height, minGap = 40f).getValue(CoastalZones.callao)
 
-        val zone = CoastMap.zoneAt(MapPoint(callao.x + 10f, callao.y - 8f), width, height, maxDistance = 40f)
+        val zone = CoastMap.zoneAt(MapPoint(callao.x + 6f, callao.y - 4f), width, height, maxDistance = 40f)
 
         assertEquals(CoastalZones.callao, zone)
     }

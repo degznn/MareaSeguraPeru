@@ -1,6 +1,7 @@
 package com.example.mareaseguraperu.domain.model
 
 import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.hypot
 
 /**
@@ -67,8 +68,8 @@ object CoastMap {
         project(GeoPoint(zone.latitude, zone.longitude), width, height)
 
     /**
-     * Posición de cada marcador. Los puertos muy cercanos (Mollendo y Matarani) se separan hacia el sur
-     * al menos [minGap] píxeles para que se puedan ver y tocar por separado.
+     * Posición de cada marcador. Si un puerto queda muy cerca de otro, su marcador se aparta hacia el mar
+     * (oeste, suroeste o noroeste) al menos [minGap] píxeles, para que todos se puedan ver y tocar por separado.
      */
     fun markerPositions(
         width: Float,
@@ -77,17 +78,28 @@ object CoastMap {
         zones: List<CoastalZone> = CoastalZones.available,
     ): Map<CoastalZone, MapPoint> {
         val placed = linkedMapOf<CoastalZone, MapPoint>()
+        val margin = minGap / 2
+        fun fits(p: MapPoint) = p.x in margin..(width - margin) && p.y in margin..(height - margin) &&
+            placed.values.none { hypot(it.x - p.x, it.y - p.y) < minGap }
         zones.map { it to project(it, width, height) }
             .sortedBy { (_, point) -> point.y }
             .forEach { (zone, point) ->
-                var position = point
-                while (placed.values.any { hypot(it.x - position.x, it.y - position.y) < minGap }) {
-                    position = position.copy(y = position.y + minGap / 2)
+                val candidates = sequenceOf(point) + (1..12).asSequence().flatMap { ring ->
+                    SEA_ANGLES.asSequence().map { degrees ->
+                        val radians = Math.toRadians(degrees)
+                        MapPoint(
+                            x = point.x + (cos(radians) * minGap * ring).toFloat(),
+                            y = point.y + (sin(radians) * minGap * ring).toFloat(),
+                        )
+                    }
                 }
-                placed[zone] = position
+                placed[zone] = candidates.firstOrNull { fits(it) } ?: point
             }
         return placed
     }
+
+    /** Direcciones hacia el mar, en grados de pantalla (180 = oeste, y crece hacia abajo). */
+    private val SEA_ANGLES = listOf(180.0, 150.0, 210.0, 120.0, 240.0, 90.0, 270.0)
 
     /** Puerto cuyo marcador está más cerca del toque, si está dentro de [maxDistance] píxeles. */
     fun zoneAt(
