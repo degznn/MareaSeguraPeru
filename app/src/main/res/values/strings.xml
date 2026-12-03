@@ -40,6 +40,8 @@
 
     <!-- Inicio -->
     <string name="home_title">Condiciones del mar</string>
+    <string name="home_header_subtitle">%1$s · oleaje, viento y mareas</string>
+    <string name="home_open_port_map">Ver mapa de los puertos</string>
     <string name="home_subtitle">Oleaje, viento y mareas.</string>
     <string name="home_favorite_add">Guardar como favorito</string>
     <string name="home_favorite_remove">Quitar de favoritos</string>
@@ -148,7 +150,7 @@
     <!-- Compartir -->
     <string name="share_forecast">Compartir</string>
     <string name="share_forecast_title">Compartir pronóstico de %1$s</string>
-    <string name="open_map">Ver en el mapa</string>
+    <string name="open_map">Google Maps</string>
     <string name="open_map_short">Mapa</string>
     <string name="favorites_remove">Quitar de favoritos</string>
 

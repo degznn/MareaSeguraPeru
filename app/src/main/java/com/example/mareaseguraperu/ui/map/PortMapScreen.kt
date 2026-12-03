@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.mareaseguraperu.ui.theme.BodyFamily
 import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.CoastMap
 import com.example.mareaseguraperu.domain.model.CoastalZone
@@ -160,6 +161,7 @@ private fun CoastCanvas(selectedZone: CoastalZone, onZoneSelected: (CoastalZone)
                 zone.name,
                 style = TextStyle(
                     color = colors.onSurface,
+                    fontFamily = BodyFamily,
                     fontSize = 13.sp,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 ),

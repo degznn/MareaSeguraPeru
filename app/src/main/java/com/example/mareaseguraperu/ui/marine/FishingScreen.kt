@@ -18,6 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.mareaseguraperu.R
 import com.example.mareaseguraperu.domain.model.AppSettings
+import com.example.mareaseguraperu.domain.model.BeachGuide
+import com.example.mareaseguraperu.domain.model.FishingGuide
 import com.example.mareaseguraperu.domain.model.CoastalZone
 import com.example.mareaseguraperu.domain.model.ForecastTime
 import com.example.mareaseguraperu.domain.model.MarineForecast
@@ -56,6 +58,14 @@ internal fun FishingScreen(
             paddedItem {
                 ZoneSelector(selectedZone = state.selectedZone, onZoneSelected = onZoneSelected)
             }
+            paddedItem {
+                ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        AlertBanner(state = state, forecast = forecast)
+                        FishingForecastContent(forecast, state.settings)
+                    }
+                }
+            }
             if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
                 paddedItem { AiExplanationCard(state = state.aiExplanation, onExplain = onExplainWithAi, offline = state.forecast?.cachedAt != null) }
                 paddedItem {
@@ -69,16 +79,6 @@ internal fun FishingScreen(
                         offline = state.forecast?.cachedAt != null,
                     )
                 }
-            }
-            paddedItem {
-                ForecastStateContent(state = state, onRetry = onRetry) { forecast ->
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        AlertBanner(state = state, forecast = forecast)
-                        FishingForecastContent(forecast, state.settings)
-                    }
-                }
-            }
-            if (state.forecast != null && !state.isLoading && state.errorMessage == null) {
                 paddedItem { PortChatCard(state = state.portChat, onAsk = onAskPort) }
             }
         }
@@ -101,6 +101,15 @@ internal fun FishingForecastContent(forecast: MarineForecast, settings: AppSetti
                 modifier = Modifier.weight(1f),
             )
             ShareForecastButton(forecast = forecast, settings = settings)
+        }
+        // Respuesta directa primero; la tabla y las mareas quedan como detalle.
+        FishingGuide.verdict(conditions).let { verdict ->
+            val mood = when (verdict) {
+                FishingGuide.Verdict.GO -> BeachGuide.Mood.CALM
+                FishingGuide.Verdict.CAREFUL -> BeachGuide.Mood.ROUGH
+                FishingGuide.Verdict.STAY -> BeachGuide.Mood.WILD
+            }
+            SeaVerdictCard(mood.color(), mood.icon(), verdict.title, verdict.line)
         }
         FishingHourlyTable(forecast.hourly, settings = settings)
         FishingTidesCard(forecast.hourly)

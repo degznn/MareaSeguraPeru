@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,6 +40,8 @@ fun PhotoHeader(
     eyebrow: String? = null,
     height: Dp = 240.dp,
     photoAlignment: Alignment = Alignment.Center,
+    /** Acción opcional arriba a la derecha, como el corazón de favorito en Inicio. */
+    action: (@Composable () -> Unit)? = null,
 ) {
     Box(
         modifier = modifier
@@ -71,8 +74,14 @@ fun PhotoHeader(
                 .statusBarsPadding()
                 .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 36.dp),
         ) {
-            eyebrow?.let {
-                Text(it, style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.9f))
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    eyebrow.orEmpty(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Color.White.copy(alpha = 0.9f),
+                    modifier = Modifier.weight(1f),
+                )
+                action?.invoke()
             }
             Box(modifier = Modifier.weight(1f))
             Text(

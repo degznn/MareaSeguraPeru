@@ -56,7 +56,7 @@ import com.example.mareaseguraperu.ui.theme.SeaIntensityModerate
 fun BeachForecastContent(forecast: MarineForecast, settings: AppSettings = AppSettings()) {
     val conditions = forecast.current
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        BeachVerdictCard(BeachGuide.mood(conditions))
+        BeachGuide.mood(conditions).let { mood -> SeaVerdictCard(mood.color(), mood.icon(), mood.title, mood.line) }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PlainWordTile(
                 icon = MarineIcons.Wave,
@@ -91,22 +91,21 @@ fun BeachForecastContent(forecast: MarineForecast, settings: AppSettings = AppSe
     }
 }
 
-private fun BeachGuide.Mood.color(): Color = when (this) {
+internal fun BeachGuide.Mood.color(): Color = when (this) {
     BeachGuide.Mood.CALM -> SeaIntensityLow
     BeachGuide.Mood.ROUGH -> SeaIntensityModerate
     BeachGuide.Mood.WILD -> SeaIntensityHigh
 }
 
-private fun BeachGuide.Mood.icon(): ImageVector = when (this) {
+internal fun BeachGuide.Mood.icon(): ImageVector = when (this) {
     BeachGuide.Mood.CALM -> Icons.Default.CheckCircle
     BeachGuide.Mood.ROUGH -> Icons.Default.Info
     BeachGuide.Mood.WILD -> Icons.Default.Warning
 }
 
-/** Veredicto grande: color de semáforo, título de dos palabras y una sola frase. */
+/** Veredicto grande: color de semáforo, título corto y una sola frase. Lo usan Playa y Pesca. */
 @Composable
-private fun BeachVerdictCard(mood: BeachGuide.Mood) {
-    val accent = mood.color()
+internal fun SeaVerdictCard(accent: Color, icon: ImageVector, title: String, line: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = accent.copy(alpha = 0.16f)),
@@ -121,16 +120,16 @@ private fun BeachVerdictCard(mood: BeachGuide.Mood) {
                 modifier = Modifier.size(56.dp).background(accent, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(mood.icon(), contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
+                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.asLiveStatus()) {
                 Text(
-                    mood.title,
+                    title,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.asHeading(),
                 )
-                Text(mood.line, style = MaterialTheme.typography.bodyLarge)
+                Text(line, style = MaterialTheme.typography.bodyLarge)
             }
         }
     }

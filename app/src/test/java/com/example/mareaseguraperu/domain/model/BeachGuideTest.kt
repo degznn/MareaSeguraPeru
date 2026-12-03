@@ -41,6 +41,16 @@ class BeachGuideTest {
         }
     }
 
+    @Test
+    fun `pesca responde segun el nivel del mar sin decir que es seguro`() {
+        assertEquals(FishingGuide.Verdict.GO, FishingGuide.verdict(conditions(waveHeight = 0.5, period = 8.0, wind = 8.0)))
+        assertEquals(FishingGuide.Verdict.CAREFUL, FishingGuide.verdict(conditions(waveHeight = 1.3, period = 8.0, wind = 8.0)))
+        assertEquals(FishingGuide.Verdict.STAY, FishingGuide.verdict(conditions(waveHeight = 2.5, period = 8.0, wind = 8.0)))
+        FishingGuide.Verdict.entries.forEach { verdict ->
+            assertFalse((verdict.title + verdict.line).contains("seguro", ignoreCase = true))
+        }
+    }
+
     private fun conditions(waveHeight: Double, period: Double, wind: Double) = MarineConditions(
         zone = CoastalZones.callao,
         observedAt = "2026-11-30T10:00",

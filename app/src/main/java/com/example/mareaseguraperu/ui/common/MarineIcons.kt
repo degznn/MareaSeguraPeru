@@ -74,6 +74,30 @@ object MarineIcons {
         }
     }
 
+    /** Bote con vela sobre el agua: identifica Pesca mejor que una lista genérica. */
+    val Boat: ImageVector by lazy {
+        icon("Pesca") {
+            // Casco
+            moveTo(3f, 15f)
+            lineTo(21f, 15f)
+            lineTo(18f, 19f)
+            lineTo(6f, 19f)
+            close()
+            // Mástil y vela
+            moveTo(12f, 15f)
+            lineTo(12f, 3f)
+            lineTo(18f, 12f)
+            lineTo(12f, 12f)
+            // Agua
+            moveTo(2f, 22f)
+            curveTo(4f, 22f, 4f, 21f, 6f, 21f)
+            curveTo(8f, 21f, 8f, 22f, 10f, 22f)
+            curveTo(12f, 22f, 12f, 21f, 14f, 21f)
+            curveTo(16f, 21f, 16f, 22f, 18f, 22f)
+            curveTo(20f, 22f, 20f, 21f, 22f, 21f)
+        }
+    }
+
     private fun icon(name: String, block: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit): ImageVector =
         ImageVector.Builder(
             name = name,

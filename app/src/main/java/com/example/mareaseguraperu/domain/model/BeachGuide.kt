@@ -1,6 +1,24 @@
 package com.example.mareaseguraperu.domain.model
 
 /**
+ * Veredicto corto para pescadores: la misma clasificación del mar dicha como respuesta a "¿conviene salir?".
+ * Es una guía referencial; nunca afirma que zarpar sea seguro.
+ */
+object FishingGuide {
+    enum class Verdict(val title: String, val line: String) {
+        GO("Buen día para salir", "Oleaje y viento bajos. Revisa la Capitanía antes de zarpar."),
+        CAREFUL("Sal con precaución", "Oleaje o viento moderados. Vuelve temprano y no te alejes."),
+        STAY("Mejor no zarpar", "Oleaje o viento fuertes. Espera una mejor ventana."),
+    }
+
+    fun verdict(conditions: MarineConditions): Verdict = when (MarineConditionEvaluator.evaluate(conditions).level) {
+        MarineConditionLevel.LOW -> Verdict.GO
+        MarineConditionLevel.MODERATE -> Verdict.CAREFUL
+        MarineConditionLevel.HIGH -> Verdict.STAY
+    }
+}
+
+/**
  * Lectura del mar en palabras simples para turistas: un veredicto corto, olas y viento descritos
  * sin cifras técnicas y consejos de pocas palabras. Nunca afirma que el mar sea seguro.
  */

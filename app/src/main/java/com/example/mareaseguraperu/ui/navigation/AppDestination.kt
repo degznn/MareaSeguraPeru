@@ -2,7 +2,6 @@ package com.example.mareaseguraperu.ui.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
@@ -19,7 +18,7 @@ enum class AppDestination(
     val icon: ImageVector,
 ) {
     HOME(route = "inicio", labelRes = R.string.nav_home, icon = Icons.Default.Home),
-    FISHING(route = "pesca", labelRes = R.string.nav_fishing, icon = Icons.AutoMirrored.Filled.List),
+    FISHING(route = "pesca", labelRes = R.string.nav_fishing, icon = MarineIcons.Boat),
     BEACH(route = "playa", labelRes = R.string.nav_beach, icon = MarineIcons.Beach),
     FAVORITES(route = "favoritos", labelRes = R.string.nav_favorites, icon = Icons.Default.Favorite),
     SETTINGS(route = "ajustes", labelRes = R.string.nav_settings, icon = Icons.Default.Settings),
